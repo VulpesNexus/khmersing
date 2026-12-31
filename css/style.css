@@ -993,9 +993,15 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
   .examples .btn-sm { min-height: 38px; }
 }
 
+/* The wordmark is a button, as on the sister sites: hovering shows it retyped in Khmer while the pointer stays, a click or
+   a key holds it. */
+.km { appearance: none; border: 0; padding: 0; margin: 0; background: none; color: inherit; font: inherit; line-height: 0; cursor: pointer; border-radius: 6px; display: inline-block; vertical-align: baseline; }
+.km:focus-visible { outline-offset: 6px; }
+
 /* ---- Khmersing: the same parts, put to its own use ---- */
+.ks-caret { fill: var(--accent-km); }
 @media (max-width: 720px) { .offline-pill { display: none; } }
-@media (max-width: 319px) { .wordmark svg { max-width: 169px; } }   /* its width at 34 px of height */
+@media (max-width: 319px) { .km { display: block; width: 100%; max-width: 169px; } }   /* its width at 34 px of height */
 /* Latin and Khmer stand in one line here: the sans for the first, the Khmer face for the second. */
 .khmer-input, .khmer-output, .examples .btn, .lemma-khmer, .editor-khmer-title, .corr-khmer { font-family: var(--font-sans); }
 /* The reading, as Khmercode sets its Khmer. */
@@ -1012,8 +1018,10 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
 #status { margin-top: 10px; }
 #storageNotice:not(:empty) { margin-top: 14px; padding-inline: var(--inset); }
 
-/* The breakdown: the tick that filters it stands over the cards, since a long text runs to many rows. */
-.review-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; min-height: 32px; margin: -6px 0 10px; }
+/* The breakdown: what filters and resets it stands under the cards, as the systems stand under a transcription in Khmeroman,
+   with the same space above and below. The button is a little taller than that row and does not change its height. */
+.review-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin-top: 14px; }
+@media (min-width: 721px) { .review-bar { min-height: 28.6px; } .review-bar .sys-check { min-height: 28.6px; } .review-bar .btn { margin-block: -2px; } }
 .message-line { flex: 0 0 100%; }
 .message-line:not(:first-child) { margin-top: 8px; }
 .lemma-card { min-width: 86px; }
@@ -1062,7 +1070,6 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
   .khmer-output { font-size: 21px; }
   .result-row { gap: 0 8px; }
   .legacy-select { height: 44px; font-size: 16px; }
-  .review-bar { margin-top: -8px; }
   .lemma-card { min-width: 74px; }
   .option-row .btn { min-height: 56px; padding-right: 56px; }
   #savedList .correction-row { grid-template-columns: minmax(0, 1fr) 1.6fr auto; }

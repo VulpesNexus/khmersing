@@ -566,9 +566,16 @@
   }
   source.addEventListener('input',e=>{if(!e.isComposing)update()});
   source.addEventListener('compositionend',()=>update());
-  $('filter').onchange=()=>{shown=chunk;showWords()};
+  // They stand under the cards, whose number they change: the page scrolls along, so that they stay under the pointer.
+  function keepInPlace(control,change){
+    const bar=document.querySelector('.review-bar'),top=bar.getBoundingClientRect().top;
+    change();
+    if(!$('breakdown').hidden)scrollBy({top:bar.getBoundingClientRect().top-top,behavior:'instant'});
+    control.focus({preventScroll:true});
+  }
+  $('filter').onchange=()=>keepInPlace($('filter'),()=>{shown=chunk;showWords()});
   $('more').onclick=()=>{const first=shown;shown+=chunk;showWords();words.querySelectorAll('.lemma-card')[first]?.focus()};
-  $('reset').onclick=()=>{update(true);$('filter').focus()};
+  $('reset').onclick=()=>keepInPlace($('filter'),()=>update(true));
   $('spacing').onchange=showOutput;
   for(const text of EXAMPLES){
     const button=element('button',text,'btn btn-sm btn-ghost');

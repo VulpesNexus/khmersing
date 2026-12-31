@@ -324,6 +324,20 @@ async function test(){
     }
   }
   $('close').click();
+  // The tick stays where it is on the screen when the cards above it go and come.
+  frame.width=390;
+  fill('jit hello world '.repeat(30));
+  await tick();
+  const view=frame.contentWindow,place=()=>$('filter').closest('.sys-check').getBoundingClientRect().top;
+  $('filter').scrollIntoView({block:'center'});
+  const was=place();
+  $('filter').click();
+  await tick();
+  check(card(0)&&Math.abs(place()-was)<2,'tick in place when words go');
+  $('filter').click();
+  await tick();
+  check(Math.abs(place()-was)<2,'tick in place when words come back');
+  view.scrollTo(0,0);
   const long='wordthatismuchlongerthananycardofthisreader';
   fill('nh '+long);
   choose(1,'ខ្ញុំ');

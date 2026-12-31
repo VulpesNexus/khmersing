@@ -51,5 +51,5 @@ After changing *data/reader.txt* or a module in *tools/*, run `node tools/pack.m
 The project's own code and word list are under the [MIT License](LICENSE). These parts keep their own:
 
 - The pronunciations in *tools/pronunciations.mjs*, and their copy in *js/reader.js*, come from Khmeroman's dictionaries: the English Wiktionary ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), Google's Khmer lexicon ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), and the Chuon Nath dictionary ([LGPL 2.1](docs/licenses/LGPL-2.1.txt)). See [the data notes](docs/DATA.md).
-- *fonts/*: SIL Open Font License 1.1
-- The wordmark and the icon are not covered by the MIT License. They are separate artwork and remain the project's own marks: copies and forks of the page should replace them.
+- *fonts/*: SIL Open Font License 1.1. The Khmer that the wordmark turns into (*js/wordmark.js*) is [Moul](https://github.com/danhhong/Moul), as outlines, under the same license (*fonts/OFL-moul.txt*)
+- The wordmark and the icon are not covered by the MIT License. They are built from AngloAngkor, a commercial font, under its license, and remain the project's own marks: copies and forks of the page should replace them.

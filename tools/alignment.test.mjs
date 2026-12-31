@@ -113,6 +113,10 @@ const measure=parts=>`(()=>{const out={};
   const q=s=>document.querySelector(s).getBoundingClientRect(),panels=[...document.querySelectorAll('.workspace>*,.section-block')].filter(e=>shown(e)&&e.offsetHeight>5).map(e=>e.getBoundingClientRect());
   out.gaps={top:round(panels[0].top-q('.ledger-rule').bottom),between:round(panels[1].top-panels[0].bottom),
     below:round(q('.folded-stack').top-panels.at(-1).bottom),footer:round(q('.site-footer').top-q('.folded-stack').bottom)};
+  // The row under a frame: the systems in Khmeroman, and what filters the breakdown here.
+  const row=[...document.querySelectorAll('.systems-bar, .review-bar')].find(shown);
+  if(row){const r=row.getBoundingClientRect(),above=row.classList.contains('review-bar')?q('#words'):q('.results-box'),panel=row.closest('.results-panel').getBoundingClientRect();
+    out.row={above:round(r.top-above.bottom),below:round(panel.bottom-r.bottom),left:round(row.querySelector('.systems-label, .check-box').getBoundingClientRect().left),height:innerWidth>720?round(row.querySelector('.sys-check').offsetHeight):0}}
   return out;
 })()`;
 let compared=0;

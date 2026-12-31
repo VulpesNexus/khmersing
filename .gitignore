@@ -35,3 +35,4 @@
 !/tools/usage.test.mjs
 !/tools/variants.mjs
 !/tools/variants.test.mjs
+!/tools/wordmark.test.mjs

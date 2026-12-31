@@ -38,7 +38,7 @@ const refs=[...html.matchAll(/<(script|link|img|iframe|source)\b[^>]*\b(?:src|hr
 assert.ok(refs.length>7);
 for(const ref of refs)assert.ok(!/^[a-z]+:|^\/\//i.test(ref)&&existsSync(join(root,ref)),ref);
 for(const [,url] of read('css/style.css').matchAll(/url\("?([^")]+)"?\)/g))assert.ok(existsSync(join(root,'css',url)),url);
-for(const name of ['js/app.js','js/reader.js'])
+for(const name of ['js/app.js','js/reader.js','js/wordmark.js'])
   assert.doesNotMatch(read(name),/\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts/,name);
 
 // A document links only to files that are published with it.
