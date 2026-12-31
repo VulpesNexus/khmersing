@@ -2,6 +2,10 @@
 
 The page is released by every push to *main*. A version number moves when the page changes for its readers.
 
+## 0.4.2 — 2027-01-01
+
+- *Help* says again that a chat between two people can be written with a slash between turns, and speaks of the Khmer translation of an English short form, not of its meaning.
+
 ## 0.4.1 — 2027-01-01
 
 - Clearing a star puts everything back as it was. A reading of your own that you starred but never saved with the bookmark is again one for that word only, and no longer stays in *Saved readings*.
