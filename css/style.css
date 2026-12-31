@@ -1059,6 +1059,8 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
 
 /* Saved readings: Khmeroman's list of corrections, with the typed word, its reading, and the trash can. */
 #savedList .correction-row { grid-template-columns: minmax(110px, 1fr) 2fr auto; }
+.corr-actions { display: inline-flex; justify-content: flex-end; gap: 2px; }
+.correction-row .default-toggle[aria-pressed="true"] { color: var(--mark-lit); }
 .saved-word { font-size: 16px; }
 #emptySaved { margin-bottom: 0; }
 .list-foot { display: flex; align-items: center; gap: 4px 8px; }

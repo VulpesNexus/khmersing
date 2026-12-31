@@ -7,18 +7,20 @@
 <iframe title="Reader under test"></iframe>
 <script>
 const result=document.querySelector('output'),frame=document.querySelector('iframe');
-const local=new URLSearchParams(location.search).has('local');
-const page=local?'../work/khmeroman/index.html':'../index.html';
+const page='../index.html';
 const key='khmersing.readings.v1';
 let count=0;
 function check(value,label){
   if(!value)throw Error(label+' at '+frame.width);
   count++;
 }
-function load(){
+// Loaded, and read again with the dictionaries, which the page asks for once it is up.
+const arrived=async()=>{while(frame.contentDocument.documentElement.dataset.dictionaries!=='in use')await new Promise(resolve=>setTimeout(resolve,20))};
+async function load(wait=true){
   const ready=new Promise(resolve=>frame.onload=resolve);
   frame.src=page;
-  return ready;
+  await ready;
+  if(wait)await arrived();
 }
 const tick=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
 async function test(){
@@ -36,7 +38,8 @@ async function test(){
     else $('custom').requestSubmit();
   };
   const openList=async()=>{$('savedDetails').open=true;await tick()};
-  const remove=()=>$('savedList').querySelector('button').click();
+  const remove=()=>$('savedList').querySelector('.delete-reading').click();
+  const pairs=()=>JSON.parse(localStorage.getItem(key)||'{"readings":[]}').readings;
   async function upload(body){
     const file=new File([body],'test.json',{type:'application/json'});
     const dt=new DataTransfer();
@@ -47,8 +50,28 @@ async function test(){
     check(frame.contentDocument.activeElement===$('importBtn'),'import focus');
     check(!$('importFile').value,'same file can be selected again');
   }
-  await load();
+  // Before the dictionaries are here, the page reads with its own list. What is chosen meanwhile stays, an open editor
+  // is left alone, and the text is read again once it closes.
   frame.width=960;
+  await load(false);
+  check(!frame.contentDocument.documentElement.dataset.dictionaries,'dictionaries still on their way');
+  fill('nh jol jit prasat bong');
+  check($('reading').textContent==='ខ្ញុំចូលចិត្ត prasat បង'&&$('status').textContent.startsWith('Loading the dictionaries'),'read at once');
+  choose(4,'បង្អួច');
+  card(0).click();
+  await arrived();
+  await tick();
+  check(!$('editor').hidden&&$('reading').textContent==='ខ្ញុំចូលចិត្ត prasat បង្អួច','an open editor waits');
+  $('close').click();
+  await new Promise(resolve=>setTimeout(resolve,30));
+  check($('reading').textContent==='ខ្ញុំចូលចិត្តប្រាសាទបង្អួច'&&!$('status').textContent.startsWith('Loading'),'read again with the dictionaries');
+  // Files that do not belong together count as missing. The page says so, and goes on with its own list.
+  await load(false);
+  Object.defineProperty(frame.contentWindow.KhmersingParts??={},'order',{value:{files:'9g',common:1}});
+  while(!frame.contentDocument.documentElement.dataset.dictionaries)await new Promise(resolve=>setTimeout(resolve,20));
+  fill('nh jol jit prasat');
+  check($('reading').textContent==='ខ្ញុំចូលចិត្ត prasat'&&$('status').textContent.startsWith('The dictionaries did not load'),'mismatched files');
+  await load();
   fill('sl sl');
   const star=text=>option(text)?.parentElement.querySelector('.default-toggle');
   const usual='ស្រឡាញ់',alternate='ស្រលាញ់';
@@ -61,7 +84,8 @@ async function test(){
   $('custom').requestSubmit($('saveReading'));
   check(!localStorage.getItem(key)&&$('saveReading').disabled,'cannot save listed choice');
   star(alternate).click();
-  check($('reading').textContent===alternate+alternate&&$('count').textContent===flagCount,'personal default without changing evidence');
+  check($('reading').textContent===alternate+alternate&&flagCount==='(2)'&&$('count').textContent==='(0)','a star settles the word everywhere');
+  check(![...$('words').querySelectorAll('.lemma-card')].some(c=>c.classList.contains('is-guessed')),'no dots on a starred word');
   card(0).click();
   check(star(alternate).getAttribute('aria-pressed')==='true'&&option(alternate).getAttribute('aria-pressed')==='true','marked default');
   option(usual).click();
@@ -69,6 +93,56 @@ async function test(){
   card(0).click();
   $('resetWord').click();
   check($('reading').textContent===alternate+alternate,'reset restores preference');
+  // A suggestion of the page keeps its own words when it is chosen, and is not taken for the visitor's.
+  fill('kdmv');
+  card(0).click();
+  const suggested='ក្តួយម៉ែវា',why=option(suggested).querySelector('small').textContent;
+  check(why.includes('vulgar')&&$('applyReading').disabled&&$('saveReading').disabled,'nothing written, nothing to apply or save');
+  option(suggested).click();
+  check($('reading').textContent===suggested,'suggestion used');
+  card(0).click();
+  check(option(suggested).querySelector('small').textContent===why&&!$('options').textContent.includes('Your reading'),'explanation kept');
+  check($('saveReading').disabled&&!localStorage.getItem(key).includes(suggested),'a suggestion is not saved by being used');
+  // One's own reading: saved without a star, it is only offered; with one, it is used; without it again, it stays saved.
+  fill('zzname');
+  choose(0,'សុខា',true);
+  fill('');fill('zzname');
+  check($('reading').textContent==='zzname'&&$('count').textContent==='(1)','saved, not forced');
+  card(0).click();
+  check(option('សុខា').querySelector('small').textContent==='Saved reading'&&star('សុខា').getAttribute('aria-pressed')==='false','own reading can have a star');
+  star('សុខា').click();
+  fill('');fill('zzname jit');
+  check($('reading').textContent.startsWith('សុខា')&&!card(0).classList.contains('is-guessed'),'own reading as default');
+  await openList();
+  const row=[...$('savedList').children].find(li=>li.textContent.includes('zzname'));
+  check(row.querySelector('.editor-badge')?.textContent==='Default','default named in the list');
+  row.querySelector('.default-toggle').click();
+  check(pairs().some(r=>r.word==='zzname'&&!r.preferred)&&$('reading').textContent.startsWith('zzname'),'star cleared, reading kept');
+  // A name can be kept as typed, and an unsaved reading outlives a star on another one.
+  fill('zzkeep');
+  choose(0,'ក');
+  card(0).click();
+  star('zzkeep').click();
+  check($('reading').textContent==='zzkeep'&&$('count').textContent==='(0)','kept as typed, without dots');
+  card(0).click();
+  check(option('ក')&&star('zzkeep').title.startsWith('Clear default'),'own reading still offered');
+  star('zzkeep').click();
+  check(!pairs().some(r=>r.word==='zzkeep')&&$('count').textContent==='(1)','nothing left of it');
+  // A suggestion leaves with its star. A row that goes from the list can be brought back.
+  fill('kdmv');
+  card(0).click();star(suggested).click();
+  check(pairs().some(r=>r.word==='kdmv'),'suggestion starred');
+  const starOf=word=>[...$('savedList').querySelectorAll('.default-toggle')].find(b=>b.dataset.word===word);
+  starOf('kdmv').click();
+  check(!pairs().some(r=>r.word==='kdmv')&&frame.contentDocument.activeElement===$('undoDelete'),'gone, with undo in reach');
+  $('undoDelete').click();
+  check(pairs().some(r=>r.word==='kdmv'&&r.preferred),'brought back with its star');
+  starOf('zzname').click();
+  check(frame.contentDocument.activeElement===starOf('zzname')&&pairs().some(r=>r.word==='zzname'&&r.preferred),'focus stays on the same row');
+  starOf('zzname').click();
+  starOf('kdmv').click();
+  [...$('savedList').children].find(li=>li.textContent.includes('zzname')).querySelector('.delete-reading').click();
+  check(!pairs().some(r=>r.word==='zzname'),'own reading deleted');
   fill('SL');
   check($('reading').textContent===usual,'exact case only');
   await load();
@@ -106,7 +180,12 @@ async function test(){
   const backup=localStorage.getItem(key);
   remove();
   await upload(backup);
-  check($('reading').textContent==='ចិត្ត','import cannot set default');
+  check($('reading').textContent==='ជិត'&&$('fileStatus').textContent==='1 reading added, 1 star set.','a star comes with the file');
+  card(0).click();
+  star('ចិត្ត').click();
+  await upload(backup);
+  check($('reading').textContent==='ចិត្ត','a star of a file replaces none');
+  while($('savedList').children.length>1)remove();
   remove();
   fill('zzsample');
   card(0).click();
@@ -179,7 +258,7 @@ async function test(){
   check(!preview.textContent,'unlisted joined spelling clears the preview');
   typeReading('សំសយត្ថវាចក');
   check(preview.textContent==='sangsaʼyatthaʼviəcaʼkaʼ / sangsaʼyatthaʼviəcɑk','both Chuon Nath endings');
-  if(local){
+  {
     typeReading('ក្តាម');
     check(preview.textContent==='kdaam','borrowed initial sound');
     typeReading('ក្តាមៗ');
@@ -197,7 +276,8 @@ async function test(){
   const line=$('savedList').firstElementChild;
   check(style(line).borderTopWidth==='1px'&&style(line).borderBottomWidth==='1px','lines around the rows');
   check(Math.abs(middle($('savedNote'))-middle($('exportBtn')))<1&&Math.abs(middle($('importBtn'))-middle($('exportBtn')))<1,'export beside the note');
-  check(Math.abs($('importBtn').getBoundingClientRect().left-line.querySelector('button').getBoundingClientRect().left)<1,'import above the trash can');
+  const left=el=>el.getBoundingClientRect().left;
+  check(Math.abs(left($('exportBtn'))-left(line.querySelector('.default-toggle')))<1&&Math.abs(left($('importBtn'))-left(line.querySelector('.delete-reading')))<1,'export above the star, import above the trash can');
   const savedLabel=()=>$('savedList').querySelector('[lang="km-Latn"]')?.textContent;
   check(!preview.textContent&&savedLabel()==='suəsdəy','saved pronunciation');
   const savedJSON=localStorage.getItem(key);
@@ -293,11 +373,11 @@ async function test(){
   check(!option('ជិត'),'capitalization');
   fill('dek teas');
   card(1).click();
-  if(local)check(!option('ផ្ទះ'),'deferred choices stay behind lookup');
-  if(local){
+  check(!option('ផ្ទះ'),'deferred choices stay behind lookup');
+  {
     fill('Tnong mes');
     card(0).click();
-    const lookup=()=>[...$('options').children].find(el=>el.textContent==='Check Khmeroman');
+    const lookup=()=>[...$('options').children].find(el=>el.textContent==='Show more readings');
     lookup().click();
     const clue=$('clue').textContent;
     win.dispatchEvent(new win.StorageEvent('storage',{key}));

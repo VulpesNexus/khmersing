@@ -10,9 +10,8 @@ import {fileURLToPath} from 'node:url';
 const {open,available}=createRequire(import.meta.url)('./browser.js');
 const root=fileURLToPath(new URL('../',import.meta.url));
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
-// The checks of the editor and the expanded edition are kept for local use.
+// The checks of the editor are kept for local use.
 const checks=['saved.test.html','inline-editor.test.html'].filter(name=>existsSync(join(root,'tools',name)));
-const pages=checks.flatMap(name=>existsSync(join(root,'work/khmeroman/index.html'))?[name,name+'?local']:[name]);
 
 async function check(page){
   const server=createServer((request,response)=>{
@@ -38,6 +37,6 @@ async function check(page){
     server.close();
   }
 }
-const outcome=available?(await Promise.all(pages.map(check))).join('\n'):'Page checks skipped: no Edge or Chrome found.';
+const outcome=available?(await Promise.all(checks.map(check))).join('\n'):'Page checks skipped: no Edge or Chrome found.';
 console.log(outcome);
 export default outcome;

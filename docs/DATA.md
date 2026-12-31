@@ -20,3 +20,19 @@ They were written with [Khmeroman](https://github.com/VulpesNexus/khmeroman), wh
 | Put together from the words of a phrase, or reviewed by hand | 147 | |
 
 The sign ≈ marks a pronunciation that is an estimate.
+
+## The dictionaries
+
+A spelling outside the list is compared by its sound with 65,291 words. They come from Khmeroman's dictionaries, one file for each in *data/lookup/*, so that each keeps its own license. A word stands in the file of the dictionary that gives its reading, with the Latin spellings that lead to it, made from four romanizations of that reading, and with its pronunciation.
+
+| File | Source | Entries | License |
+| --- | --- | ---: | --- |
+| *wiktionary.js* | [English Wiktionary](https://en.wiktionary.org/wiki/Category:Khmer_terms_with_IPA_pronunciation) | 9,389 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| *google.js* | [Google Khmer lexicon](https://github.com/google/language-resources/tree/master/km/data) | 55,095 | Copyright 2018 Google Inc., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| *chuon-nath.js* | [Chuon Nath dictionary, v2.0 of the Buddhist Institute](https://sourceforge.net/projects/khmer/files/Electronic%20Choun%20Nat%20Dic/Electro-Choun-Nat-Dic-V2.0/) | 807 | [LGPL 2.1](licenses/LGPL-2.1.txt) |
+| *spellings.js* | [Khmer Text Transliteration](https://github.com/chhunneng/khmer-text-transliteration), by Chrea Chanchhunneng: Latin spellings of these words, and 48 changes of letters learned from them | 13,385 | [MIT](licenses/khmer-english-transliteration-MIT.txt) |
+| *order.js* | [khmerlbdict](https://github.com/silnrsi/khmerlbdict), by SIL, and the counts of the Chuon Nath dictionary: which words are the most frequent | | [MIT](licenses/khmerlbdict-MIT.txt), [LGPL 2.1](licenses/LGPL-2.1.txt) |
+
+`node tools/build-dictionaries.mjs path/to/eng_khm_data.txt` writes them again. It needs Khmeroman in a neighboring folder and the word list of Khmer Text Transliteration, and checks that the files join to the whole. Khmeroman's copy of Wiktionary is refreshed every month; this one is refreshed when the files are written again, last on 2027-01-01. Move the version of the page when they change: it is part of their addresses, so that no browser mixes old and new files.
+
+On 494 messages with a Khmer version to compare with, the dictionaries brought the reading closer to it in 62 and further from it in none. Some of these messages had served to tune the reader, so that a new text may gain less.

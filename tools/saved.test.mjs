@@ -9,8 +9,10 @@ const entries=[first,second,{word:'chip-mong',text:'mall'},{word:'bkk 1',text:'a
 const preferred={...first,preferred:true};
 const switched={...second,preferred:true};
 assert.deepEqual(file.merge([first],[preferred,second,switched]),[switched]);
-assert.deepEqual(file.decode(file.encode([preferred]),{local:true}),[preferred]);
-assert.deepEqual(file.decode(file.encode([preferred])),[first]);
+assert.deepEqual(file.decode(file.encode([preferred])),[preferred]);
+// What was suggested by the page is marked, and only together with its star.
+assert.deepEqual(file.decode(file.encode([{...preferred,suggested:true}])),[{...preferred,suggested:true}]);
+assert.deepEqual(file.merge([],[{...first,suggested:true}]),[first]);
 assert.deepEqual(file.merge([preferred],[first]),[preferred]);
 const json=file.encode(entries);
 assert.deepEqual(file.decode('\uFEFF'+json),entries);

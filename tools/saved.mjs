@@ -18,13 +18,15 @@ export const savedReadings=(()=>{
   function merge(current,extra){
     const pairs=new Map();
     const defaults=new Map();
-    for(const {word,text,preferred} of [...current,...extra]){
+    for(const {word,text,preferred,suggested} of [...current,...extra]){
       const entry=validate(word,text);
       const key=word+'\n'+text;
       if(preferred===true){
         if(defaults.has(word))pairs.delete(defaults.get(word));
         defaults.set(word,key);
         entry.preferred=true;
+        // A suggestion of the page, and not a reading of one's own: it goes when its star is cleared.
+        if(suggested===true)entry.suggested=true;
       }
       if(!pairs.has(key)||entry.preferred)pairs.set(key,entry);
     }
@@ -34,15 +36,14 @@ export const savedReadings=(()=>{
   function encode(entries){
     return JSON.stringify({format:'khmersing-readings',version:1,readings:merge([],entries)},null,2);
   }
-  function decode(raw,{local=false}={}){
+  function decode(raw){
     let data;
     try {data=JSON.parse(raw.replace(/^\uFEFF/,''))} catch {throw Error('Choose a valid JSON file exported by Khmersing.')}
     if(data?.format!=='khmersing-readings'||data.version!==1||!Array.isArray(data.readings))
       throw Error('Choose a Khmersing readings file. Khmeroman pronunciation files use a different format.');
     if(data.readings.length>limit)throw Error('Choose a file with at most 2,000 readings.');
     if(data.readings.some(r=>!r||typeof r!=='object'||Array.isArray(r)))throw Error('Invalid reading in this file.');
-    // A file cannot silently set or replace a personal default.
-    return merge([],local?data.readings:data.readings.map(({word,text})=>({word,text})));
+    return merge([],data.readings);
   }
   return {key,maxBytes,validate,merge,encode,decode};
 })();

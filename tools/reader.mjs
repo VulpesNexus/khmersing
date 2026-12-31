@@ -1306,7 +1306,7 @@ export function createReader(source,readings=null,defaults={}) {
   }
   // Editor-only alternatives. Derive repeat evidence from the current batch,
   // so reset, deletion, and re-editing cannot leave stale confirmations.
-  const batches=new WeakMap(),directChoices=new WeakSet(),wholeWords=new WeakSet();
+  const batches=new WeakMap(),directChoices=new WeakSet(),wholeWords=new WeakSet(),amongEnglish=new WeakSet(),alone=new Map();
   const eligible=w=>suggestionWord(w)&&w.choices[0].kind==='unknown'&&
     /^[a-z]{2,32}$/.test(w.raw)&&w.key===w.raw&&!reviewLatin.has(w.key)&&
     w.key!=='hai'&&w.key!=='del'&&!inferred.has(w);
@@ -2177,8 +2177,25 @@ export function createReader(source,readings=null,defaults={}) {
         endOfWord.lastIndex=word.end;
         if((!word.start||/\s/u.test(input[word.start-1]))&&endOfWord.test(input))wholeWords.add(word);
       }
+      markAmongEnglish(parts);
     }
     return parts;
+  }
+  // A word with nothing but English within two words of it, two of them at least, or in a clause of three words or more
+  // that has English in it and nothing read as Khmer: “he sat down”, “I met sokha”.
+  function markAmongEnglish(parts){
+    let run=[];
+    const close=()=>{
+      const english=run.length>2&&run.some(w=>w.choices[0].kind==='english')&&!run.some(w=>/[ក-ឳ]/u.test(w.choices[0].text));
+      for(const [i,word] of run.entries()){
+        if(english)amongEnglish.add(word);
+        const near=[...run.slice(Math.max(0,i-2),i),...run.slice(i+1,i+3)];
+        if(near.length>1&&near.every(w=>w.choices[0].kind==='english'))amongEnglish.add(word);
+      }
+      run=[];
+    };
+    for(const p of parts)if(p.choices)run.push(p);else if(p.kind!=='space'||/[\r\n]/.test(p.raw))close();
+    close();
   }
   function readWithContext(input,options) {
     const parts=readClause(input,options);
@@ -2615,15 +2632,19 @@ export function createReader(source,readings=null,defaults={}) {
   function catalogue(word){
     return lex.get(fold(word))||[];
   }
-  function defaultChoices(word){
+  // Whether a visitor's own default may stand for this word here: only where the page itself would read the spelling the
+  // same in any sentence. A reading that comes from the words around it, whatever its kind, is not a direct one, and a
+  // word left in Latin letters must be left so when it stands alone, too.
+  function openToDefault(word){
     if(!word.choices||word.kind!=='latin'||word.phrase||word.phraseOnly||word.compound||
-       inferred.has(word)||!wholeWords.has(word)||batches.get(word).khmer)return [];
-    const direct=c=>directChoices.has(c);
-    if(!direct(word.choices[0]))return [];
-    const choices=word.choices.filter(direct);
-    return choices.length>1?choices:[];
+       !wholeWords.has(word)||amongEnglish.has(word)||batches.get(word).khmer)return false;
+    const first=word.choices[0];
+    if(directChoices.has(first)||first.dictionary||first.kind==='unknown')return true;
+    if(first.kind!=='literal')return false;
+    if(!alone.has(word.raw))alone.set(word.raw,read(word.raw)[0]?.choices?.[0].kind);
+    return alone.get(word.raw)==='literal';
   }
-  return {read,reviewSuggestion,reviewOptions,reviewAdvice,englishOptions,defaultChoices,
+  return {read,reviewSuggestion,reviewOptions,reviewAdvice,englishOptions,openToDefault,
     catalogued:(word,text)=>catalogue(word).includes(text)||knownExpansion(fold(word),text),
     romanize:text=>transcription(text,readings),size:lex.size};
 }
@@ -2711,7 +2732,7 @@ export function retainChoices(previous,next) {
       let index=target.choices.findIndex(c=>c.text===choice.text);
       if(index<0&&choice.kind==='expansion')index=target.choices.push({...choice})-1;
       if(index<0&&['custom','spelling'].includes(choice.kind))
-        index=target.choices.push({text:choice.text,kind:'custom',reason:'Your reading'})-1;
+        index=target.choices.push({text:choice.text,kind:'custom',reason:choice.reason,suggested:choice.suggested})-1;
       if(index>=0)Object.assign(target,{selected:index,changed:true});
     }
   }

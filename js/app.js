@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const api = window.Khmersing;
+  let api = window.Khmersing;
   const source = $('source'), output = $('reading'), status = $('status');
   const privacy = status.textContent;
   // A directory link on disk opens a file listing. Open the neighboring page itself.
@@ -20,7 +20,7 @@
     done: () => icon(16, 2.25, '<polyline points="20 6 9 17 4 12"/>'),
     copy: () => icon(16, 1.75, '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
     trash: () => icon(16, 1.75, '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'),
-    star: () => icon(18, 1.75, '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+    star: (size = 18) => icon(size, 1.75, '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
     sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
     moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
   };
@@ -52,15 +52,23 @@
     el.className = cls;
     return el;
   };
-  // Preferences affect display and copy only. Never feed them back into
-  // inference, reuse evidence, review flags or manual correction history.
+  // A star makes a reading the default of its exact spelling. It affects what is shown and copied, and which words are left
+  // to check. Never feed it back into inference, reuse evidence, or the history of manual corrections.
   let defaults=new Map();
+  const defaultOf=t=>!t.changed&&defaults.has(t.raw)&&api.openToDefault(t)?defaults.get(t.raw):undefined;
   function displayChoice(t){
-    if(!t.changed&&defaults.has(t.raw)){
-      const match=api.defaultChoices(t).find(c=>c.text===defaults.get(t.raw));
-      if(match)return match;
-    }
-    return api.selected(t);
+    const text=defaultOf(t);
+    if(text===undefined)return api.selected(t);
+    return t.choices.find(c=>c.text===text)||{text,kind:'default',reason:'Your default'};
+  }
+  // The star settles the word, unless something in the sentence speaks for another reading.
+  function settled(t){
+    const text=defaultOf(t);
+    if(text===undefined)return false;
+    const row=messageFor.get(t),named=row.hints.get(t)?.match(/[ក-៿]+/gu);
+    if(named&&!named.includes(text))return false;
+    return ![api.reviewSuggestion(row.parts,t),api.reviewAdvice(row,t)?.choice,...api.reviewOptions(messages,row,t).filter(c=>!c.lookupOnly)]
+      .some(c=>c&&c.text!==text);
   }
   function refreshDefaults(){
     const previous=defaults;
@@ -71,19 +79,28 @@
       // A storage event can arrive while the user is typing in another tab.
       // Refresh labels in place to keep the draft, selection and focus.
       for(const [card,t] of visibleCards)labelCard(card,t,messageFor.get(t));
+      showCounts();
     }
   }
-  function toggleDefault(t,option){
-    if(!api.defaultChoices(t).includes(option))return;
+  // Clearing the star of a reading the page does not list keeps it as a saved reading.
+  function setDefault(word,text,suggested=false){
     readSaved();
-    const isDefault=saved.some(r=>r.preferred&&r.word===t.raw&&r.text===option.text);
+    const isDefault=saved.some(r=>r.preferred&&r.word===word&&r.text===text);
+    const own=r=>!r.suggested&&r.text!==r.word&&!api.catalogued(r.word,r.text);
+    const others=saved.flatMap(r=>!r.preferred||r.word!==word?[r]:own(r)?[{word:r.word,text:r.text}]:[]);
+    const next=isDefault?others:files.merge(others,[{word,text,preferred:true,suggested}]);
+    removed=null;
+    const note=isDefault?'Default cleared.':'Default set for “'+word+'”.';
+    storeSaved(next,note);
+    return note;
+  }
+  function toggleDefault(t,text,suggested){
     try {
-      const next=isDefault?saved.filter(r=>!r.preferred||r.word!==t.raw)
-        :files.merge(saved,[{word:t.raw,text:option.text,preferred:true}]);
-      removed=null;
-      const note=isDefault?'Default cleared.':'Default set for “'+t.raw+'”.';
-      storeSaved(next,note);
+      const note=setDefault(t.raw,text,suggested);
+      // It stands here too, in place of an earlier choice for this word, which stays among the readings.
+      if(defaults.get(t.raw)===text&&t.changed&&api.selected(t).text!==text){t.selected=0;delete t.changed}
       if(!temporary)$('storageNotice').textContent=note;
+      showOutput();
       showWords(t.start);
     } catch(error){$('saveError').textContent=error.message}
   }
@@ -98,7 +115,7 @@
     if(temporary)return;
     try {
       const data=localStorage.getItem(files.key);
-      saved=data===null?[]:files.decode(data,{local:true});
+      saved=data===null?[]:files.decode(data);
       lastStored=data;
     } catch {lastStored=undefined;sessionOnly()}
   }
@@ -128,7 +145,8 @@
     list.replaceChildren();
     if(!$('savedDetails').open)return;
     const fragment=document.createDocumentFragment();
-    saved.forEach(({word,text,preferred},i)=>{
+    saved.forEach((entry,i)=>{
+      const {word,text,preferred}=entry;
       const row=element('li','','correction-row');
       const reading=element('span','','corr-khmer option-heading');
       const spelling=element('span',text);
@@ -136,23 +154,42 @@
       reading.append(spelling);
       appendPronunciation(reading,text);
       if(preferred)reading.append(element('small','Default','editor-badge'));
-      const button=element('button','','corr-remove');
+      const star=element('button','','corr-remove default-toggle');
+      star.append(ICONS.star(16));
+      star.type='button';
+      Object.assign(star.dataset,{word,text});
+      star.title=preferred?'Clear default':'Set as default';
+      star.setAttribute('aria-label',star.title+' '+text+' for '+word);
+      star.setAttribute('aria-pressed',String(Boolean(preferred)));
+      star.onclick=()=>{
+        try {setDefault(word,text)}
+        catch(error){$('fileStatus').textContent=error.message;return}
+        // The list may have changed around it. A row that went can be brought back.
+        const same=[...list.querySelectorAll('.default-toggle')].find(b=>b.dataset.word===word&&b.dataset.text===text);
+        if(same)return same.focus();
+        removed={...entry};
+        $('undoDelete').hidden=false;
+        $('undoDelete').focus();
+      };
+      const button=element('button','','corr-remove delete-reading');
       button.append(ICONS.trash());
-      button.title=preferred?'Clear default':'Delete reading';
+      button.title='Delete reading';
       button.type='button';
       button.setAttribute('aria-label',button.title+' '+text+' for '+word);
       button.onclick=()=>{
         readSaved();
         const next=saved.filter(r=>r.word!==word||r.text!==text);
         if(next.length!==saved.length){
-          removed={word,text,preferred};
-          storeSaved(next,preferred?'Default cleared.':'Saved reading deleted. Applied edits are unchanged.');
+          removed={...entry};
+          storeSaved(next,preferred?'Deleted. Words that used it by default are read again.':'Saved reading deleted. Applied edits are unchanged.');
         }else showSaved();
-        const buttons=list.querySelectorAll('button');
+        const buttons=list.querySelectorAll('.delete-reading');
         const fallback=$('undoDelete').hidden?$('importBtn'):$('undoDelete');
         (buttons[i]||buttons[i-1]||fallback).focus();
       };
-      row.append(element('span',word,'saved-word'),reading,button);
+      const actions=element('span','','corr-actions');
+      actions.append(star,button);
+      row.append(element('span',word,'saved-word'),reading,actions);
       fragment.append(row);
     });
     list.append(fragment);
@@ -174,10 +211,14 @@
   }
   function addSaved(entries){
     readSaved();
-    const next=files.merge(saved,entries);
+    // The stars of a file come along, but never replace one that is set here.
+    const stars=()=>saved.filter(r=>r.preferred).length,before=stars();
+    const next=files.merge(saved,entries.map(r=>r.preferred&&saved.some(s=>s.preferred&&s.word===r.word)?{word:r.word,text:r.text}:r));
     const n=next.length-saved.length;
     removed=null;
-    storeSaved(next,n?n+' '+plural(n)+' added.':'No new readings to add.');
+    storeSaved(next,'');
+    const s=stars()-before;
+    if(!temporary)$('fileStatus').textContent=(n?n+' '+plural(n)+' added':'No new readings to add')+(s?', '+s+(s===1?' star':' stars')+' set.':'.');
     return n;
   }
   $('undoDelete').onclick=()=>{
@@ -223,12 +264,14 @@
   readSaved();
   showSaved();
   const messageFor = new Map(),visibleCards=new Map();
-  const needsReview = t => messageFor.get(t).flags.has(t);
+  const needsReview = t => messageFor.get(t).flags.has(t)&&!settled(t);
   const identify = m => m.inferred?m.reference+' · Assumed '+m.speaker:
     (m.speaker?'Speaker '+m.speaker+' · ':'')+m.reference;
   const summary = m => {
-    const pending=m.flags.size-m.unresolved, labels=[];
-    if(m.unresolved)labels.push(m.unresolved+' unresolved');
+    const done=m.words.filter(t=>m.flags.has(t)&&settled(t));
+    const unresolved=m.unresolved-done.filter(t=>m.flags.get(t)==='unresolved').length;
+    const pending=m.flags.size-done.length-unresolved, labels=[];
+    if(unresolved)labels.push(unresolved+' unresolved');
     if(pending)labels.push(pending+' to check');
     return labels.join(' · ')||'No flags';
   };
@@ -241,20 +284,20 @@
     if(copied)timer=setTimeout(showCopy,1400);
   }
   function showOutput() {
-    const displayed=defaults.size?parts.map(t=>{
-      if(!t.choices||!defaults.has(t.raw))return t;
-      return {...t,selected:t.choices.indexOf(displayChoice(t))};
-    }):parts;
+    const displayed=defaults.size?parts.map(t=>t.choices&&defaultOf(t)!==undefined?{...t,choices:[displayChoice(t)],selected:0}:t):parts;
     const text = api.render(displayed, $('spacing').checked);
     output.textContent = text;
     $('readingRow').hidden = !text.trim();
     $('readingEmpty').hidden = Boolean(text.trim());
     $('translate').disabled = !text.trim() || text.length>5000;
-    status.textContent = text.length>5000 ? 'Use a shorter passage for Google Translate. You can still copy the full reading.' : privacy;
+    status.textContent = text.length>5000 ? 'Use a shorter passage for Google Translate. You can still copy the full reading.' :
+      loading&&text.trim() ? 'Loading the dictionaries… Some readings may still change.' :
+      (missing ? 'The dictionaries did not load. Reload the page to try again. ' : '')+privacy;
     showCopy();
   }
   function labelCard(card,t,row){
     const choice=displayChoice(t);
+    card.classList.toggle('is-guessed',needsReview(t));
     card.title = row.hints.get(t)||choice.reason;
     const label = element('span',t.raw,'lemma-reading-line');
     const reading = element('span',choice.text,'lemma-khmer');
@@ -262,6 +305,10 @@
     card.replaceChildren(reading,label);
     if (choice.text===t.raw) label.textContent = choice.kind==='english'?'English':(choice.kind==='unknown'?'Check':'As typed');
     card.setAttribute('aria-label',identify(row)+' · '+t.raw+' · '+choice.text+' · '+card.title);
+  }
+  function showCounts(){
+    $('count').textContent='('+editable.filter(needsReview).length+')';
+    for(const line of words.querySelectorAll('.message-line'))line.textContent=identify(line.row)+' · '+summary(line.row);
   }
   function showWords(focusOffset) {
     visibleCards.clear();
@@ -280,11 +327,12 @@
     for (const t of visible.slice(0,shown)) {
       const row=messageFor.get(t);
       if(row!==previousRow&&(rows.length>1||row.speaker)){
-        fragment.append(element('p',identify(row)+' · '+summary(row),'field-help message-line'));
+        const line=element('p',identify(row)+' · '+summary(row),'field-help message-line');
+        line.row=row;
+        fragment.append(line);
         previousRow=row;
       }
       const card = element('button','','lemma-card');
-      card.classList.toggle('is-guessed',needsReview(t));
       card.classList.toggle('changed',Boolean(t.changed));
       card.setAttribute('aria-expanded','false');
       card.setAttribute('aria-controls','editor');
@@ -320,6 +368,40 @@
     if (held) held.focus({preventScroll:true});
     if (selection) held.setSelectionRange(...selection);
   }
+  // The dictionaries arrive after the page has started, on a slow line long after. The text is then read again with them,
+  // with the choices made meanwhile. An open editor is left alone until it closes.
+  let loading=true,missing=false,arrived=null;
+  function useDictionaries(){
+    if(!arrived||active)return;
+    const previous=parts,focused=visibleCards.get(document.activeElement);
+    api=arrived;
+    arrived=null;
+    parts=api.read(source.value);
+    api.retainChoices(previous,parts);
+    editable=parts.filter(t=>t.choices);
+    showOutput();
+    showWords(focused?.start);
+    showSaved();
+  }
+  function fetchDictionaries(){
+    // They are asked for once the page is up, so that they do not hold it back.
+    const scripts=['order','spellings','wiktionary','chuon-nath','google'].map(name=>new Promise(resolve=>{
+      const script=document.createElement('script');
+      // The version keeps a file of an older copy from being mixed with newer ones.
+      script.src='data/lookup/'+name+'.js?v='+$('version').textContent;
+      script.onload=script.onerror=resolve;
+      document.head.append(script);
+    }));
+    Promise.all(scripts).then(()=>{
+      // Without them (a copy of the page that lacks the files), it goes on with its own list.
+      try {arrived=api.withDictionaries()} catch {arrived=null}
+      loading=false;
+      missing=!arrived;
+      document.documentElement.dataset.dictionaries=arrived?'in use':'missing';
+      if(arrived)useDictionaries();
+      else showOutput();
+    });
+  }
   function closeEditor(restore = true) {
     if (!opener) return;
     const previous = opener;
@@ -335,6 +417,7 @@
     $('replacement').value = '';
     $('saveError').textContent='';
     if (restore) previous.focus();
+    if(arrived)setTimeout(useDictionaries);
   }
   function openWord(t,card) {
     if (opener === card) return closeEditor();
@@ -369,9 +452,11 @@
     const advice=api.reviewAdvice(row,t);
     const expansions=api.englishOptions(row,t);
     const repeat=extras.find(option=>option.kind==='repeatChoice');
-    const defaultsHere=api.defaultChoices(t);
     const current=displayChoice(t);
-    const known=new Set([t.raw,...t.choices.filter(c=>!isEdit(c)).map(c=>c.text),
+    // A star is offered wherever a default can stand, on the word as typed too: a name may be meant to stay as it is.
+    const canStar=api.openToDefault(t);
+    $('starHint').hidden=!canStar;
+    const known=new Set([t.raw,...t.choices.filter(c=>!isEdit(c)||c.suggested).map(c=>c.text),
       ...personal.map(c=>c.text),...expansions.flatMap(c=>[c.text,c.gloss]),...extras.map(c=>c.text)]);
     function updateSave(){
       const text=$('replacement').value.trim();
@@ -379,11 +464,9 @@
       draft.replaceChildren();
       if(text!==current.text)appendPronunciation(draft,text);
       const exists=known.has(text)||api.catalogued(t.raw,text);
+      $('applyReading').disabled=!text||text===current.text;
       $('saveReading').disabled=!text||exists;
-      $('saveReading').title=exists?'Already available. Use Apply for this occurrence.':'Save and apply';
-      $('saveHint').textContent=defaultsHere.length
-        ?'Use a star to set or clear the default for this spelling. Save only new readings.'
-        :'Apply changes this word. Save adds a new reading for later.';
+      $('saveReading').title=exists?'Already among the readings':'Use it here and save it';
       $('saveError').textContent='';
     }
     $('replacement').oninput=updateSave;
@@ -410,11 +493,11 @@
       }
       if(!expansion||option.kind==='spelling')btn.append(element('small',option.text===t.raw&&expansions.length&&option.kind!=='review'
         ?'Keep the original spelling':reason));
-      if(option.kind!=='saved'&&!api.catalogued(t.raw,value)&&personal.some(r=>r.text===value))
+      if(option.kind==='custom'&&!option.suggested&&personal.some(r=>r.text===value))
         btn.append(element('small','Saved reading','saved-label'));
-      btn.onclick=()=>expansion||index===undefined?applyReading(value):choose(index);
+      btn.onclick=()=>expansion||index===undefined?applyReading(value,expansion||option.kind==='saved'?undefined:reason):choose(index);
       let item=btn;
-      if(defaultsHere.includes(option)||expansion){
+      if(expansion||canStar){
         item=element('div','','option-row');
         const action=element('button','','icon-btn');
         action.type='button';
@@ -427,11 +510,11 @@
         }else{
           const marked=defaults.get(t.raw)===option.text;
           action.append(ICONS.star());
-          action.title=(marked?'Clear default':'Set as default')+' · '+option.text;
+          action.title=marked?'Clear default · '+option.text:option.text===t.raw?'Always keep “'+t.raw+'” as typed':'Always use this for “'+t.raw+'” · '+option.text;
           action.setAttribute('aria-label',action.title);
           action.classList.add('default-toggle');
           action.setAttribute('aria-pressed',String(marked));
-          action.onclick=()=>toggleDefault(t,option);
+          action.onclick=()=>toggleDefault(t,option.text,option.kind!=='saved'&&(option.kind!=='custom'||Boolean(option.suggested)));
         }
         item.append(btn,action);
       }
@@ -457,7 +540,7 @@
       if(!api.catalogued(t.raw,text)&&!expansions.some(c=>c.gloss===text)&&!offered.has(text))optionButton({text,kind:'saved',reason:'Saved reading'});
     }
     if(deferred.length||advice?.lookupNote){
-      const lookup=element('button','Check Khmeroman','btn btn-ghost');
+      const lookup=element('button','Show more readings','btn btn-ghost');
       lookup.type='button';
       lookup.onclick=()=>{
         lookup.remove();
@@ -533,22 +616,26 @@
   $('resetWord').onclick=()=>{
     if(!active)return;
     const t=active;
-    t.choices=t.choices.filter(c=>!isEdit(c));
-    t.selected=0;
-    delete t.changed;
+    clearEdits(t);
     showOutput();
     showWords(t.start);
   };
+  function clearEdits(t){
+    t.choices=t.choices.filter(c=>!isEdit(c));
+    t.selected=0;
+    delete t.changed;
+  }
   function isEdit(c){return c.kind==='custom'||c.kind==='expansion'}
-  function applyReading(text) {
+  // A suggestion of the page keeps its explanation when it is chosen. Only what the visitor wrote is called theirs.
+  function applyReading(text,suggestion) {
     if (!active || !text) return;
     let index=active.choices.findIndex(c=>c.text===text);
     if(index<0) {
-      index=active.choices.findIndex(isEdit);
+      index=active.choices.findIndex(c=>isEdit(c)&&!c.suggested);
       if(index<0)index=active.choices.length;
       const expansion=api.englishOptions(messageFor.get(active),active).some(c=>c.text===text||c.gloss===text);
       active.choices[index]=expansion?{text,kind:'expansion',reason:'English abbreviation'}
-        :{text,kind:'custom',reason:'Your reading'};
+        :{text,kind:'custom',reason:suggestion||(saved.some(r=>r.word===active.raw&&r.text===text)?'Saved reading':'Your reading'),suggested:Boolean(suggestion)};
     }
     choose(index);
   }
@@ -611,4 +698,6 @@
     if(url)window.open(url,'_blank','noopener,noreferrer');
   };
   update();
+  if(document.readyState==='complete')fetchDictionaries();
+  else addEventListener('load',fetchDictionaries,{once:true});
 })();

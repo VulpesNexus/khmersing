@@ -24,12 +24,12 @@ export function readingOptions(index,raw,phonetic=true){
   if(!/^[a-z]{3,64}$/.test(key))return [];
   const ids=k=>Object.hasOwn(index.keys,k)?index.keys[k]:[];
   const direct=ids(key);
-  const results=direct.map(i=>({text:index.words[i],kind:'review',reason:'Khmeroman reading. Check the intended word.'}));
+  const results=direct.map(i=>({text:index.words[i],kind:'review',dictionary:true,reason:'From a dictionary, by its sound. Check that it fits.'}));
   if(phonetic&&results.length<5){
     const extra=new Set();
     for(const k of soundKeys(key))for(const id of ids(k))if(!direct.includes(id))extra.add(id);
     for(const id of [...extra].sort((a,b)=>a-b).slice(0,5-results.length)){
-      results.push({text:index.words[id],kind:'review',reason:'Possible phonetic variant of a Khmeroman reading.',phonetic:true});
+      results.push({text:index.words[id],kind:'review',dictionary:true,reason:'From a dictionary, by a similar sound. Check that it fits.',phonetic:true});
     }
   }
   return results;
@@ -57,10 +57,10 @@ function supplemental(index,key,learned){
   const listed=Object.hasOwn(index.listed,key);
   const id=listed?index.listed[key]:learned==='listed'?undefined:inferredId(index,key);
   if(id===undefined||id<0)return;
-  return {text:index.words[id],kind:'review',evidence:listed?'listed':'inferred',
+  return {text:index.words[id],kind:'review',dictionary:true,evidence:listed?'listed':'inferred',
     suggestOnly:!listed&&!(id<index.common),
-    reason:listed?'Dictionary spelling for a Khmeroman word. Check the intended meaning.':
-      'Possible Khmeroman word from a learned spelling change. Check the intended meaning.'};
+    reason:listed?'From a dictionary, by a known spelling. Check that it fits.':
+      'From a dictionary, by a common change of spelling. Check that it fits.'};
 }
 
 export const keepLatin=new Set('plan plans planned planning bad run hey jean chop slang sour hang save song first team bus nice late open stay stop show home cost cash role play best game safe pair rain sell pass pink part long gift'.split(' '));

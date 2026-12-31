@@ -107,13 +107,18 @@ for(const api of [lite,full]){
   assert.equal(api.romanize('ទៅ'),'tɨw / toh');
   assert.equal(api.romanize('ស្រលាញ់'),'srɑlañ');
   assert.equal(api.romanize('អូ'),'ʼou');
-  assert.deepEqual(api.defaultChoices(api.read('sl')[0]).map(c=>c.text),['ស្រឡាញ់','ស្រលាញ់']);
-  assert.deepEqual(api.defaultChoices(api.read('jol jit').at(-1)),[]);
-  for(const s of ['o','teas','cmt','zzabc','Tnong mes','@sl','sl.txt','file.sl','sl_2','sl/sl','sl-x','sl:']){
-    for(const word of api.read(s))assert.deepEqual(api.defaultChoices(word),[],s);
-  }
-  for(const opts of [{suggestions:false},{khmer:true}])
-    assert.deepEqual(api.defaultChoices(api.read('sl',opts)[0]),[]);
+  // A default can stand for a word on its own, listed or not, and not where the sentence or English has settled it.
+  for(const s of ['sl','bong','zzabc','kdmv','o'])assert.equal(api.openToDefault(api.read(s)[0]),true,s);
+  assert.equal(api.openToDefault(api.read('jol jit').at(-1)),false);
+  // Never over a reading that the sentence gave, whatever its kind, nor over a word among English ones.
+  for(const [s,raw] of [['ke tver jg hx','jg'],['b jit chhkuot','jit'],['nh rean dol jab','jab'],['the key is lost','key'],
+      ['he sat down','sat'],['I met sokha','sokha'],['call sokha now please','sokha']])
+    assert.equal(api.openToDefault(api.read(s).find(w=>w.raw===raw)),false,s);
+  for(const [s,raw] of [['sokha nv na','sokha'],['hello sokha','sokha'],['Hello! sokha','sokha'],['key tv na','key']])
+    assert.equal(api.openToDefault(api.read(s).find(w=>w.raw===raw)),true,s);
+  for(const s of ['teas','cmt','@sl','sl.txt','file.sl','sl_2','sl/sl','sl-x','sl:','my job','movie'])
+    for(const word of api.read(s))assert.equal(api.openToDefault(word),false,s+' '+word.raw);
+  assert.equal(api.openToDefault(api.read('sl',{khmer:true})[0]),false);
   assert.ok(api.catalogued('bf','boyfriend')&&api.catalogued('bf','សង្សារប្រុស'));
   assert.equal(api.romanize('unknown'),'');
   assert.equal(api.romanize('toString'),'');
