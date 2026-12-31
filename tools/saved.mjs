@@ -18,16 +18,20 @@ export const savedReadings=(()=>{
   function merge(current,extra){
     const pairs=new Map();
     const defaults=new Map();
-    for(const {word,text,preferred,suggested} of [...current,...extra]){
+    for(const {word,text,preferred,suggested,written} of [...current,...extra]){
       const entry=validate(word,text);
-      const key=word+'\n'+text;
+      const key=word+'\n'+text,before=pairs.get(key);
       if(preferred===true){
-        if(defaults.has(word))pairs.delete(defaults.get(word));
+        if(defaults.has(word)&&defaults.get(word)!==key)pairs.delete(defaults.get(word));
         defaults.set(word,key);
         entry.preferred=true;
-        // A suggestion of the page, and not a reading of one's own: it goes when its star is cleared.
-        if(suggested===true)entry.suggested=true;
-      }
+        // In the list for its star alone, never saved for itself: a suggestion of the page, or a reading that the visitor
+        // wrote. It goes when the star is cleared.
+        if(!before||before.suggested||before.written){
+          if(suggested===true)entry.suggested=true;
+          else if(written===true)entry.written=true;
+        }
+      }else if(before){delete before.suggested;delete before.written}
       if(!pairs.has(key)||entry.preferred)pairs.set(key,entry);
     }
     if(pairs.size>limit)throw Error('You can save up to 2,000 readings. Export a copy before removing any.');

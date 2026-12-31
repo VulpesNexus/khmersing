@@ -10,7 +10,14 @@ const preferred={...first,preferred:true};
 const switched={...second,preferred:true};
 assert.deepEqual(file.merge([first],[preferred,second,switched]),[switched]);
 assert.deepEqual(file.decode(file.encode([preferred])),[preferred]);
-// What was suggested by the page is marked, and only together with its star.
+// What is in the list for its star alone is marked. Saving it as well, before or after, takes the mark away.
+for(const mark of ['suggested','written']){
+  const starOnly={...preferred,[mark]:true};
+  assert.deepEqual(file.merge([first],[starOnly]),[preferred]);
+  assert.deepEqual(file.merge([starOnly],[first]),[preferred]);
+  assert.deepEqual(file.merge([starOnly],[starOnly]),[starOnly]);
+  assert.deepEqual(file.decode(file.encode([starOnly])),[starOnly]);
+}
 assert.deepEqual(file.decode(file.encode([{...preferred,suggested:true}])),[{...preferred,suggested:true}]);
 assert.deepEqual(file.merge([],[{...first,suggested:true}]),[first]);
 assert.deepEqual(file.merge([preferred],[first]),[preferred]);

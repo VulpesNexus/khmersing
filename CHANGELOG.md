@@ -2,6 +2,14 @@
 
 The page is released by every push to *main*. A version number moves when the page changes for its readers.
 
+## 0.4.1 — 2027-01-01
+
+- Clearing a star puts everything back as it was. A reading of your own that you starred but never saved with the bookmark is again one for that word only, and no longer stays in *Saved readings*.
+- The curved arrow shows only when it has something to undo, so not on a word that has its starred reading. It never clears a star.
+- A starred reading of your own can also be saved with the bookmark.
+- In *Saved readings*, moving a star to another reading can be undone where it takes a reading out of the list. Importing your own export changes nothing.
+- An open card that is partly out of sight comes back into view with the next action in it.
+
 ## 0.4 — 2027-01-01
 
 - The editor stays open when a reading is chosen, entered, starred, saved, or undone. The readings keep their places. Under *Review only*, a settled word leaves the list once its editor closes.

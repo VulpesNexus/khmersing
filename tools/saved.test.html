@@ -129,7 +129,9 @@ async function test(){
   open(0);
   check(option('ក')&&star('zzkeep').title.startsWith('Clear default'),'own reading still offered');
   star('zzkeep').click();
-  check(!pairs().some(r=>r.word==='zzkeep')&&$('count').textContent==='(1)','nothing left of it');
+  check(!pairs().some(r=>r.word==='zzkeep')&&$('reading').textContent==='ក','the choice by hand comes back');
+  $('resetWord').click();
+  check($('reading').textContent==='zzkeep'&&$('count').textContent==='(1)','nothing left of it');
   // A suggestion leaves with its star. A row that goes from the list can be brought back.
   fill('kdmv');
   open(0);star(suggested).click();
@@ -445,6 +447,110 @@ async function test(){
     const at=()=>[...$('options').querySelectorAll('.btn')].find(b=>b.dataset.use===button).getBoundingClientRect().top,was=at();
     [...$('options').querySelectorAll('.btn')].find(b=>b.dataset.use===button).click();
     check(Math.abs(at()-was)<45,'no jump, '+button+' '+(at()-was));
+  }
+  // A star and the arrow. The star is undone by the star: what it settles leaves the arrow nothing to undo, and clearing it
+  // puts everything back as it was. Only the bookmark saves.
+  frame.width=960;
+  const own='ជឹង',arrow=$('resetWord'),label=()=>option(own)?.querySelector('small').textContent,inList=()=>pairs().filter(r=>r.word==='jg').map(r=>r.text+(r.preferred?'*':'')).join(' ');
+  fill('jg jg');
+  const plain=$('reading').textContent;
+  open(0);
+  enter(own,'applyReading');
+  check(!arrow.hidden&&label()==='Your reading','written: the arrow undoes it');
+  star(own).click();
+  check(arrow.hidden&&label()==='Your reading'&&$('reading').textContent===own+own&&!card(0).classList.contains('changed')&&inList()===own+'*','starred: nothing for the arrow');
+  star(own).click();
+  check(!arrow.hidden&&label()==='Your reading'&&$('reading').textContent===own+plain.slice(plain.length/2)&&!inList(),'unstarred: as it was, and not saved');
+  arrow.click();
+  check(!option(own)&&$('reading').textContent===plain,'the arrow removes it');
+  // Another reading for one word: the arrow goes back to the star.
+  enter(own,'applyReading');star(own).click();
+  option('ចឹង').click();
+  check(!arrow.hidden&&$('reading').textContent==='ចឹង'+own,'another reading here');
+  arrow.click();
+  check(arrow.hidden&&$('reading').textContent===own+own,'back to the starred one');
+  // Later, in another text: a slip on the star does not lose what was written, and moving the star does not either.
+  fill('');fill('jg');
+  open(0);
+  star(own).click();
+  check($('reading').textContent===own&&!arrow.hidden&&label()==='Your reading'&&!inList(),'still here for this word');
+  star(own).click();
+  star('ចឹង').click();
+  check($('reading').textContent==='ចឹង'&&label()==='Your reading'&&inList()==='ចឹង*','offered after the star has moved');
+  star('ចឹង').click();
+  // Saved as well, it stays in the list without its star.
+  enter(own,'applyReading');star(own).click();
+  check(!$('saveReading').disabled,'a starred reading can be saved');
+  $('saveReading').click();
+  check(label()==='Saved reading'&&$('saveReading').disabled&&inList()===own+'*'&&$('actionLive').textContent.startsWith('Reading saved'),'saved and starred');
+  star(own).click();
+  check(label()==='Saved reading'&&inList()===own,'saved without its star');
+  $('close').click();$('reset').click();
+  await openList();
+  const drop=word=>{for(let row;row=[...$('savedList').children].find(li=>li.querySelector('.saved-word').textContent===word);)row.querySelector('.delete-reading').click()};
+  drop('jg');
+  // The same spelling twice: clearing the star from the second word leaves the choice with the first alone.
+  fill('jg jg');
+  open(0);
+  enter(own,'applyReading');star(own).click();
+  card(1).click();
+  star(own).click();
+  check($('reading').textContent===own+plain.slice(plain.length/2)&&card(0).classList.contains('changed')&&!card(1).classList.contains('changed'),'as it was, in both');
+  $('close').click();$('reset').click();
+  // An earlier choice of a listed reading comes back as well.
+  fill('jg');
+  open(0);
+  option('jg').click();star('ចឹង').click();
+  check($('reading').textContent==='ចឹង'&&arrow.hidden,'the star takes over');
+  star('ចឹង').click();
+  check($('reading').textContent==='jg'&&!arrow.hidden,'the choice comes back');
+  arrow.click();
+  // Choosing what the star gives anyway is no choice: it changes nothing for the words around it.
+  fill('ot dg te');
+  open(0);
+  star('អត់').click();
+  const calm=[$('reading').textContent,$('count').textContent].join();
+  option('អត់').click();
+  check([$('reading').textContent,$('count').textContent].join()===calm&&arrow.hidden,'no hidden choice');
+  star('អត់').click();
+  // One's own file changes nothing, and a star that moves in the list can be taken back.
+  fill('jg');
+  open(0);
+  enter(own,'applyReading');star(own).click();
+  const alone=localStorage.getItem(key);
+  await upload(alone);
+  check(localStorage.getItem(key)===alone&&label()==='Your reading','own export read again');
+  enter('ជុង','saveReading');
+  await openList();
+  const rowStar=text=>[...$('savedList').querySelectorAll('.default-toggle')].find(b=>b.dataset.text===text);
+  rowStar('ជុង').click();
+  check(!inList().includes(own)&&!$('undoDelete').hidden&&frame.contentDocument.activeElement===rowStar('ជុង'),'the star moves, with undo in reach');
+  $('undoDelete').click();
+  check(inList().split(' ').sort().join(' ')===['ជុង*',own].sort().join(' '),'brought back');
+  drop('jg');
+  fill('');
+  // The frame of an open card that is partly out of sight comes back into view with the next action, and no further.
+  fill('nh jol jit khmer jg nv na '.repeat(6));
+  const still=async()=>{let y;do{y=frame.contentWindow.scrollY;await new Promise(r=>setTimeout(r,120))}while(y!==frame.contentWindow.scrollY)};
+  for(const width of [960,390]){
+    frame.width=width;
+    await tick();
+    open(18);
+    const view=frame.contentWindow,edges=()=>{const r=$('editor').getBoundingClientRect();return [r.top,view.innerHeight-r.bottom]};
+    for(const [side,by] of [['top',150],['bottom',-150]]){
+      view.scrollBy({top:side==='top'?edges()[0]+by:by-edges()[1],behavior:'instant'});
+      check(edges()[side==='top'?0:1]<0,'partly out of sight, '+side);
+      option(side==='top'?'ចឹង':'ចង់').click();
+      await still();
+      const at=edges();
+      check(Math.min(...at)>=0&&Math.min(...at)<=13,'whole again, '+side+' '+at);
+      const y=view.scrollY;
+      option('jg').click();
+      await still();
+      check(Math.abs(view.scrollY-y)<2,'no further, '+side);
+    }
+    $('close').click();
+    $('reset').click();
   }
   // A star set in another tab reaches the open word.
   frame.width=960;

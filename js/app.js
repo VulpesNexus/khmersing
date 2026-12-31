@@ -56,7 +56,27 @@
   // A star makes a reading the default of its exact spelling. It affects what is shown and copied, and which words are left
   // to check. Never feed it back into inference, reuse evidence, or the history of manual corrections.
   let defaults=new Map();
-  const defaultOf=t=>!t.changed&&defaults.has(t.raw)&&api.openToDefault(t)?defaults.get(t.raw):undefined;
+  const defaultOf=t=>t.changed?undefined:starred(t);
+  const starred=t=>defaults.has(t.raw)&&api.openToDefault(t)?defaults.get(t.raw):undefined;
+  // A choice by hand that the star of the spelling gives anyway is no longer one: it has nothing to undo, and must not count
+  // as one for the words around it. It is remembered, and comes back when the star is cleared.
+  function settleChoices(){
+    for(const t of editable){
+      const star=starred(t);
+      if(star!==undefined&&t.changed&&api.selected(t).text===star)follow(t,star);
+      else if(star===undefined&&!t.changed&&t.before!==undefined){
+        const i=t.choices.findIndex(c=>c.text===t.before);
+        if(i>=0)Object.assign(t,{selected:i,changed:true});
+        delete t.before;
+      }
+    }
+  }
+  function follow(t,before){
+    t.selected=0;
+    delete t.changed;
+    if(before===undefined)delete t.before;
+    else t.before=before;
+  }
   function displayChoice(t){
     const text=defaultOf(t);
     if(text===undefined)return api.selected(t);
@@ -75,6 +95,7 @@
     const previous=defaults,before=active&&displayChoice(active).text;
     defaults=new Map(saved.filter(r=>r.preferred).map(r=>[r.word,r.text]));
     if(previous.size===defaults.size&&[...defaults].every(([w,v])=>previous.get(w)===v))return;
+    settleChoices();
     if(active){
       if($('replacement').value.trim()===before)$('replacement').value=displayChoice(active).text;
       outdated=$('filter').checked;
@@ -84,31 +105,39 @@
       if($('filter').checked&&!active)return showWords(visibleCards.get(document.activeElement)?.start);
       // A storage event can arrive while the user is typing in another tab.
       // Refresh labels in place to keep the draft, selection and focus.
-      for(const [card,t] of visibleCards)labelCard(card,t,messageFor.get(t));
-      showCounts();
-      fitCards();
+      relabel();
       placeEditor();
     }
   }
-  // Clearing the star of a reading the page does not list keeps it as a saved reading.
-  function setDefault(word,text,suggested=false){
+  // Clearing a star leaves a reading that was saved for itself in the list, and takes any other out.
+  function setDefault(word,text,mark){
     readSaved();
     const isDefault=saved.some(r=>r.preferred&&r.word===word&&r.text===text);
-    const own=r=>!r.suggested&&r.text!==r.word&&!api.catalogued(r.word,r.text);
+    const own=r=>!r.suggested&&!r.written&&r.text!==r.word&&!api.catalogued(r.word,r.text);
     const others=saved.flatMap(r=>!r.preferred||r.word!==word?[r]:own(r)?[{word:r.word,text:r.text}]:[]);
-    const next=isDefault?others:files.merge(others,[{word,text,preferred:true,suggested}]);
+    const next=isDefault?others:files.merge(others,[{word,text,preferred:true,...mark}]);
     removed=null;
     const note=isDefault?'Default cleared.':'Default set for “'+word+'”.';
     storeSaved(next);
     $('actionLive').textContent=note;
     return note;
   }
-  function toggleDefault(t,text,suggested){
+  // Whether the visitor wrote it, and the page does not offer it for this word.
+  const written=(t,text)=>text!==t.raw&&!api.catalogued(t.raw,text)&&!t.choices.some(c=>c.text===text&&(!isEdit(c)||c.suggested))&&
+    ![...offer.extras,...offer.expansions].some(c=>c.text===text||c.gloss===text);
+  function toggleDefault(t,text){
     try {
       const draft=$('replacement').value.trim()!==displayChoice(t).text&&$('replacement').value;
-      const note=setDefault(t.raw,text,suggested);
+      const star=saved.find(r=>r.preferred&&r.word===t.raw),shownText=displayChoice(t).text;
+      const note=setDefault(t.raw,text,written(t,text)?{written:true}:{suggested:true});
       // It stands here too, in place of an earlier choice for this word, which stays among the readings.
-      if(defaults.get(t.raw)===text&&t.changed&&api.selected(t).text!==text){t.selected=0;delete t.changed}
+      if(starred(t)===text&&t.changed)follow(t,api.selected(t).text);
+      // A reading that was written but never saved is again one for this word only, so that a slip cannot lose it.
+      if(star?.written&&defaults.get(t.raw)!==star.text&&!editable.some(w=>w!==t&&w.raw===t.raw&&w.changed&&api.selected(w).text===star.text)){
+        let i=t.choices.findIndex(c=>c.text===star.text);
+        if(i<0)i=t.choices.push({text:star.text,kind:'custom',reason:'Your reading'})-1;
+        if(!defaults.has(t.raw)&&!t.changed&&shownText===star.text)Object.assign(t,{selected:i,changed:true});
+      }
       afterChoice(draft,note);
     } catch(error){$('saveError').textContent=error.message}
   }
@@ -168,8 +197,15 @@
       star.setAttribute('aria-label',star.title+' '+text+' for '+word);
       star.setAttribute('aria-pressed',String(Boolean(preferred)));
       star.onclick=()=>{
+        // A star that moves takes a reading out that was there for its star alone. It can be brought back.
+        const lost=saved.find(r=>r.preferred&&r.word===word&&r.text!==text);
         try {setDefault(word,text)}
         catch(error){tell(error.message);return}
+        if(lost&&!saved.some(r=>r.word===word&&r.text===lost.text)){
+          removed={...lost};
+          tell(DELETED);
+          $('undoDelete').hidden=false;
+        }
         // The list may have changed around it. A row that went can be brought back.
         const same=[...list.querySelectorAll('.default-toggle')].find(b=>b.dataset.word===word&&b.dataset.text===text);
         if(same)return same.focus();
@@ -234,7 +270,7 @@
     readSaved();
     // The stars of a file come along, but never replace one that is set here.
     const stars=()=>saved.filter(r=>r.preferred).length,before=stars();
-    const next=files.merge(saved,entries.map(r=>r.preferred&&saved.some(s=>s.preferred&&s.word===r.word)?{word:r.word,text:r.text}:r));
+    const next=files.merge(saved,entries.map(r=>r.preferred&&saved.some(s=>s.preferred&&s.word===r.word&&s.text!==r.text)?{word:r.word,text:r.text}:r));
     const n=next.length-saved.length;
     removed=null;
     storeSaved(next);
@@ -319,6 +355,7 @@
   function labelCard(card,t,row){
     const choice=displayChoice(t);
     card.classList.toggle('is-guessed',needsReview(t));
+    card.classList.toggle('changed',Boolean(t.changed));
     card.title = row.hints.get(t)||choice.reason;
     const label = element('span',t.raw,'lemma-reading-line');
     const reading = element('span',choice.text,'lemma-khmer');
@@ -380,7 +417,6 @@
         previousRow=row;
       }
       const card = element('button','','lemma-card');
-      card.classList.toggle('changed',Boolean(t.changed));
       card.setAttribute('aria-expanded','false');
       card.setAttribute('aria-controls','editor');
       card.dataset.offset = t.start;
@@ -397,28 +433,31 @@
       (buttons.find(b=>+b.dataset.offset>=focusOffset)||buttons.at(-1))?.focus();
     }
   }
-  // The open card stays where it is on the screen, whatever grows or shrinks around it.
+  // The open card stays where it is on the screen, whatever grows or shrinks around it. If its frame is partly out of sight,
+  // the page then moves just as far as it takes to show all of it.
   function inPlace(change){
     const top=editor.getBoundingClientRect().top;
     editor.classList.remove('is-entering');
     change();
-    if(!editor.hidden)scrollBy({top:editor.getBoundingClientRect().top-top,behavior:'instant'});
+    if(editor.hidden)return;
+    const moved=editor.getBoundingClientRect().top-top;
+    if(Math.abs(moved)>=0.5)scrollBy({top:moved,behavior:'instant'});
+    editor.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  function relabel(){
+    review();
+    for(const [card,t] of visibleCards)labelCard(card,t,messageFor.get(t));
+    for(const line of words.querySelectorAll('.message-line'))line.row=messageFor.get(line.row.words[0]);
+    showCounts();
+    fitCards();
   }
   // After a choice, the cards stay where they are and the editor stays open: only what they say is brought up to date. The
   // field shows the reading in use, or keeps what was being written when a star was set.
   function afterChoice(draft,note=''){
     $('actionLive').textContent=note;
     showOutput();
-    review();
-    for(const [card,t] of visibleCards){
-      card.classList.toggle('changed',Boolean(t.changed));
-      labelCard(card,t,messageFor.get(t));
-    }
-    for(const line of words.querySelectorAll('.message-line'))line.row=messageFor.get(line.row.words[0]);
-    showCounts();
-    fitCards();
+    relabel();
     $('replacement').value=draft||displayChoice(active).text;
-    $('resetWord').hidden=!active.changed;
     renderOptions(active);
     placeEditor();
     // A word that is settled leaves "Review only" once its editor closes.
@@ -582,7 +621,6 @@
     offer={clue:row.hints.get(t)||'',suggestion:api.reviewSuggestion(row.parts,t),extras:api.reviewOptions(messages,row,t),
       advice:api.reviewAdvice(row,t),expansions:api.englishOptions(row,t),order:[],revealed:false};
     renderOptions(t);
-    $('resetWord').hidden=!t.changed;
     editor.classList.add('is-entering');
     editor.hidden = false;
     placeEditor();
@@ -597,15 +635,16 @@
     const held=$('options').contains(document.activeElement)&&document.activeElement.dataset.use;
     $('clue').textContent=[offer.clue,offer.revealed&&advice?.lookupNote].filter(Boolean).join(' ');
     $('clue').hidden=!$('clue').textContent;
+    $('resetWord').hidden=!t.changed;
     const items=[];
-    const personal=saved.filter(r=>r.word===t.raw);
+    const personal=saved.filter(r=>r.word===t.raw),kept=text=>personal.some(r=>r.text===text&&!r.suggested&&!r.written);
     const repeat=extras.find(option=>option.kind==='repeatChoice');
     const current=displayChoice(t);
     // A star is offered wherever a default can stand, on the word as typed too: a name may be meant to stay as it is.
     const canStar=api.openToDefault(t);
     $('starHint').hidden=!canStar;
     const known=new Set([t.raw,...t.choices.filter(c=>!isEdit(c)||c.suggested).map(c=>c.text),
-      ...personal.map(c=>c.text),...expansions.flatMap(c=>[c.text,c.gloss]),...extras.map(c=>c.text)]);
+      ...personal.map(r=>r.text).filter(kept),...expansions.flatMap(c=>[c.text,c.gloss]),...extras.map(c=>c.text)]);
     function updateSave(){
       const text=$('replacement').value.trim();
       const draft=$('draftPronunciation');
@@ -624,7 +663,7 @@
       btn.type='button';
       const reason=option.text===repeat?.text?repeat.reason:option===advice?.choice?advice.reason:option===suggestion?
         'Possible short form. Nearby Khmer words support checking this reading.':
-        option.kind==='custom'&&!option.suggested?(personal.some(r=>r.text===option.text)?'Saved reading':'Your reading'):option.reason;
+        option.kind==='custom'&&!option.suggested?(kept(option.text)?'Saved reading':'Your reading'):option.reason;
       const expansion=expansions.find(c=>c.text===option.text);
       const value=expansion?.gloss||option.text;
       btn.dataset.use=value;
@@ -663,7 +702,7 @@
           action.setAttribute('aria-label',action.title);
           action.classList.add('default-toggle');
           action.setAttribute('aria-pressed',String(marked));
-          action.onclick=()=>inPlace(()=>toggleDefault(t,option.text,option.kind!=='saved'&&(option.kind!=='custom'||Boolean(option.suggested))));
+          action.onclick=()=>inPlace(()=>toggleDefault(t,option.text));
         }
         item.append(btn,action);
       }
@@ -686,8 +725,8 @@
     }
     // A saved duplicate must not reveal a deferred choice before lookup.
     const offered=new Set([...t.choices,...expansions,...extras].map(c=>c.text));
-    for(const {text} of personal){
-      if(!api.catalogued(t.raw,text)&&!expansions.some(c=>c.gloss===text)&&!offered.has(text))optionButton({text,kind:'saved',reason:'Saved reading'});
+    for(const {text,suggested} of personal){
+      if(!api.catalogued(t.raw,text)&&!expansions.some(c=>c.gloss===text)&&!offered.has(text))optionButton({text,kind:'saved',reason:suggested?'Your default':kept(text)?'Saved reading':'Your reading'});
     }
     const rank=item=>{const i=offer.order.indexOf(item.reading);return i<0?offer.order.length:i};
     items.sort((a,b)=>rank(a)-rank(b));
@@ -695,12 +734,12 @@
     if(!offer.revealed&&(deferred.length||advice?.lookupNote)){
       const lookup=element('button','Show more readings','btn btn-ghost');
       lookup.type='button';
-      lookup.onclick=()=>{
+      lookup.onclick=()=>inPlace(()=>{
         offer.revealed=true;
         renderOptions(t);
         placeEditor();
-        if(!deferred.length||!focusOption(deferred[0].text))$('replacement').focus();
-      };
+        if(!deferred.length||!focusOption(deferred[0].text))$('replacement').focus({preventScroll:true});
+      });
       items.push(lookup);
     }
     $('options').replaceChildren(...items);
@@ -713,8 +752,12 @@
   }
   function choose(index,note) {
     const t=active;
-    t.selected=index;
-    t.changed=true;
+    if(t.choices[index].text===starred(t))follow(t);
+    else {
+      t.selected=index;
+      t.changed=true;
+      delete t.before;
+    }
     afterChoice(undefined,note);
   }
   $('close').onclick=()=>closeEditor();
@@ -762,8 +805,9 @@
         return;
       }
       try {
-        const added=addSaved([files.validate(active.raw,text)],true);
-        note=added?'Reading saved in this browser.':'This reading is already saved.';
+        const already=saved.some(r=>r.word===active.raw&&r.text===text&&!r.suggested&&!r.written);
+        addSaved([files.validate(active.raw,text)],true);
+        note=!already?'Reading saved in this browser.':'This reading is already saved.';
       } catch(error){
         $('saveError').textContent=error.message;
         $('replacement').focus();
@@ -784,13 +828,16 @@
   };
   function clearEdits(t){
     t.choices=t.choices.filter(c=>!isEdit(c));
-    t.selected=0;
-    delete t.changed;
+    follow(t);
   }
   function isEdit(c){return c.kind==='custom'||c.kind==='expansion'}
   // A suggestion of the page keeps its explanation when it is chosen. Only what the visitor wrote is called theirs.
   function applyReading(text,suggestion,note) {
     if (!active || !text) return;
+    if(text===starred(active)){
+      follow(active);
+      return afterChoice(undefined,note);
+    }
     let index=active.choices.findIndex(c=>c.text===text);
     if(index<0) {
       index=active.choices.length;
