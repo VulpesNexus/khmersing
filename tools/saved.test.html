@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Khmersing saved reading checks</title>
+<style>body{margin:0}iframe{height:850px;display:block;border:none}</style>
+<output>Checking saved readings…</output>
+<iframe title="Reader under test"></iframe>
+<script>
+const result=document.querySelector('output'),frame=document.querySelector('iframe');
+const local=new URLSearchParams(location.search).has('local');
+const page=local?'../work/khmeroman/index.html':'../index.html';
+const key='khmersing.readings.v1';
+let count=0;
+function check(value,label){
+  if(!value)throw Error(label+' at '+frame.width);
+  count++;
+}
+function load(){
+  const ready=new Promise(resolve=>frame.onload=resolve);
+  frame.src=page;
+  return ready;
+}
+const tick=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+async function test(){
+  // Serve only on a fresh loopback origin. Never reuse a personal library.
+  check(['localhost','127.0.0.1'].includes(location.hostname)&&localStorage.getItem(key)===null,'fresh local test origin');
+  const $=id=>frame.contentDocument.getElementById(id);
+  const fill=s=>{$('source').value=s;$('source').dispatchEvent(new Event('input',{bubbles:true}))};
+  const card=i=>$('words').querySelectorAll('.lemma-card')[i];
+  const option=text=>[...$('options').querySelectorAll('.btn')].find(el=>el.querySelector('span')?.textContent===text);
+  const choose=(i,text,save=false)=>{
+    card(i).click();
+    $('replacement').value=text;
+    $('replacement').dispatchEvent(new Event('input'));
+    if(save)$('saveReading').click();
+    else $('custom').requestSubmit();
+  };
+  const openList=async()=>{$('savedDetails').open=true;await tick()};
+  const remove=()=>$('savedList').querySelector('button').click();
+  async function upload(body){
+    const file=new File([body],'test.json',{type:'application/json'});
+    const dt=new DataTransfer();
+    dt.items.add(file);
+    $('importFile').files=dt.files;
+    $('importBtn').focus();
+    await $('importFile').onchange({target:$('importFile')});
+    check(frame.contentDocument.activeElement===$('importBtn'),'import focus');
+    check(!$('importFile').value,'same file can be selected again');
+  }
+  await load();
+  frame.width=960;
+  fill('sl sl');
+  const star=text=>option(text)?.parentElement.querySelector('.default-toggle');
+  const usual='ស្រឡាញ់',alternate='ស្រលាញ់';
+  const flagCount=$('count').textContent;
+  card(0).click();
+  check($('saveReading').disabled&&star(usual)&&star(alternate),'star offered for both listed choices');
+  check(option(alternate).querySelector('.option-detail').textContent==='srɑlañ','alternate reading');
+  $('replacement').value=alternate;
+  $('replacement').dispatchEvent(new Event('input'));
+  $('custom').requestSubmit($('saveReading'));
+  check(!localStorage.getItem(key)&&$('saveReading').disabled,'cannot save listed choice');
+  star(alternate).click();
+  check($('reading').textContent===alternate+alternate&&$('count').textContent===flagCount,'personal default without changing evidence');
+  card(0).click();
+  check(star(alternate).getAttribute('aria-pressed')==='true'&&option(alternate).getAttribute('aria-pressed')==='true','marked default');
+  option(usual).click();
+  check($('reading').textContent===usual+alternate,'manual selection wins');
+  card(0).click();
+  $('resetWord').click();
+  check($('reading').textContent===alternate+alternate,'reset restores preference');
+  fill('SL');
+  check($('reading').textContent===usual,'exact case only');
+  await load();
+  fill('sl');
+  check($('reading').textContent===alternate,'default after reload');
+  card(0).click();
+  const originalBackup=localStorage.getItem(key);
+  const draft=$('replacement'),winBefore=frame.contentWindow;
+  draft.focus();
+  draft.value='unfinished';
+  draft.setSelectionRange(1,4);
+  localStorage.removeItem(key);
+  winBefore.dispatchEvent(new winBefore.StorageEvent('storage',{key}));
+  check(frame.contentDocument.activeElement===draft&&draft.value==='unfinished'&&draft.selectionStart===1&&draft.selectionEnd===4,'storage preserves draft');
+  check($('reading').textContent===usual&&card(0).firstChild.textContent===usual,'changed preference refreshes card');
+  localStorage.setItem(key,originalBackup);
+  winBefore.dispatchEvent(new winBefore.StorageEvent('storage',{key}));
+  check($('reading').textContent===alternate&&draft.value==='unfinished','preference restored with draft');
+  star(usual).click();
+  check($('reading').textContent===usual&&$('savedCount').textContent==='(1)','replace preference');
+  card(0).click();
+  star(usual).click();
+  check(!localStorage.getItem(key),'clear star');
+  fill('jit');
+  card(0).click();
+  star('ជិត').click();
+  fill('jol jit');
+  check($('reading').textContent==='ចូលចិត្ត','context takes priority');
+  await openList();
+  remove();
+  fill('jit');
+  check($('reading').textContent==='ចិត្ត','delete preference');
+  $('undoDelete').click();
+  check($('reading').textContent==='ជិត','undo preference removal');
+  const backup=localStorage.getItem(key);
+  remove();
+  await upload(backup);
+  check($('reading').textContent==='ចិត្ត','import cannot set default');
+  remove();
+  fill('zzsample');
+  card(0).click();
+  const preview=$('draftPronunciation'),initial=$('reading').textContent,flags=$('count').textContent;
+  const typeReading=text=>{
+    $('replacement').value=text;
+    $('replacement').dispatchEvent(new Event('input'));
+  };
+  typeReading('សួស្តី បង');
+  check(preview.textContent==='suəsdəy bɑɑng'&&preview.firstChild.lang==='km-Latn','preview new reading');
+  check($('reading').textContent===initial&&$('count').textContent===flags&&!localStorage.getItem(key),'preview passive');
+  typeReading('បង text');
+  check(!preview.textContent,'mixed draft clears preview');
+  typeReading('ម៉ង');
+  check(preview.textContent==='mɑɑng','reviewed informal pronunciation');
+  typeReading('តាប៉ែ');
+  check(preview.textContent==='taapae','vernacular form kept distinct');
+  typeReading('ក្មើត');
+  check(preview.textContent==='≈ kmaət','uncertain variant stays approximate');
+  typeReading('សោវណ្ណ');
+  check(preview.textContent==='saovan','confirmed reading');
+  typeReading('សពេ៌ជ្ញ');
+  check(preview.textContent==='saarəpəc / saʼraʼpəc','both headword pronunciations');
+  typeReading('ឧបច្ឆេទ');
+  check(preview.textContent==='ʼupaccheet / ʼupacchaet','both attested endings');
+  typeReading('អយស្កុម្ភ');
+  check(preview.textContent==='ʼaʼyahskom / ʼaʼyahskomphĕəʼ','both reviewed endings');
+  typeReading('លិង្គវិបល្លាស');
+  check(preview.textContent==='lɨngkĕəʼvipallaah','compound pronunciation');
+  typeReading('អក្ខរប្បភេទ');
+  check(preview.textContent==='ʼakkhaʼrappaʼpheit','joined compound pronunciation');
+  typeReading('អយស្កុម្ភៗ');
+  check(!preview.textContent,'reviewed endings cannot supply repetitions');
+  typeReading('អធិប្បញ្ញា');
+  check(preview.textContent==='ʼaʼthɨppaññaa','closed syllable and dictionary ending');
+  typeReading('អធិប្បញ្ញាសិក្ខា');
+  check(preview.textContent==='ʼaʼthɨppaññaasəkkhaa','listed longer spelling');
+  typeReading('រជ្ជប្បវេណី');
+  check(preview.textContent==='≈ raccŏəppaʼveinii','disputed join remains marked');
+  for(const [word,reading] of [
+    ['ប៉ុនគ្នា','ponkniə'],['ក្មិត','kmət'],['ក្មើត','≈ kmaət'],
+    ['ហ៎ា','haa'],['មិនតែប៉ុណ្ណោះ','mɨn taeponnɑh'],
+    ['ហា៎','haa'],['អ្ហ៎','ʼhɑɑ'],['រញ៉ែ','rɔñae'],
+    ['ញ៉ែស្រី','ñae srəy'],['ញ៉ែញ៉ៃ','≈ ñae ñay'],['រដ្ឋប្បវេណី','rŏətthappaʼveenii']
+  ]){
+    typeReading(word);
+    check(preview.textContent===reading,'exact reading for '+word);
+  }
+  typeReading('ប៉ិនណា');
+  check(preview.textContent==='pənnaa','regional spelling');
+  typeReading('ប៉ុណ្ណ');
+  check(preview.textContent==='≈ pon','unconfirmed fragment stays approximate');
+  typeReading('ហ៎ះ');
+  check(preview.textContent==='hah / ʼəh','both readings of the longer particle');
+  typeReading('ហេ៎');
+  check(preview.textContent==='hee','marked interjection');
+  typeReading('ហ៎');
+  check(preview.textContent==='≈ hɑɑ','ambiguous particle remains marked');
+  for(const word of ['ហ៎ាៗ','មិនតែប៉ុណ្ណោះៗ','ប៉ុនគ្នាៗ','ក្មិតៗ','ញ៉ែស្រីៗ','រញ៉ែៗ','ហេ៎ៗ','ឧបច្ឆេទៗ','អធិប្បញ្ញាៗ','អធិប្បញ្ញាសិក្ខាៗ','ហ៎ះៗ']){
+    typeReading(word);
+    check(!preview.textContent,'no inferred repetition for '+word);
+  }
+  typeReading('ឧបច្ឆេទ2');
+  check(!preview.textContent,'digit suffix still clears preview');
+  typeReading('ក្តួយម៉ែវា');
+  check(preview.textContent==='kduəy mae viə','listed initial cluster');
+  typeReading('ក្ដួយម៉ែវា');
+  check(preview.textContent==='kduəy mae viə','listed alternate subscript');
+  typeReading('ក្ដួយវា');
+  check(!preview.textContent,'unlisted joined spelling clears the preview');
+  typeReading('សំសយត្ថវាចក');
+  check(preview.textContent==='sangsaʼyatthaʼviəcaʼkaʼ / sangsaʼyatthaʼviəcɑk','both Chuon Nath endings');
+  if(local){
+    typeReading('ក្តាម');
+    check(preview.textContent==='kdaam','borrowed initial sound');
+    typeReading('ក្តាមៗ');
+    check(!preview.textContent,'display variant cannot generate repetitions');
+  }
+  typeReading('ឧបសម្បន្នា');
+  check(preview.textContent==='ʼupaʼsampannaa','supported final vowel');
+  typeReading('សុគតិ');
+  check(preview.textContent==='sokĕəʼteʼ'&&$('reading').textContent===initial&&$('count').textContent===flags&&!localStorage.getItem(key),'verified dictionary label stays passive');
+  typeReading('សួស្តី');
+  $('saveReading').click();
+  await openList();
+  // A line above the first row and under every one, the last included, and the two buttons on the line of the note.
+  const style=el=>frame.contentWindow.getComputedStyle(el),middle=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2};
+  const line=$('savedList').firstElementChild;
+  check(style(line).borderTopWidth==='1px'&&style(line).borderBottomWidth==='1px','lines around the rows');
+  check(Math.abs(middle($('savedNote'))-middle($('exportBtn')))<1&&Math.abs(middle($('importBtn'))-middle($('exportBtn')))<1,'export beside the note');
+  check(Math.abs($('importBtn').getBoundingClientRect().left-line.querySelector('button').getBoundingClientRect().left)<1,'import above the trash can');
+  const savedLabel=()=>$('savedList').querySelector('[lang="km-Latn"]')?.textContent;
+  check(!preview.textContent&&savedLabel()==='suəsdəy','saved pronunciation');
+  const savedJSON=localStorage.getItem(key);
+  check(!savedJSON.includes('suəsdəy')&&$('reading').textContent==='សួស្តី','no label in storage or output');
+  remove();
+  await upload(savedJSON);
+  check(savedLabel()==='suəsdəy','recompute label after import');
+  fill('zzsample zzsample');
+  card(1).click();
+  check(option('សួស្តី')?.querySelector('[lang="km-Latn"]')?.textContent==='suəsdəy','personal option');
+  check($('reading').textContent==='zzsample zzsample','imported reading inactive');
+  $('close').click();
+  remove();
+  fill('my bf');
+  card(1).click();
+  option('bf').click();
+  card(1).click();
+  for(const text of ['boyfriend','សង្សារប្រុស']){
+    $('replacement').value=text;
+    $('replacement').dispatchEvent(new Event('input'));
+    check($('saveReading').disabled,'hidden expansion cannot be saved');
+  }
+  fill('cmt');
+  card(0).click();
+  const comment='មតិយោបល់';
+  check(option(comment).querySelector('[lang="km-Latn"]')?.textContent==='mĕəʼteʼ yoobɑl'&&
+    option(comment).querySelector('[lang="en"]')?.textContent==='comment','pronunciation and English spell-out');
+  option(comment).click();
+  check($('reading').textContent===comment&&card(0).firstChild.textContent===comment&&$('source').value==='cmt','Khmer expansion in output and breakdown');
+  card(0).click();
+  option(comment).nextElementSibling.click();
+  check($('reading').textContent==='comment'&&card(0).firstChild.textContent==='comment','explicit English');
+  fill('o');
+  card(0).click();
+  check(option('អូ').querySelector('.option-detail').textContent==='ʼou','short reading');
+  $('close').click();
+  fill('zzabc zzabc');
+  const before=$('reading').textContent;
+  choose(0,'first');
+  choose(1,'second');
+  check(!localStorage.getItem(key),'ordinary edits temporary');
+  card(0).click();
+  $('resetWord').click();
+  check($('reading').textContent==='zzabc second'&&frame.contentDocument.activeElement===card(0),'one reset');
+  card(0).click();
+  check(!option('first')&&$('resetWord').hidden,'custom choice removed');
+  $('close').click();
+  $('reset').click();
+  check($('reading').textContent===before,'reset all');
+  choose(0,'ជិត',true);
+  check($('reading').textContent==='ជិត zzabc','save and apply only once');
+  choose(1,'ចិត្ត',true);
+  choose(1,'ចិត្ត',true);
+  check($('savedCount').textContent==='(2)','two alternatives without duplicates');
+  $('reset').click();
+  check($('reading').textContent===before&&$('savedCount').textContent==='(2)','reset retains saved pairs');
+  await load();
+  fill('zzabc zzabc');
+  check($('reading').textContent===before,'reload never applies');
+  card(1).click();
+  check(option('ជិត')&&option('ចិត្ត'),'alternatives return');
+  option('ចិត្ត').click();
+  check($('reading').textContent==='zzabc ចិត្ត','accept one occurrence');
+  await openList();
+  const win=frame.contentWindow;
+  let blob,filename;
+  win.HTMLAnchorElement.prototype.click=function(){filename=this.download;blob=fetch(this.href).then(r=>r.text())};
+  $('exportBtn').click();
+  const json=await blob;
+  check(filename==='khmersing-readings.json'&&json===localStorage.getItem(key),'export matches saved pairs');
+  check(!json.includes('zzabc zzabc')&&!json.includes('first'),'no passage or temporary edit');
+  remove();remove();
+  check(!localStorage.getItem(key)&&$('exportBtn').disabled,'delete all pairs individually');
+  check($('reading').textContent==='zzabc ចិត្ត','delete preserves applied word');
+  $('undoDelete').click();
+  check($('savedCount').textContent==='(1)','undo deletion');
+  remove();
+  await upload(json);await upload(json);
+  check($('savedCount').textContent==='(2)'&&$('reading').textContent==='zzabc ចិត្ត','reimport and deduplication');
+  const bad=JSON.parse(json);
+  bad.readings.push({word:'other',text:'other'},null);
+  for(const data of ['{',JSON.stringify(bad),'{"words":{},"splits":{}}','x'.repeat(2097153)]){
+    await upload(data);
+    check(localStorage.getItem(key)===json&&$('fileStatus').textContent.length>0,'invalid import atomic');
+  }
+  const extra=JSON.parse(json);
+  extra.readings=[{word:'zzabc',text:'<b>example</b>'},{word:'zzabc',text:'ក'.repeat(160)},
+    {word:'a'.repeat(64),text:'b'.repeat(160)},{word:'teas',text:'ផ្ទះ'}];
+  await upload(JSON.stringify(extra));
+  check($('savedCount').textContent==='(6)'&&!$('savedList').querySelector('b'),'literal imported text');
+  fill('Zzabc');
+  card(0).click();
+  check(!option('ជិត'),'capitalization');
+  fill('dek teas');
+  card(1).click();
+  if(local)check(!option('ផ្ទះ'),'deferred choices stay behind lookup');
+  if(local){
+    fill('Tnong mes');
+    card(0).click();
+    const lookup=()=>[...$('options').children].find(el=>el.textContent==='Check Khmeroman');
+    lookup().click();
+    const clue=$('clue').textContent;
+    win.dispatchEvent(new win.StorageEvent('storage',{key}));
+    lookup().click();
+    check(clue&&$('clue').textContent===clue,'no repeated lookup note');
+  }
+  fill('zzabc zzabc');
+  choose(1,'ជិត');
+  card(1).click();
+  await frame.contentDocument.fonts.ready;
+  for(const width of [320,360,390,660,720,721,960,1200]){
+    frame.width=width;
+    await tick();
+    const field=$('replacement'),top=field.getBoundingClientRect().top;
+    field.focus({preventScroll:true});
+    typeReading('ទៅ '.repeat(35).trim());
+    const label=$('draftPronunciation');
+    check(label.textContent.includes('tɨw / toh')&&label.scrollWidth<=label.clientWidth+1,'long draft wraps');
+    check(field.getBoundingClientRect().top===top&&frame.contentDocument.activeElement===field,'draft keeps input still');
+    typeReading('');
+    check(!label.textContent&&field.getBoundingClientRect().top===top,'clearing draft keeps input still');
+    for(const el of frame.contentDocument.querySelectorAll('body,#editor,.field-row,.list-head,.list-foot,#savedList,#savedList li,#options button,summary')){
+      check(el.scrollWidth<=el.clientWidth+1,'overflow '+el.tagName+' '+el.className);
+    }
+  }
+  $('close').click();
+  const long='wordthatismuchlongerthananycardofthisreader';
+  fill('nh '+long);
+  choose(1,'ខ្ញុំ');
+  card(1).click();
+  for(const width of [320,390,721]){
+    frame.width=width;
+    await tick();
+    const page=frame.contentDocument.documentElement;
+    check(page.scrollWidth<=page.clientWidth&&card(1).lastChild.getBoundingClientRect().right<card(1).getBoundingClientRect().right,'long word stays in its card');
+    const field=$('replacement');
+    check(field.clientHeight>=1.6*parseFloat(style(field).fontSize)&&field.clientWidth>=170,'room for the reading');
+    const menu=$('language');
+    check(menu.clientWidth>=105,'the name of the language is legible');
+  }
+  frame.width=960;
+  $('resetWord').click();
+  while($('savedList').children.length)remove();
+  check(!localStorage.getItem(key),'storage clean');
+  fill('bkk 1');
+  choose(0,'area',true);
+  check(JSON.parse(localStorage.getItem(key)).readings[0].word==='bkk 1','joined spelling saved');
+  remove();
+  fill('zzabc zzabc');
+  const set=win.Storage.prototype.setItem;
+  win.Storage.prototype.setItem=()=>{throw Error('storage disabled')};
+  choose(0,'temporary',true);
+  check(!localStorage.getItem(key)&&$('storageNotice').textContent.includes('only last')&&!$('exportBtn').disabled,'storage fallback');
+  $('exportBtn').click();
+  check((await blob).includes('temporary'),'export with storage disabled');
+  win.Storage.prototype.setItem=set;
+  choose(1,'second',true);
+  check(JSON.parse(localStorage.getItem(key)).readings.length===2,'storage recovered');
+  win.Storage.prototype.setItem=()=>{throw Error('quota')};
+  remove();
+  check($('fileStatus').textContent.includes('this tab only'),'failed deletion marked temporary');
+  win.Storage.prototype.setItem=set;
+  remove();
+  check(!localStorage.getItem(key),'recovered deletion persists');
+  result.textContent='PASS '+count+' saved reading checks at eight widths';
+}
+test().catch(e=>result.textContent='FAIL '+e.message+' '+e.stack);
+</script>
+</html>

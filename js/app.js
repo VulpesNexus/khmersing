@@ -1,0 +1,607 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const api = window.Khmersing;
+  const source = $('source'), output = $('reading'), status = $('status');
+  const privacy = status.textContent;
+  // A directory link on disk opens a file listing. Open the neighboring page itself.
+  if (location.protocol === 'file:') for (const a of document.querySelectorAll('.sister')) a.setAttribute('href', a.getAttribute('href') + 'index.html');
+  const editor = $('editor'), words = $('words');
+  const chunk = 70;
+  const EXAMPLES = ['jg nham bay', 'nh jol jit khmer', 'Hello! Nh jol jit ខ្មែរ. B nv jit o ot?'];
+  let parts = [], messages = [], editable = [], active, opener, shown = chunk, timer;
+  // The icons of Khmeroman and Khmercode, at the same sizes and line widths.
+  const icon = (size, width, shapes) => {
+    const t = document.createElement('template');
+    t.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes}</svg>`;
+    return t.content.firstChild;
+  };
+  const ICONS = {
+    done: () => icon(16, 2.25, '<polyline points="20 6 9 17 4 12"/>'),
+    copy: () => icon(16, 1.75, '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+    trash: () => icon(16, 1.75, '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'),
+    star: () => icon(18, 1.75, '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+    sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+  };
+  const root = document.documentElement;
+  // The focus ring of a text field is for whoever moves with the Tab key: a click that puts the cursor there does not
+  // draw it. Any key pressed outside a text field counts too, such as Enter on a card.
+  addEventListener('keydown', e => { if (e.key === 'Tab' || !e.target.matches?.('input:not([type=checkbox]), textarea') && !['Shift', 'Control', 'Alt', 'Meta', 'AltGraph'].includes(e.key)) root.dataset.keys = '1'; }, true);
+  addEventListener('pointerdown', () => { delete root.dataset.keys; }, true);
+  function showTheme(t) {
+    root.setAttribute('data-theme', t);
+    $('themeLabel').textContent = t === 'dark' ? 'Light' : 'Dark';
+    $('themeIcon').innerHTML = t === 'dark' ? ICONS.sun : ICONS.moon;
+  }
+  const chosenTheme = () => { try { return localStorage.getItem('khmersing.theme'); } catch { return null; } };
+  showTheme(root.getAttribute('data-theme') || 'light');
+  $('themeToggle').onclick = () => {
+    const t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('khmersing.theme', t); } catch {}
+    showTheme(t);
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!chosenTheme()) showTheme(e.matches ? 'dark' : 'light'); });
+  if (!api) {
+    status.textContent = 'The reader could not load. Keep the "js" folder beside "index.html" and reload.';
+    return;
+  }
+  const element = (tag, text, cls='') => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    el.className = cls;
+    return el;
+  };
+  // Preferences affect display and copy only. Never feed them back into
+  // inference, reuse evidence, review flags or manual correction history.
+  let defaults=new Map();
+  function displayChoice(t){
+    if(!t.changed&&defaults.has(t.raw)){
+      const match=api.defaultChoices(t).find(c=>c.text===defaults.get(t.raw));
+      if(match)return match;
+    }
+    return api.selected(t);
+  }
+  function refreshDefaults(){
+    const previous=defaults;
+    defaults=new Map(saved.filter(r=>r.preferred).map(r=>[r.word,r.text]));
+    if(previous.size===defaults.size&&[...defaults].every(([w,v])=>previous.get(w)===v))return;
+    if(editable.length){
+      showOutput();
+      // A storage event can arrive while the user is typing in another tab.
+      // Refresh labels in place to keep the draft, selection and focus.
+      for(const [card,t] of visibleCards)labelCard(card,t,messageFor.get(t));
+    }
+  }
+  function toggleDefault(t,option){
+    if(!api.defaultChoices(t).includes(option))return;
+    readSaved();
+    const isDefault=saved.some(r=>r.preferred&&r.word===t.raw&&r.text===option.text);
+    try {
+      const next=isDefault?saved.filter(r=>!r.preferred||r.word!==t.raw)
+        :files.merge(saved,[{word:t.raw,text:option.text,preferred:true}]);
+      removed=null;
+      const note=isDefault?'Default cleared.':'Default set for “'+t.raw+'”.';
+      storeSaved(next,note);
+      if(!temporary)$('storageNotice').textContent=note;
+      showWords(t.start);
+    } catch(error){$('saveError').textContent=error.message}
+  }
+  const files=api.savedReadings;
+  let saved=[],temporary=false,removed=null,lastStored;
+  const plural=n=>n===1?'reading':'readings';
+  function sessionOnly(){
+    temporary=true;
+    $('storageNotice').textContent='Browser storage is unavailable or unreadable. Changes to saved readings only last in this tab. Export a copy before closing.';
+  }
+  function readSaved(){
+    if(temporary)return;
+    try {
+      const data=localStorage.getItem(files.key);
+      saved=data===null?[]:files.decode(data,{local:true});
+      lastStored=data;
+    } catch {lastStored=undefined;sessionOnly()}
+  }
+  function appendPronunciation(parent,text){
+    const label=api.romanize(text);
+    if(!label)return;
+    const span=element('span',label,'option-detail');
+    span.lang='km-Latn';
+    if(label.includes('≈'))span.title='Approximate pronunciation';
+    parent.append(span);
+  }
+  function showSaved(){
+    refreshDefaults();
+    $('savedNote').hidden=temporary;
+    if(!temporary)$('storageNotice').textContent='';
+    if(active){
+      const focused=$('options').contains(document.activeElement);
+      renderOptions(active,messageFor.get(active));
+      placeEditor();
+      if(focused)$('replacement').focus();
+    }
+    $('savedCount').textContent='('+saved.length+')';
+    $('exportBtn').disabled=!saved.length;
+    $('emptySaved').hidden=!!saved.length;
+    $('undoDelete').hidden=!removed;
+    const list=$('savedList');
+    list.replaceChildren();
+    if(!$('savedDetails').open)return;
+    const fragment=document.createDocumentFragment();
+    saved.forEach(({word,text,preferred},i)=>{
+      const row=element('li','','correction-row');
+      const reading=element('span','','corr-khmer option-heading');
+      const spelling=element('span',text);
+      if(/[ក-៿]/u.test(text))spelling.lang='km';
+      reading.append(spelling);
+      appendPronunciation(reading,text);
+      if(preferred)reading.append(element('small','Default','editor-badge'));
+      const button=element('button','','corr-remove');
+      button.append(ICONS.trash());
+      button.title=preferred?'Clear default':'Delete reading';
+      button.type='button';
+      button.setAttribute('aria-label',button.title+' '+text+' for '+word);
+      button.onclick=()=>{
+        readSaved();
+        const next=saved.filter(r=>r.word!==word||r.text!==text);
+        if(next.length!==saved.length){
+          removed={word,text,preferred};
+          storeSaved(next,preferred?'Default cleared.':'Saved reading deleted. Applied edits are unchanged.');
+        }else showSaved();
+        const buttons=list.querySelectorAll('button');
+        const fallback=$('undoDelete').hidden?$('importBtn'):$('undoDelete');
+        (buttons[i]||buttons[i-1]||fallback).focus();
+      };
+      row.append(element('span',word,'saved-word'),reading,button);
+      fragment.append(row);
+    });
+    list.append(fragment);
+  }
+  function storeSaved(next,message){
+    try {
+      // Retry a failed write only if the last readable copy hasn't changed.
+      if(!temporary||(lastStored!==undefined&&localStorage.getItem(files.key)===lastStored)){
+        const encoded=next.length?files.encode(next):null;
+        if(encoded===null)localStorage.removeItem(files.key);
+        else localStorage.setItem(files.key,encoded);
+        lastStored=encoded;
+        temporary=false;
+      }
+    } catch {sessionOnly()}
+    saved=next;
+    showSaved();
+    $('fileStatus').textContent=temporary?'Changed in this tab only. The browser copy may return on reload.':message;
+  }
+  function addSaved(entries){
+    readSaved();
+    const next=files.merge(saved,entries);
+    const n=next.length-saved.length;
+    removed=null;
+    storeSaved(next,n?n+' '+plural(n)+' added.':'No new readings to add.');
+    return n;
+  }
+  $('undoDelete').onclick=()=>{
+    if(!removed)return;
+    try {addSaved([removed]);$('importBtn').focus()}
+    catch(error){$('fileStatus').textContent=error.message}
+  };
+  $('savedDetails').ontoggle=()=>{if($('savedDetails').open)showSaved()};
+  $('exportBtn').onclick=()=>{
+    const file=new Blob([files.encode(saved)],{type:'application/json'});
+    const link=element('a','');
+    link.href=URL.createObjectURL(file);
+    link.download='khmersing-readings.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  };
+  $('importBtn').onclick=()=>$('importFile').click();
+  $('importFile').onchange=async e=>{
+    const file=e.target.files[0];
+    e.target.value='';
+    if(!file)return;
+    const restoreFocus=[$('importBtn'),$('importFile')].includes(document.activeElement);
+    $('importBtn').disabled=true;
+    try {
+      if(file.size>files.maxBytes)throw Error('Choose a JSON file no larger than 2 MB.');
+      const raw=await file.text().catch(()=>{throw Error('The file could not be read.')});
+      addSaved(files.decode(raw));
+    } catch(error){$('fileStatus').textContent=error.message}
+    finally {
+      $('importBtn').disabled=false;
+      if(restoreFocus&&document.activeElement===document.body)$('importBtn').focus();
+    }
+  };
+  window.addEventListener('storage',e=>{
+    if(temporary||e.key!==null&&e.key!==files.key)return;
+    readSaved();
+    removed=null;
+    showSaved();
+    $('fileStatus').textContent='Saved readings updated in another tab.';
+  });
+  readSaved();
+  showSaved();
+  const messageFor = new Map(),visibleCards=new Map();
+  const needsReview = t => messageFor.get(t).flags.has(t);
+  const identify = m => m.inferred?m.reference+' · Assumed '+m.speaker:
+    (m.speaker?'Speaker '+m.speaker+' · ':'')+m.reference;
+  const summary = m => {
+    const pending=m.flags.size-m.unresolved, labels=[];
+    if(m.unresolved)labels.push(m.unresolved+' unresolved');
+    if(pending)labels.push(pending+' to check');
+    return labels.join(' · ')||'No flags';
+  };
+  function showCopy(copied=false){
+    clearTimeout(timer);
+    $('copy').classList.toggle('copied',copied);
+    $('copy').replaceChildren(copied?ICONS.done():ICONS.copy());
+    $('copy').title=copied?'Copied':'Copy';
+    $('copyLive').textContent='';
+    if(copied)timer=setTimeout(showCopy,1400);
+  }
+  function showOutput() {
+    const displayed=defaults.size?parts.map(t=>{
+      if(!t.choices||!defaults.has(t.raw))return t;
+      return {...t,selected:t.choices.indexOf(displayChoice(t))};
+    }):parts;
+    const text = api.render(displayed, $('spacing').checked);
+    output.textContent = text;
+    $('readingRow').hidden = !text.trim();
+    $('readingEmpty').hidden = Boolean(text.trim());
+    $('translate').disabled = !text.trim() || text.length>5000;
+    status.textContent = text.length>5000 ? 'Use a shorter passage for Google Translate. You can still copy the full reading.' : privacy;
+    showCopy();
+  }
+  function labelCard(card,t,row){
+    const choice=displayChoice(t);
+    card.title = row.hints.get(t)||choice.reason;
+    const label = element('span',t.raw,'lemma-reading-line');
+    const reading = element('span',choice.text,'lemma-khmer');
+    if (/[\u1780-\u17ff]/.test(choice.text)) reading.lang='km';
+    card.replaceChildren(reading,label);
+    if (choice.text===t.raw) label.textContent = choice.kind==='english'?'English':(choice.kind==='unknown'?'Check':'As typed');
+    card.setAttribute('aria-label',identify(row)+' · '+t.raw+' · '+choice.text+' · '+card.title);
+  }
+  function showWords(focusOffset) {
+    visibleCards.clear();
+    closeEditor(false);
+    messageFor.clear();
+    messages=api.reviewMessages(parts);
+    const rows=messages.filter(m=>m.words.length);
+    for(const row of rows)for(const word of row.words)messageFor.set(word,row);
+    const flagged = editable.filter(needsReview);
+    $('count').textContent = '('+flagged.length+')';
+    $('breakdown').hidden = !editable.length;
+    $('reset').hidden = !editable.some(t=>t.changed);
+    const visible = $('filter').checked ? flagged : editable;
+    const fragment = document.createDocumentFragment();
+    let previousRow;
+    for (const t of visible.slice(0,shown)) {
+      const row=messageFor.get(t);
+      if(row!==previousRow&&(rows.length>1||row.speaker)){
+        fragment.append(element('p',identify(row)+' · '+summary(row),'field-help message-line'));
+        previousRow=row;
+      }
+      const card = element('button','','lemma-card');
+      card.classList.toggle('is-guessed',needsReview(t));
+      card.classList.toggle('changed',Boolean(t.changed));
+      card.setAttribute('aria-expanded','false');
+      card.setAttribute('aria-controls','editor');
+      card.dataset.offset = t.start;
+      visibleCards.set(card,t);
+      labelCard(card,t,row);
+      card.onclick = () => openWord(t,card);
+      fragment.append(card);
+    }
+    if (!visible.length) fragment.append(element('p','Nothing left to review.','field-help'));
+    words.replaceChildren(fragment,editor);
+    $('more').hidden = visible.length<=shown;
+    if (focusOffset!=null) {
+      const buttons = [...words.querySelectorAll('.lemma-card')];
+      (buttons.find(b=>+b.dataset.offset>=focusOffset)||buttons.at(-1)||$('filter')).focus();
+    }
+  }
+  // Measure the wrapped row without forcing a break at the editor's old position.
+  function placeEditor() {
+    if (!opener) return;
+    editor.style.position = 'absolute';
+    let last = opener;
+    for (let next = last.nextElementSibling; next; next = next.nextElementSibling) {
+      if (next === editor) continue;
+      if (!next.matches('.lemma-card') || next.offsetTop !== opener.offsetTop) break;
+      last = next;
+    }
+    editor.style.position = '';
+    if (last.nextElementSibling === editor) return;
+    const held = editor.contains(document.activeElement) && document.activeElement;
+    const selection = held === $('replacement') && [held.selectionStart, held.selectionEnd, held.selectionDirection];
+    last.after(editor);
+    if (held) held.focus({preventScroll:true});
+    if (selection) held.setSelectionRange(...selection);
+  }
+  function closeEditor(restore = true) {
+    if (!opener) return;
+    const previous = opener;
+    opener = active = null;
+    previous.classList.remove('is-selected');
+    previous.setAttribute('aria-expanded','false');
+    editor.hidden = true;
+    $('surround').replaceChildren();
+    $('options').replaceChildren();
+    for (const id of ['editTitle','messageInfo','clue']) $(id).textContent = '';
+    $('replacement').oninput=null;
+    $('draftPronunciation').replaceChildren();
+    $('replacement').value = '';
+    $('saveError').textContent='';
+    if (restore) previous.focus();
+  }
+  function openWord(t,card) {
+    if (opener === card) return closeEditor();
+    closeEditor(false);
+    active = t;
+    opener = card;
+    card.classList.add('is-selected');
+    card.setAttribute('aria-expanded','true');
+    $('editTitle').textContent=t.raw;
+    const row=messageFor.get(t);
+    const i=row.parts.indexOf(t);
+    const snippet=row.parts.slice(Math.max(0,i-8),i+9);
+    $('messageInfo').textContent=identify(row);
+    while(snippet[0]!==t&&!snippet[0].raw.trim())snippet.shift();
+    const c=snippet.indexOf(t);
+    $('surround').replaceChildren(...snippet.map((p,j)=>element(c===j?'strong':'span',p.raw)));
+    $('replacement').value=displayChoice(t).text;
+    renderOptions(t,row);
+    $('resetWord').hidden=!t.changed;
+    editor.hidden = false;
+    placeEditor();
+    $('close').focus({preventScroll:true});
+    editor.scrollIntoView({block:'nearest'});
+  }
+  function renderOptions(t,row){
+    $('clue').textContent=row.hints.get(t)||'';
+    $('clue').hidden=!row.hints.has(t);
+    $('options').replaceChildren();
+    const personal=saved.filter(r=>r.word===t.raw);
+    const suggestion=api.reviewSuggestion(row.parts,t);
+    const extras=api.reviewOptions(messages,row,t);
+    const advice=api.reviewAdvice(row,t);
+    const expansions=api.englishOptions(row,t);
+    const repeat=extras.find(option=>option.kind==='repeatChoice');
+    const defaultsHere=api.defaultChoices(t);
+    const current=displayChoice(t);
+    const known=new Set([t.raw,...t.choices.filter(c=>!isEdit(c)).map(c=>c.text),
+      ...personal.map(c=>c.text),...expansions.flatMap(c=>[c.text,c.gloss]),...extras.map(c=>c.text)]);
+    function updateSave(){
+      const text=$('replacement').value.trim();
+      const draft=$('draftPronunciation');
+      draft.replaceChildren();
+      if(text!==current.text)appendPronunciation(draft,text);
+      const exists=known.has(text)||api.catalogued(t.raw,text);
+      $('saveReading').disabled=!text||exists;
+      $('saveReading').title=exists?'Already available. Use Apply for this occurrence.':'Save and apply';
+      $('saveHint').textContent=defaultsHere.length
+        ?'Use a star to set or clear the default for this spelling. Save only new readings.'
+        :'Apply changes this word. Save adds a new reading for later.';
+      $('saveError').textContent='';
+    }
+    $('replacement').oninput=updateSave;
+    updateSave();
+    function optionButton(option,index) {
+      const btn=element('button','','btn btn-ghost');
+      btn.type='button';
+      const reason=option.text===repeat?.text?repeat.reason:option===advice?.choice?advice.reason:option===suggestion?
+        'Possible short form. Nearby Khmer words support checking this reading.':option.reason;
+      const expansion=expansions.find(c=>c.text===option.text);
+      const value=expansion?.gloss||option.text;
+      const spelling=element('span',value);
+      if(/[ក-៿]/u.test(value))spelling.lang='km';
+      btn.setAttribute('aria-pressed',String(current.text===value));
+      const heading=element('div','','option-heading');
+      heading.append(spelling);
+      btn.append(heading);
+      appendPronunciation(heading,value);
+      const english=expansion?.text||(option.text===t.raw&&expansions.map(c=>c.text).join(' / '));
+      if(english){
+        const line=element('span',english,'option-detail');
+        line.lang='en';
+        (expansion?btn:heading).append(line);
+      }
+      if(!expansion||option.kind==='spelling')btn.append(element('small',option.text===t.raw&&expansions.length&&option.kind!=='review'
+        ?'Keep the original spelling':reason));
+      if(option.kind!=='saved'&&!api.catalogued(t.raw,value)&&personal.some(r=>r.text===value))
+        btn.append(element('small','Saved reading','saved-label'));
+      btn.onclick=()=>expansion||index===undefined?applyReading(value):choose(index);
+      let item=btn;
+      if(defaultsHere.includes(option)||expansion){
+        item=element('div','','option-row');
+        const action=element('button','','icon-btn');
+        action.type='button';
+        if(expansion){
+          action.textContent='EN';
+          action.title='Use English “'+option.text+'”';
+          action.setAttribute('aria-label',action.title);
+          action.setAttribute('aria-pressed',String(current.text===option.text));
+          action.onclick=()=>applyReading(option.text);
+        }else{
+          const marked=defaults.get(t.raw)===option.text;
+          action.append(ICONS.star());
+          action.title=(marked?'Clear default':'Set as default')+' · '+option.text;
+          action.setAttribute('aria-label',action.title);
+          action.classList.add('default-toggle');
+          action.setAttribute('aria-pressed',String(marked));
+          action.onclick=()=>toggleDefault(t,option);
+        }
+        item.append(btn,action);
+      }
+      if(option===suggestion||(!repeat&&advice?.prefer&&option===advice.choice))$('options').prepend(item);
+      else $('options').append(item);
+      return btn;
+    }
+    // The selected expansion is retained as a custom edit. Its original
+    // card already represents both languages, so do not create a duplicate.
+    for(const [index,option] of t.choices.entries()){
+      if(isEdit(option)&&expansions.some(c=>c.gloss===option.text))continue;
+      optionButton(option,index);
+    }
+    const deferred=[];
+    for(const option of [...expansions,...extras]){
+      if(t.choices.some(c=>c.text===option.text))continue;
+      if(option.lookupOnly)deferred.push(option);
+      else optionButton(option);
+    }
+    // A saved duplicate must not reveal a deferred choice before lookup.
+    const offered=new Set([...t.choices,...expansions,...extras].map(c=>c.text));
+    for(const {text} of personal){
+      if(!api.catalogued(t.raw,text)&&!expansions.some(c=>c.gloss===text)&&!offered.has(text))optionButton({text,kind:'saved',reason:'Saved reading'});
+    }
+    if(deferred.length||advice?.lookupNote){
+      const lookup=element('button','Check Khmeroman','btn btn-ghost');
+      lookup.type='button';
+      lookup.onclick=()=>{
+        lookup.remove();
+        const buttons=deferred.map(option=>optionButton(option));
+        if(advice?.lookupNote){
+          $('clue').textContent=[$('clue').textContent,advice.lookupNote].filter(Boolean).join(' ');
+          $('clue').hidden=false;
+        }
+        placeEditor();
+        (buttons[0]??$('replacement')).focus();
+      };
+      $('options').append(lookup);
+    }
+  }
+  function choose(index) {
+    const t=active;
+    t.selected=index;
+    t.changed=true;
+    closeEditor(false);
+    showOutput();
+    showWords(t.start);
+  }
+  $('close').onclick=()=>closeEditor();
+  words.addEventListener('keydown',e=>{
+    if (active && e.key==='Escape' && !e.isComposing) {
+      e.preventDefault();
+      closeEditor();
+    }
+  });
+  // Releasing a selection outside the editor can click a common ancestor.
+  // Remember only the originating press. Never cancel native text selection.
+  let editorPress=null;
+  document.addEventListener('pointerdown', e=>{
+    editorPress=e.button===0&&editor.contains(e.target) ? e.pointerId : null;
+  },true);
+  document.addEventListener('pointercancel', e=>{
+    if (editorPress===e.pointerId) editorPress=null;
+  },true);
+  document.addEventListener('click',e=>{
+    const inside=editorPress!==null&&e.detail > 0&&(e.pointerId==null||e.pointerId===editorPress);
+    editorPress=null;
+    if (inside) return;
+    if (active && !e.composedPath().some(n=>n===editor || n.matches?.('.lemma-card'))) closeEditor(false);
+  });
+  window.addEventListener('resize',placeEditor);
+  document.fonts?.addEventListener('loadingdone',placeEditor);
+  $('custom').onsubmit=e=>{
+    e.preventDefault();
+    if(!active)return;
+    const text=$('replacement').value.trim();
+    if(!text){
+      $('saveError').textContent='Enter a reading.';
+      $('replacement').focus();
+      return;
+    }
+    if(e.submitter===$('saveReading')){
+      $('replacement').oninput();
+      if($('saveReading').disabled){
+        $('saveError').textContent='This reading is already available.';
+        return;
+      }
+      try {
+        const added=addSaved([files.validate(active.raw,text)]);
+        if(!temporary)$('storageNotice').textContent=added?'Reading saved in this browser.':'This reading is already saved.';
+      } catch(error){
+        $('saveError').textContent=error.message;
+        $('replacement').focus();
+        return;
+      }
+    }
+    applyReading(text);
+  };
+  $('resetWord').onclick=()=>{
+    if(!active)return;
+    const t=active;
+    t.choices=t.choices.filter(c=>!isEdit(c));
+    t.selected=0;
+    delete t.changed;
+    showOutput();
+    showWords(t.start);
+  };
+  function isEdit(c){return c.kind==='custom'||c.kind==='expansion'}
+  function applyReading(text) {
+    if (!active || !text) return;
+    let index=active.choices.findIndex(c=>c.text===text);
+    if(index<0) {
+      index=active.choices.findIndex(isEdit);
+      if(index<0)index=active.choices.length;
+      const expansion=api.englishOptions(messageFor.get(active),active).some(c=>c.text===text||c.gloss===text);
+      active.choices[index]=expansion?{text,kind:'expansion',reason:'English abbreviation'}
+        :{text,kind:'custom',reason:'Your reading'};
+    }
+    choose(index);
+  }
+  function update(reset=false) {
+    const input=source.value;
+    const next=api.read(input);
+    if(!reset)api.retainChoices(parts,next);
+    parts=next;
+    editable=parts.filter(t=>t.choices);
+    $('clearBtn').hidden=!input;
+    if (!input || reset) $('filter').checked=false;
+    shown=chunk;
+    showOutput();
+    showWords();
+  }
+  source.addEventListener('input',e=>{if(!e.isComposing)update()});
+  source.addEventListener('compositionend',()=>update());
+  $('filter').onchange=()=>{shown=chunk;showWords()};
+  $('more').onclick=()=>{const first=shown;shown+=chunk;showWords();words.querySelectorAll('.lemma-card')[first]?.focus()};
+  $('reset').onclick=()=>{update(true);$('filter').focus()};
+  $('spacing').onchange=showOutput;
+  for(const text of EXAMPLES){
+    const button=element('button',text,'btn btn-sm btn-ghost');
+    button.type='button';
+    button.onclick=()=>{
+      source.value=text;
+      update();
+      source.focus();
+      source.setSelectionRange(text.length,text.length);
+    };
+    $('examples').append(button);
+  }
+  $('clearBtn').onclick=()=>{source.value='';update();source.focus()};
+  $('copy').onclick=async()=>{
+    const text=output.textContent;
+    if(!text.trim())return;
+    try {
+      await navigator.clipboard.writeText(text);
+      if(output.textContent!==text)return;
+      showCopy(true);
+      $('copyLive').textContent='Reading copied.';
+    } catch {
+      if(output.textContent!==text)return;
+      const range=document.createRange();
+      range.selectNodeContents(output);
+      const selection=window.getSelection();
+      selection.removeAllRanges(); selection.addRange(range);
+      status.textContent='Use the "Copy" command on your device to copy the selected reading.';
+    }
+  };
+  $('translate').onclick=()=>{
+    const url=api.translationURL(output.textContent,$('language').value);
+    if(url)window.open(url,'_blank','noopener,noreferrer');
+  };
+  update();
+})();

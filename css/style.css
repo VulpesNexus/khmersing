@@ -1,0 +1,1082 @@
+/* Khmeroman's stylesheet, rule for rule, less the parts that Khmersing does not have, then Khmersing's additions, built
+   from those parts. Change a shared rule on the three sites together: tools/alignment.test.mjs compares them. */
+@font-face { font-family: "Noto Serif Khmer"; src: url("../fonts/noto-serif-khmer.woff2") format("woff2"); font-weight: 400 600; font-style: normal; font-display: swap; unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC; }
+@font-face { font-family: "Arimo"; src: url("../fonts/arimo.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cambo"; src: url("../fonts/cambo.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Tinos"; src: url("../fonts/tinos.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+:root {
+  --bg-paper: #f8f6f7;
+  --bg-surface: #ffffff;
+  --bg-panel: #faf8fa;
+  --ink: #050505;
+  --ink-strong: #000000;
+  --ink-muted: #6a6a6a;
+  --ink-quiet: #717171;
+  --rule: #666666;
+  --rule-strong: #555555;
+  --border-subtle: #d5d5d5;
+  --border-check: #dddddd;
+  --lemma-sep: rgba(102, 102, 102, 0.35);
+  --accent-km: #032ea1;
+  --mark-lit: #032ea1;
+  --accent-km-ink: #ffffff;
+  --shadow-btn: 0 2px 5px #dddddd;
+  --shadow-btn-hover: 0 3px 8px #cccccc;
+  --shadow-badge: 0 2px 4px #eeeeee;
+  --hover-tint: #f2eef1;
+  --selected-bg: #f3eff2;
+  --radius-card: 17px;
+  --radius-btn: 7px;
+  --radius-inner: 7px;   /* a frame inside a card: its corner follows the card's, smaller */
+  --radius-badge: 5px;
+  --radius-check: 4px;
+  --font-serif: 'Cambo', 'Noto Serif Khmer', 'Tinos', Georgia, serif;
+  --font-sans: 'Arimo', 'Noto Serif Khmer', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-khmer: 'Noto Serif Khmer', serif;
+  /* The line under a link crosses the tails of g, p, and y, so that the browser always leaves a gap around them. Lower
+     (3 px), it only touched them, and whether a gap came was up to the size of the text and the zoom. */
+  --underline: 0.13em;
+}
+
+[data-theme="dark"] {
+  --bg-paper: #141315;
+  --bg-surface: #1d1c1f;
+  --bg-panel: #18171a;
+  --ink: #f2f0f2;
+  --ink-strong: #ffffff;
+  --ink-muted: #a6a3aa;
+  --ink-quiet: #8f8c95;
+  --rule: #58555d;
+  --rule-strong: #6a6770;
+  --border-subtle: #35333a;
+  --border-check: #45424b;
+  --lemma-sep: rgba(210, 206, 218, 0.28);
+  --accent-km: #e00025;
+  --mark-lit: #ff6b7d;
+  --accent-km-ink: #ffffff;
+  --shadow-btn: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-btn-hover: 0 3px 10px rgba(0, 0, 0, 0.65);
+  --shadow-badge: 0 2px 4px rgba(0, 0, 0, 0.35);
+  --hover-tint: #252329;
+  --selected-bg: #29272d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+  background-color: var(--bg-paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Center the column on a whole pixel so the text and frame use the same left edge
+   even when the space outside the 960px column is odd. Keep auto as a fallback. */
+.site-header, .app-shell, .site-footer, .notice {
+  max-width: 960px;
+  margin: 0 auto;
+  margin-inline-start: max(0px, round(nearest, 50% - 480px, 1px));
+}
+
+/* Header */
+.site-header {
+  padding: 18px 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wordmark {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 26px;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 22px;
+  color: var(--ink-muted);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.offline-pill {
+  font-size: 13px;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-toggle {
+  appearance: none;
+  background: var(--bg-surface);
+  color: var(--ink);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-btn);
+  height: 38px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+  transition: box-shadow 0.15s ease, transform 0.1s ease, background-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  box-shadow: var(--shadow-btn-hover);
+}
+
+.theme-toggle:active {
+  transform: translateY(1px);
+}
+
+/* Main Container */
+.app-shell {
+  padding: 0 24px 64px;
+}
+
+/* 2px Signature Rules */
+.ledger-rule {
+  height: 2px;
+  background-color: var(--rule);
+  border: none;
+  width: 100%;
+  transform-origin: left center;
+  animation: drawRule 0.65s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes drawRule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Workspace: Input + Results */
+.workspace {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: riseIn 0.45s ease-out 0.12s both;
+}
+
+.card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  border: 1px solid var(--border-subtle);
+}
+
+.results-panel {
+  background: var(--bg-panel);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  border: 1px solid var(--border-subtle);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.card-label {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  background: var(--bg-surface);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-btn);
+  min-height: 38px;
+  padding: 7px 14px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.2;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: var(--shadow-btn);
+  transition: box-shadow 0.15s ease, transform 0.1s ease, background-color 0.15s ease;
+}
+
+.btn:hover {
+  box-shadow: var(--shadow-btn-hover);
+  background: var(--hover-tint);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--ink-strong);
+  color: var(--bg-surface);
+  border-color: var(--ink-strong);
+}
+
+.btn-primary:hover {
+  background: var(--ink-strong);
+  opacity: 0.88;
+}
+
+.btn-sm {
+  min-height: 32px;
+  padding: 5px 11px;
+  font-size: 14px;
+}
+
+.btn-ghost {
+  border-color: var(--border-subtle);
+  box-shadow: none;
+}
+
+.btn-copy.copied {
+  background: var(--ink-strong);
+  color: var(--bg-surface);
+  border-color: var(--ink-strong);
+}
+
+/* Khmer Input */
+.khmer-input {
+  width: 100%;
+  min-height: 82px;
+  border: none;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-khmer);
+  font-size: 24px;
+  line-height: 1.6;
+  caret-color: var(--ink-strong);
+}
+
+.khmer-input::placeholder {
+  color: var(--ink-quiet);
+}
+
+.sys-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--ink);
+  min-height: 36px;
+  user-select: none;
+}
+
+.sys-check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.check-box {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-check);
+  border: 1.5px solid var(--ink-strong);
+  background: var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+  flex-shrink: 0;
+}
+
+.sys-check input:checked + .check-box {
+  background: var(--ink-strong);
+  border-color: var(--ink-strong);
+}
+
+.sys-check input:focus-visible + .check-box {
+  outline: 2px solid var(--accent-km);
+  outline-offset: 2px;
+}
+
+.check-box svg {
+  width: 14px;
+  height: 14px;
+  color: var(--bg-surface);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.sys-check input:checked + .check-box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Results List */
+.results-box {
+  background: var(--bg-surface);
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.result-row {
+  padding: 15px 18px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 8px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 0.15s ease;
+}
+
+.result-row:last-child {
+  border-bottom: none;
+}
+
+.result-text {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  line-height: 1.65;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.results-empty {
+  padding: 24px 18px;
+  color: var(--ink-muted);
+  font-size: 16px;
+  text-align: center;
+}
+
+/* Lemma-by-Lemma Section */
+.section-block {
+  margin-top: var(--gap);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.legend-note {
+  font-size: 14px;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dotted-sample {
+  text-decoration: underline dotted var(--ink-muted);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  color: var(--ink);
+}
+
+.lemma-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 10px;
+  align-items: stretch;
+}
+
+.lemma-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px 14px;
+  min-width: 112px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lemma-card:hover {
+  background: var(--hover-tint);
+  border-color: var(--rule);
+}
+
+.lemma-card.is-selected {
+  background: var(--selected-bg);
+  border-color: var(--ink-strong);
+  box-shadow: 0 0 0 1px var(--ink-strong);
+}
+
+.lemma-khmer {
+  font-family: var(--font-khmer);
+  font-size: 22px;
+  line-height: 1.5;
+  color: var(--ink);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: inline-block;
+}
+
+.lemma-card.is-guessed .lemma-khmer {
+  text-decoration: underline dotted var(--ink-muted);
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1.5px;
+}
+
+.lemma-reading-line {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* Inline Lemma Editor Drawer */
+.lemma-editor {
+  margin-top: 16px;
+  background: var(--bg-surface);
+  border: 2px solid var(--ink-strong);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  display: none;
+}
+
+.editor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.editor-khmer-title {
+  font-family: var(--font-khmer);
+  font-size: 24px;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.editor-badge {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--ink-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-badge);
+  padding: 2px 8px;
+}
+
+.editor-actions-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.field-input {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  padding: 8px 11px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  color: var(--ink);
+  outline: none;
+}
+
+.field-input:focus {
+  border-color: var(--ink-strong);
+  background: var(--bg-surface);
+}
+
+/* Folded sections (Corrections and About) */
+.folded-stack {
+  margin-top: 36px;
+  border-top: 2px solid var(--rule);
+}
+
+details.folded-section {
+  border-bottom: 2px solid var(--rule);
+}
+
+details.folded-section summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--ink);
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+details.folded-section summary::-webkit-details-marker {
+  display: none;
+}
+
+details.folded-section summary:hover {
+  background: var(--hover-tint);
+}
+
+.summary-count {
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  margin-left: 4px;
+}
+
+.summary-chevron {
+  width: 20px;
+  height: 20px;
+  color: var(--ink);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+details.folded-section[open] .summary-chevron {
+  transform: rotate(180deg);
+}
+
+.folded-body {
+  padding: 6px 4px 24px;
+}
+
+/* Corrections List */
+/* Export and Import stand on the line of the note, each above a button of the rows. */
+.list-head {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  padding-right: 8px;
+  margin-bottom: 10px;
+}
+
+.list-head .folded-note {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.list-actions {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.corrections-list {
+  list-style: none;
+}
+
+.correction-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.1fr) 1fr 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 0.15s ease;
+}
+
+/* A line above the first row and under every one, the last included. */
+.correction-row:first-child {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.correction-row:hover {
+  background: var(--hover-tint);
+}
+
+.corr-khmer {
+  font-family: var(--font-khmer);
+  font-size: 19px;
+}
+
+.corr-remove {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.corr-remove:hover {
+  color: var(--accent-km);
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+/* About */
+.how-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 32px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.how-block h3 {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.how-block p {
+  margin-bottom: 10px;
+}
+
+.how-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.how-list a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: var(--underline);
+}
+
+.how-list a:hover {
+  color: var(--accent-km);
+}
+
+/* Utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Additions for the working tool, drawn from the styles above ---- */
+:root { color-scheme: light; --lit: #d3dcfb; }
+[data-theme="dark"] { color-scheme: dark; --lit: #6b1524; }
+[hidden] { display: none !important; }
+::selection { background: var(--ink-strong); color: var(--bg-surface); }
+:focus-visible { outline: 2px solid var(--accent-km); outline-offset: 2px; }
+.card:focus-within { border-color: var(--rule); }
+.khmer-input:focus-visible { outline: none; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.result-text { white-space: pre-wrap; word-spacing: 0.12em; max-height: 20em; overflow: hidden auto; }
+.results-empty p + p { margin-top: 12px; }
+.examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.examples .btn { font-family: var(--font-khmer); font-size: 16px; line-height: 1.6; color: var(--ink); }
+.lemma-card { max-width: 100%; }
+.lemma-reading-line > :last-child { overflow-wrap: anywhere; }
+.lemma-editor { flex: 1 0 100%; margin-top: 0; }
+.field-label { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+/* A text field counts as focused by the keyboard however it got the cursor, so the ring waits for the Tab key, as it
+   does everywhere else; the darker border of the field says where the cursor is. */
+.field-input:focus-visible { outline: none; }
+:root[data-keys] .field-input:focus-visible { outline: 2px solid var(--accent-km); outline-offset: 1px; }
+.field-row { display: flex; align-items: stretch; gap: 8px; }
+.field-row .field-input { flex: 1; min-width: 0; }
+.field-row .btn { flex: none; }
+.btn-icon { width: 46px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.btn-icon[hidden] { display: none; }
+/* The editor never grows past the page: a long lemma and long readings wrap, as in the cards, and the buttons stay in their corner. */
+.lemma-editor { min-width: 0; max-width: 100%; }
+.editor-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+/* The badge follows the last letters of the lemma, on their line when it has the room. */
+.editor-khmer-title { display: block; min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.editor-badge { display: inline-block; margin-left: 10px; vertical-align: middle; white-space: nowrap; }
+.editor-actions-top { flex-wrap: nowrap; gap: 2px; }
+.editor-actions-top .icon-btn { margin: 0; color: var(--ink); }
+.icon-btn:disabled { opacity: 0.35; cursor: default; background: none; border-color: transparent; }
+.field-help { font-size: 14px; color: var(--ink-muted); }
+.field-error { font-size: 14px; font-weight: 700; color: var(--ink); }
+.correction-row { grid-template-columns: minmax(110px, 1.1fr) 1fr 1fr auto; }
+.correction-row > span { overflow-wrap: anywhere; min-width: 0; }
+.corr-remove, .list-actions .icon-btn { width: 38px; height: 38px; margin: 0; }
+.folded-note { font-size: 15px; color: var(--ink-muted); margin-bottom: 12px; }
+.corrections-message { font-size: 15px; margin-top: 12px; }
+.how-block p a { color: var(--ink); text-underline-offset: var(--underline); }
+.how-block p a:hover { color: var(--accent-km); }
+.legend-note { flex-wrap: wrap; gap: 2px 14px; }
+.lemma-card { position: relative; }
+/* The tagline stands on the same line as the letters of the wordmark, whose g hangs below the line and the box. */
+.brand { align-items: baseline; gap: 4px 14px; }
+.wordmark { line-height: 0; }
+.wordmark svg { height: 34px; width: auto; display: inline-block; vertical-align: baseline; margin-bottom: -1px; overflow: visible; }
+/* Blends in like the cross, and takes a frame when pointed at. */
+.btn-copy { border-color: transparent; background: none; box-shadow: none; color: var(--ink-muted); }
+.btn-copy:hover { border-color: var(--border-subtle); background: var(--hover-tint); box-shadow: none; color: var(--ink); }
+/* Cambo has one weight and a larger x-height than most serifs. */
+.section-title, .card-label { font-family: var(--font-serif); font-size: 22px; font-weight: 400; line-height: 1.3; }
+/* Everything below the panels starts where the frame inside the panel does: its padding and border. */
+:root { --inset: 21px; }
+details.folded-section summary, .folded-body { padding-inline: var(--inset); }
+.site-footer { padding: 0 24px 40px; font-family: var(--font-serif); font-size: 15px; line-height: 1.6; color: var(--ink-muted); }
+.site-footer p { padding-inline: var(--inset); text-align: center; }
+.site-footer a { color: inherit; text-underline-offset: var(--underline); }
+.site-footer a:hover { color: var(--accent-km); }
+.app-shell { padding-bottom: 28px; }
+.tagline { font-size: 16px; }
+.how-grid { font-size: 17px; }
+.legend-dot { margin-left: 14px; }
+@media (max-width: 540px) {
+  .legend-dot { display: none; }
+}
+/* A word too long for its card, or for the page, breaks; nothing may widen the page. */
+.lemma-card { min-width: 0; }
+.lemma-card .lemma-khmer { max-width: 100%; overflow-wrap: anywhere; }
+.result-text:empty::before { content: "—"; color: var(--ink-muted); }
+.source-note { display: block; font-size: 14px; line-height: 1.45; color: var(--ink-muted); }
+.source-note a, .source-note a:visited { color: inherit; }
+.source-note a:hover { color: var(--accent-km); }
+/* Where the browser can, no paragraph ends on a word by itself. */
+p, li, .legend-note span { text-wrap: pretty; }
+/* Ticks the size of the text; the large ones are kept for fingers. */
+.sys-check { font-size: 15px; gap: 8px; }
+.check-box { width: 16px; height: 16px; border-radius: 3px; }
+.check-box svg { width: 11px; height: 11px; }
+.how-lead { grid-column: 1 / -1; }
+.how-list.related { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 32px; }
+/* The sources stand in the two columns of the blocks above, as on Khmercode, so that every edge lines up. */
+@media (min-width: 721px) {
+  #sources { grid-template-columns: 1fr 1fr; }
+}
+.input-card .card-header { margin-bottom: 10px; padding-bottom: 10px; min-height: 45px; border-bottom: 1px solid var(--border-subtle); }
+.icon-btn { appearance: none; background: none; border: 1px solid transparent; border-radius: var(--radius-btn); width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-muted); cursor: pointer; transition: color 0.15s ease, background-color 0.15s ease; }
+.icon-btn:hover { color: var(--ink); background: var(--hover-tint); border-color: var(--border-subtle); }
+.result-row { align-items: center; }
+.btn-copy { width: 38px; min-height: 38px; padding: 0; }
+.khmer-input { field-sizing: content; min-height: 3lh; max-height: 60vh; }
+.solid { white-space: nowrap; }
+.notice { margin-block: 16px; padding: 0 24px; }
+/* Responsive */
+@media (max-width: 720px) {
+  .site-header {
+    padding: 14px 16px;
+  }
+  .app-shell {
+    padding: 0 16px 48px;
+  }
+  .card,
+  .results-panel {
+    padding: 14px 15px;
+  }
+  .khmer-input {
+    font-size: 21px;
+  }
+  .result-row {
+    grid-template-columns: 1fr;
+    padding: 14px 15px;
+  }
+  .result-row .btn-copy {
+    justify-self: start;
+    margin-top: 4px;
+  }
+  .result-text {
+    font-size: 18px;
+  }
+  .correction-row {
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .how-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.card-tools { display: inline-flex; align-items: center; gap: 2px; }
+.icon-btn[aria-pressed="true"] { color: var(--ink); background: var(--selected-bg); border-color: var(--border-subtle); }
+@media (max-width: 720px) {
+  .correction-row { grid-template-columns: 1fr 1fr auto; }
+  .btn-sm, .sys-check { min-height: 44px; }
+  .corr-remove, .list-actions .icon-btn { width: 44px; height: 44px; }
+  .result-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .result-row .btn-copy { justify-self: end; margin-top: 0; width: 44px; min-height: 44px; }
+  .icon-btn { width: 44px; height: 44px; margin: -5px -8px -5px 0; }
+  .brand { row-gap: 9px; }
+  :root { --inset: 16px; }
+  .app-shell { padding-bottom: 24px; }
+  .site-footer { padding: 0 16px 32px; }
+  .sys-check { font-size: 16px; gap: 9px; }
+  .check-box { width: 22px; height: 22px; border-radius: var(--radius-check); }
+  .check-box svg { width: 14px; height: 14px; }
+}
+/* The parts of the editor are spaced by the form, so that the last one leaves no margin of its own above the frame's edge. */
+.lemma-editor form { display: flex; flex-direction: column; gap: 16px; }
+.lemma-editor form > * { margin-bottom: 0; }
+.icon-btn[hidden] { display: none; }
+/* The grip of the text box sits in the card's corner, as far from its right edge as from its bottom edge (12 px), so
+   that it points along the corner's own diagonal. The text keeps its place. */
+/* Three Khmer lines and the grip. Use the same minimum as Khmercode so that a
+   fractional zoom does not round each line separately on just one site. */
+:root { --frame: 133px; }
+@media (max-width: 720px) {
+  :root { --frame: 117.25px; }
+}
+/* Resize the writing area and its footer together. The footer never scrolls with the text. */
+.card.input-card { padding-block: 14px; }
+.input-card .card-header { padding-bottom: 14px; min-height: 49px; }
+.results-panel { padding-block: 14px; }
+.results-panel .card-header { margin-bottom: 14px; }
+.input-resize {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  resize: vertical;
+  margin: -5px -9px -3px -5px;
+  padding: 5px 9px 3px 5px;
+  min-height: calc(var(--frame) + var(--tail, 0px) + 8px);
+}
+
+.input-resize > :last-child { flex: none; }
+.input-resize .input-wrap { flex: 1 1 auto; min-height: var(--frame); min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.input-card .khmer-input { display: block; min-width: 0; min-height: var(--frame); resize: none; }
+.input-resize[style*="height:"] .khmer-input { max-height: none; height: 100%; }
+.input-resize[style*="height:"] .input-wrap { grid-template-rows: minmax(0, 1fr); flex-basis: 0; }
+@media (max-width: 720px) {
+  .input-resize { margin-right: -4px; padding-right: 4px; }
+}
+/* The hint of the empty text box, set the same on the sister site: the Khmer sentence in the Khmer face, the English
+   under it in the sans, both at the size of help text and not of the text typed. It is drawn over the box, takes no
+   click, and goes at the first character. */
+.input-wrap { display: grid; }
+.input-wrap > * { grid-area: 1 / 1; }
+/* At high zoom the hint can wrap past the height limit for typed text. */
+.input-wrap textarea:placeholder-shown { max-height: none; align-self: stretch; }
+.input-hint { pointer-events: none; margin: 0; padding-right: 9px; font-family: var(--font-sans); font-size: 19px; line-height: 1.65; color: var(--ink-muted); overflow-wrap: anywhere; }
+.input-hint [lang="km"] { font-family: var(--font-khmer); }
+.khmer-input:not(:placeholder-shown) + .input-hint { display: none; }
+@media (max-width: 720px) {
+  .input-hint { font-size: 16px; line-height: 1.6; }
+}
+@media (max-width: 360px) {
+  .input-hint { font-size: 15px; line-height: 1.5; }
+}
+/* Narrower than any screen, as a small window zoomed far in gives: nothing may be cut off out of reach. Text breaks
+   anywhere it must, names and stored letters that were kept whole may break, the columns become one, the header's
+   parts stack, and what still does not fit can be scrolled to sideways. */
+@media (max-width: 319px) {
+  html, body { overflow-x: auto; }
+  body * { overflow-wrap: anywhere; min-width: 0; }
+  .how-grid { grid-template-columns: minmax(0, 1fr); }
+  .how-list.related { grid-template-columns: minmax(0, 1fr); }
+  .solid { white-space: normal; }
+  .site-header, .brand, .header-controls, .card-header, .list-head { flex-wrap: wrap; }
+  .list-head .folded-note { flex-basis: 100%; }
+  .lemma-card { min-width: 0; }
+  .results-box { overflow-x: auto; }
+  .brand, .wordmark { width: 100%; }
+  .wordmark svg { display: block; width: 100%; height: auto; }
+}
+/* ---- The gap around the separators (2026-12-23) ----
+   The space from the top separator to the first frame is also the one between frames, from the last frame to the separator,
+   from a separator to the capitals of the title under it, from the baseline of a text to the separator under it, and
+   from the last separator to the footer. The paddings are that gap less what each face keeps above its capitals and
+   below its baseline. */
+:root { --gap: 22px; }
+.workspace { margin-top: var(--gap); gap: var(--gap); }
+.folded-stack { margin-top: var(--gap); }
+details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(--gap) - 8px); line-height: 30px; }
+.folded-body { padding-block: 0 calc(var(--gap) - 6px); }
+.folded-body > :last-child, .how-grid > :last-child, .how-grid > :last-child > :last-child, .how-grid > :last-child > :last-child > :last-child { margin-bottom: 0; }
+.app-shell { padding-bottom: calc(var(--gap) - 5px); }
+/* The count is set in another face, which must not make its row taller. */
+.summary-count { line-height: 1; }
+/* The line under the last row keeps the whole gap from the separator below it. */
+.corrections-list:has(.correction-row) { margin-bottom: 6px; }
+.corrections-message:empty, .corrections-list > .folded-note { margin-block: 0; }
+/* The masked address, selected as a whole, as on Khmercode. In a footer it keeps the tone of its line. */
+.project-address { font-family: var(--font-sans); font-size: 0.94em; overflow-wrap: anywhere; user-select: all; }
+/* The empty frame keeps the gap between frames above the capitals of its sentence and under its buttons, in whole pixels,
+   on both sites alike. */
+.results-empty:has(.btn) { padding-block: calc(var(--gap) - 5px) var(--gap); }
+@media (min-width: 721px) {
+  .examples .btn-sm { min-height: 38px; }
+}
+
+/* ---- Khmersing: the same parts, put to its own use ---- */
+@media (max-width: 720px) { .offline-pill { display: none; } }
+@media (max-width: 319px) { .wordmark svg { max-width: 169px; } }   /* its width at 34 px of height */
+/* Latin and Khmer stand in one line here: the sans for the first, the Khmer face for the second. */
+.khmer-input, .khmer-output, .examples .btn, .lemma-khmer, .editor-khmer-title, .corr-khmer { font-family: var(--font-sans); }
+/* The reading, as Khmercode sets its Khmer. */
+.khmer-output { font-size: 24px; line-height: 1.75; word-spacing: normal; overflow-wrap: anywhere; }
+.result-row { grid-template-columns: minmax(0, 1fr) auto; }
+.results-empty p + .examples { margin-top: 12px; }
+/* What to do with the reading, under it, as the systems stand under a transcription. */
+.reading-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-top: 14px; }
+.translation { display: flex; align-items: center; gap: 8px; }
+@media (min-width: 721px) { .translation .btn { min-height: 34px; } }
+.translation .btn svg { color: var(--ink-muted); }
+/* Khmercode's menu. */
+.legacy-select { font: inherit; font-size: 15px; line-height: 20px; color: var(--ink); background: var(--bg-surface); border: 1px solid var(--rule); border-radius: var(--radius-btn); height: 34px; padding: 0 8px; max-width: 11.5rem; text-overflow: ellipsis; }
+#status { margin-top: 10px; }
+#storageNotice:not(:empty) { margin-top: 14px; padding-inline: var(--inset); }
+
+/* The breakdown: the tick that filters it stands over the cards, since a long text runs to many rows. */
+.review-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; min-height: 32px; margin: -6px 0 10px; }
+.message-line { flex: 0 0 100%; }
+.message-line:not(:first-child) { margin-top: 8px; }
+.lemma-card { min-width: 86px; }
+.lemma-card .lemma-reading-line { max-width: 100%; color: var(--ink-muted); overflow-wrap: anywhere; }
+/* A reading chosen by hand. */
+.lemma-card.changed:not(.is-selected) { border-color: var(--accent-km); }
+#more { margin-top: 14px; }
+
+/* The editor: the word typed, where it stands, its readings, and one of the visitor's own. */
+.lemma-editor { display: block; scroll-margin-block: 12px; animation: riseIn 0.2s ease-out both; }
+.editor-khmer-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.editor-khmer-title > * { min-width: 0; }
+.editor-badge { margin-left: 0; white-space: normal; }
+/* Tall enough for a sign under a letter, in Latin and in Khmer alike. */
+#replacement { line-height: 1.7; }
+#surround { font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+#surround strong { color: var(--mark-lit); text-decoration: underline; text-underline-offset: var(--underline); }
+#clue { margin-top: 6px; }
+#options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 8px; margin: 14px 0; }
+#options .btn { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 0; padding: 8px 12px; text-align: left; line-height: 1.45; }
+#options .btn[aria-pressed="true"] { background: var(--selected-bg); border-color: var(--ink-strong); }
+#options small { max-width: 100%; font-size: 14px; color: var(--ink-muted); overflow-wrap: anywhere; }
+.option-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; max-width: 100%; font-size: 19px; line-height: 1.6; overflow-wrap: anywhere; }
+/* A romanization or a full English form, set as in the cards of Khmeroman, beside the spelling it explains. */
+.option-detail { font-size: 15px; line-height: 1.4; color: var(--ink-muted); overflow-wrap: anywhere; }
+/* A star or EN stands in the corner of its reading, which stops short of it. */
+.option-row { position: relative; display: grid; min-width: 0; }
+.option-row .btn { padding-right: 46px; }
+.option-row .icon-btn { position: absolute; top: 5px; right: 5px; margin: 0; font: 700 13px var(--font-sans); }
+.option-row .icon-btn[aria-pressed="true"] { color: var(--mark-lit); }
+.default-toggle[aria-pressed="true"] { background: none; border-color: transparent; }
+.default-toggle[aria-pressed="true"] svg { fill: currentColor; }
+.lemma-editor form { gap: 6px; }
+.lemma-editor form > :empty { margin-top: -6px; }
+
+/* Saved readings: Khmeroman's list of corrections, with the typed word, its reading, and the trash can. */
+#savedList .correction-row { grid-template-columns: minmax(110px, 1fr) 2fr auto; }
+.saved-word { font-size: 16px; }
+#emptySaved { margin-bottom: 0; }
+.list-foot { display: flex; align-items: center; gap: 4px 8px; }
+.list-foot:has(.corrections-message:not(:empty), .icon-btn:not([hidden])) { margin-top: 12px; }
+.list-foot > * { flex: none; margin: 0; }
+.list-foot .corrections-message { flex: 0 1 auto; min-width: 0; }
+
+@media (max-width: 720px) {
+  .khmer-output { font-size: 21px; }
+  .result-row { gap: 0 8px; }
+  .legacy-select { height: 44px; font-size: 16px; }
+  .review-bar { margin-top: -8px; }
+  .lemma-card { min-width: 74px; }
+  .option-row .btn { min-height: 56px; padding-right: 56px; }
+  #savedList .correction-row { grid-template-columns: minmax(0, 1fr) 1.6fr auto; }
+}
+/* A phone: the menu shows its longest name, and the field of the editor has a line of its own over its buttons. */
+@media (max-width: 480px) {
+  .translation { flex: 1 1 100%; flex-wrap: wrap; }
+  .translation .legacy-select { flex: 1 1 9rem; max-width: none; }
+  .translation .btn { flex: 1 1 auto; }
+  #custom .field-row { flex-wrap: wrap; }
+  #custom .field-input { flex: 1 1 100%; }
+  #custom .field-row .btn { flex: 1; }
+}
+@media (max-width: 319px) {
+  .legend-note, .list-foot { flex-wrap: wrap; }
+  .legacy-select { max-width: 100%; }
+}

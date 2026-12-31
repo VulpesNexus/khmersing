@@ -1,0 +1,8 @@
+# The designers of Cambo, in the copyright notice its license requires to be kept, and in the unmodified font.
+file:fonts/OFL-cambo.txt :: carolina.giovagnoli@htfonts.com
+file:fonts/OFL-cambo.txt :: andres.torresi@htfonts.com
+file:fonts/cambo.ttf :: caro@huertatipografica.com.ar
+file:fonts/cambo.ttf :: andres@huertatipografica.com.ar
+# Made-up addresses under a domain reserved for examples, in tests of how the reader leaves addresses alone.
+file:tools/guide.test.mjs :: hello@example.org
+file:tools/reader.test.mjs :: ABC@example.org

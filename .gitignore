@@ -1,0 +1,37 @@
+/work/
+.impeccable/*
+
+# The research behind the reader quotes and discusses public comments. It stays on this machine: only what is named
+# here is published. The tests left out hold phrases from such comments, or need the samples.
+/PRODUCT.md
+/docs/*
+!/docs/DATA.md
+!/docs/licenses/
+!/docs/preview.png
+/data/*
+!/data/reader.txt
+/tools/*
+!/tools/alignment.test.mjs
+!/tools/branding.test.mjs
+!/tools/browser.js
+!/tools/guide.mjs
+!/tools/guide.test.mjs
+!/tools/lookup.mjs
+!/tools/mixed.mjs
+!/tools/mixed.test.mjs
+!/tools/pack.mjs
+!/tools/page.test.mjs
+!/tools/preview.mjs
+!/tools/pronunciations.mjs
+!/tools/punctuation.test.mjs
+!/tools/reader.mjs
+!/tools/reader.test.mjs
+!/tools/saved.mjs
+!/tools/saved.test.html
+!/tools/saved.test.mjs
+!/tools/short-review.test.mjs
+!/tools/site.test.mjs
+!/tools/suggestions.test.mjs
+!/tools/usage.test.mjs
+!/tools/variants.mjs
+!/tools/variants.test.mjs

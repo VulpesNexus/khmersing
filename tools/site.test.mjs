@@ -1,0 +1,58 @@
+// What the published page and its documents say of themselves.
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {existsSync,readFileSync} from 'node:fs';
+import {dirname,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createReader} from './reader.mjs';
+import {commonReadings,reviewedLabels} from './pronunciations.mjs';
+import './pack.mjs?check';
+
+const root=fileURLToPath(new URL('../',import.meta.url));
+const read=name=>readFileSync(join(root,name),'utf8');
+const html=read('index.html'),readme=read('README.md'),data=read('docs/DATA.md');
+
+// A link to the page shows a picture, its name, and what it does.
+const meta=name=>html.match(new RegExp('<meta '+(name.startsWith('og:')?'property':'name')+'="'+name+'" content="([^"]+)">'))?.[1];
+const address=readme.match(/\*\*\[Open Khmersing\]\(([^)]+)\)\*\*/)[1];
+assert.equal(meta('og:title'),html.match(/<title>([^<]+)<\/title>/)[1]);
+assert.equal(meta('og:description'),meta('description'));
+assert.deepEqual([meta('og:type'),meta('og:url'),meta('twitter:card')],['website',address,'summary_large_image']);
+assert.equal(html.match(/<link rel="canonical" href="([^"]+)">/)[1],address);
+assert.equal(meta('og:image'),address+'docs/preview.png');
+const png=readFileSync(join(root,'docs/preview.png'));
+assert.deepEqual([png.toString('latin1',1,4),png.readUInt32BE(16),png.readUInt32BE(20)],['PNG',1200,630]);
+
+// The version in the footer is the newest of the changelog, and the figures are those of the data.
+assert.equal(html.match(/id="version">([^<]+)</)[1],read('CHANGELOG.md').match(/^## (\S+) — \d{4}-\d\d-\d\d$/m)[1]);
+const spellings=createReader(read('data/reader.txt')).size.toLocaleString('en');
+assert.equal(html.match(/id="spellings">([^<]+)</)[1],spellings);
+assert.ok(data.includes('for '+spellings+' Latin spellings'));
+const labels=commonReadings.size+reviewedLabels.size;
+assert.ok(data.includes('holds '+labels+' pronunciations'));
+assert.equal([...data.matchAll(/ \| (\d+) \| /g)].reduce((sum,m)=>sum+Number(m[1]),0),labels);
+
+// The page loads nothing from elsewhere, and its scripts send nothing.
+const refs=[...html.matchAll(/<(script|link|img|iframe|source)\b[^>]*\b(?:src|href)="([^"]+)"/g)]
+  .filter(m=>!m[0].startsWith('<link rel="canonical"')).map(m=>m[2]);
+assert.ok(refs.length>7);
+for(const ref of refs)assert.ok(!/^[a-z]+:|^\/\//i.test(ref)&&existsSync(join(root,ref)),ref);
+for(const [,url] of read('css/style.css').matchAll(/url\("?([^")]+)"?\)/g))assert.ok(existsSync(join(root,'css',url)),url);
+for(const name of ['js/app.js','js/reader.js'])
+  assert.doesNotMatch(read(name),/\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts/,name);
+
+// A document links only to files that are published with it.
+let tracked=null;
+try {tracked=new Set(execFileSync('git',['ls-files','-co','--exclude-standard'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).split('\n'))} catch {}
+for(const name of ['README.md','DESIGN.md','CHANGELOG.md','docs/DATA.md'])
+  for(const [,link] of read(name).matchAll(/\]\(([^)#]+)[^)]*\)/g)){
+    if(/^[a-z]+:/i.test(link))continue;
+    const path=join(dirname(name),link).replace(/\\/g,'/');
+    assert.ok(existsSync(join(root,path)),name+' links to '+path);
+    if(tracked?.size>1)assert.ok(tracked.has(path),name+' links to '+path+', which is not published');
+  }
+// The masked address is given once, and never in clear.
+const mail=html.match(/class="project-address">([^<]+)</)[1];
+assert.match(mail,/^[a-z.]+☆gmail\.com$/);
+assert.ok(!html.includes(mail.replace('☆','@')));
+export default 'Site checks passed.';
