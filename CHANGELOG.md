@@ -2,6 +2,18 @@
 
 The page is released by every push to *main*. A version number moves when the page changes for its readers.
 
+## 0.4 — 2027-01-01
+
+- The editor stays open when a reading is chosen, entered, starred, saved, or undone. The readings keep their places. Under *Review only*, a settled word leaves the list once its editor closes.
+- The words stand in columns, and a full row ends where the frame does.
+- Readings stand three to a line where there is room, and four as two and two.
+- What the page says of a word, such as *English* or *Check*, is in italics, apart from the spellings of the message.
+- *Help* is shorter and simpler.
+- *Review only* is there only while a word is left to check. Unticking it scrolls the page only if part of *Breakdown* would be out of sight.
+- What an action does shows where it was done, without a line of text under *Breakdown*.
+- A star brightens when pointed at.
+- The letters in the field of the editor, Latin or Khmer, stand in its middle.
+
 ## 0.3 — 2027-01-01
 
 - Many more words are read: spellings outside the page's own list are compared by sound with 65,291 words of three dictionaries, and most Khmer words show their pronunciation. The page is about 1.4 MB larger to download, once.

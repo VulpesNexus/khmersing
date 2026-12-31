@@ -2614,7 +2614,7 @@ function createReader(source,readings=null,defaults={}) {
       if(word===second&&word.raw==='sab'&&eligible(word)&&literal(word,'unknown')&&
          word.choices.length===1&&/^(?:teuk|terk|tirk) sab$/.test(form)&&exact(first,'ទឹក')&&
          has('sab','សាប')&&has('saap','សាប'))
-        return {lookupNote:'ទឹកសាប means “fresh water”. If it fits, enter សាប in Your reading.'};
+        return {lookupNote:'ទឹកសាប means “fresh water”. If it fits, enter សាប yourself.'};
 
       if(word.raw==='aii'&&word===words.at(-1)&&has('haeuy','ហើយ')&&lex.get('hz')?.[0]==='ហើយ'){
         // Both expressions are possible. Do not replace the emphasis reading.
@@ -2889,7 +2889,7 @@ function createReader(source,readings=null,defaults={}) {
     if(choice)return {choice,reason:note.reason,prefer:word.key==='sma'||word.key==='pleang'};
     // Keep both competing dictionary buttons. A manual check can still
     // explain the phrase without adding a third selectable reading.
-    if(word.key==='pleang')return {lookupNote:note.reason+' If it fits, enter ភ្លៀង in Your reading.'};
+    if(word.key==='pleang')return {lookupNote:note.reason+' If it fits, enter ភ្លៀង yourself.'};
   }
   function reviewOptions(rows,row,word){
     const batch=batches.get(word);

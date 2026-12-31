@@ -10,6 +10,7 @@
   const chunk = 70;
   const EXAMPLES = ['jg nham bay', 'nh jol jit khmer', 'Hello! Nh jol jit ខ្មែរ. B nv jit o ot?'];
   let parts = [], messages = [], editable = [], active, opener, shown = chunk, timer;
+  let outdated = false;   // a word under "Review only" was settled while its editor was open
   // The icons of Khmeroman and Khmercode, at the same sizes and line widths.
   const icon = (size, width, shapes) => {
     const t = document.createElement('template');
@@ -71,15 +72,22 @@
       .some(c=>c&&c.text!==text);
   }
   function refreshDefaults(){
-    const previous=defaults;
+    const previous=defaults,before=active&&displayChoice(active).text;
     defaults=new Map(saved.filter(r=>r.preferred).map(r=>[r.word,r.text]));
     if(previous.size===defaults.size&&[...defaults].every(([w,v])=>previous.get(w)===v))return;
+    if(active){
+      if($('replacement').value.trim()===before)$('replacement').value=displayChoice(active).text;
+      outdated=$('filter').checked;
+    }
     if(editable.length){
       showOutput();
+      if($('filter').checked&&!active)return showWords(visibleCards.get(document.activeElement)?.start);
       // A storage event can arrive while the user is typing in another tab.
       // Refresh labels in place to keep the draft, selection and focus.
       for(const [card,t] of visibleCards)labelCard(card,t,messageFor.get(t));
       showCounts();
+      fitCards();
+      placeEditor();
     }
   }
   // Clearing the star of a reading the page does not list keeps it as a saved reading.
@@ -91,17 +99,17 @@
     const next=isDefault?others:files.merge(others,[{word,text,preferred:true,suggested}]);
     removed=null;
     const note=isDefault?'Default cleared.':'Default set for “'+word+'”.';
-    storeSaved(next,note);
+    storeSaved(next);
+    $('actionLive').textContent=note;
     return note;
   }
   function toggleDefault(t,text,suggested){
     try {
+      const draft=$('replacement').value.trim()!==displayChoice(t).text&&$('replacement').value;
       const note=setDefault(t.raw,text,suggested);
       // It stands here too, in place of an earlier choice for this word, which stays among the readings.
       if(defaults.get(t.raw)===text&&t.changed&&api.selected(t).text!==text){t.selected=0;delete t.changed}
-      if(!temporary)$('storageNotice').textContent=note;
-      showOutput();
-      showWords(t.start);
+      afterChoice(draft,note);
     } catch(error){$('saveError').textContent=error.message}
   }
   const files=api.savedReadings;
@@ -132,10 +140,8 @@
     $('savedNote').hidden=temporary;
     if(!temporary)$('storageNotice').textContent='';
     if(active){
-      const focused=$('options').contains(document.activeElement);
-      renderOptions(active,messageFor.get(active));
+      renderOptions(active);
       placeEditor();
-      if(focused)$('replacement').focus();
     }
     $('savedCount').textContent='('+saved.length+')';
     $('exportBtn').disabled=!saved.length;
@@ -163,11 +169,12 @@
       star.setAttribute('aria-pressed',String(Boolean(preferred)));
       star.onclick=()=>{
         try {setDefault(word,text)}
-        catch(error){$('fileStatus').textContent=error.message;return}
+        catch(error){tell(error.message);return}
         // The list may have changed around it. A row that went can be brought back.
         const same=[...list.querySelectorAll('.default-toggle')].find(b=>b.dataset.word===word&&b.dataset.text===text);
         if(same)return same.focus();
         removed={...entry};
+        tell(DELETED);
         $('undoDelete').hidden=false;
         $('undoDelete').focus();
       };
@@ -181,7 +188,7 @@
         const next=saved.filter(r=>r.word!==word||r.text!==text);
         if(next.length!==saved.length){
           removed={...entry};
-          storeSaved(next,preferred?'Deleted. Words that used it by default are read again.':'Saved reading deleted. Applied edits are unchanged.');
+          storeSaved(next,preferred?DELETED:'Saved reading deleted. Applied edits are unchanged.');
         }else showSaved();
         const buttons=list.querySelectorAll('.delete-reading');
         const fallback=$('undoDelete').hidden?$('importBtn'):$('undoDelete');
@@ -193,6 +200,20 @@
       fragment.append(row);
     });
     list.append(fragment);
+  }
+  // The line under the list says what was imported or deleted. It goes by itself. Where it offers to undo, or tells of a
+  // problem, it goes with the next change of the list, or when the list is closed.
+  const DELETED='Deleted. Words that used it by default are read again.';
+  let leaving;
+  function tell(text='',brief=false){
+    clearTimeout(leaving);
+    $('fileStatus').textContent=text;
+    if(brief)leaving=setTimeout(tell,8000);
+  }
+  function forget(){
+    removed=null;
+    $('undoDelete').hidden=true;
+    tell();
   }
   function storeSaved(next,message){
     try {
@@ -207,26 +228,26 @@
     } catch {sessionOnly()}
     saved=next;
     showSaved();
-    $('fileStatus').textContent=temporary?'Changed in this tab only. The browser copy may return on reload.':message;
+    tell(temporary?'Changed in this tab only. The browser copy may return on reload.':message);
   }
-  function addSaved(entries){
+  function addSaved(entries,quiet=false){
     readSaved();
     // The stars of a file come along, but never replace one that is set here.
     const stars=()=>saved.filter(r=>r.preferred).length,before=stars();
     const next=files.merge(saved,entries.map(r=>r.preferred&&saved.some(s=>s.preferred&&s.word===r.word)?{word:r.word,text:r.text}:r));
     const n=next.length-saved.length;
     removed=null;
-    storeSaved(next,'');
+    storeSaved(next);
     const s=stars()-before;
-    if(!temporary)$('fileStatus').textContent=(n?n+' '+plural(n)+' added':'No new readings to add')+(s?', '+s+(s===1?' star':' stars')+' set.':'.');
+    if(!temporary&&!quiet)tell((n?n+' '+plural(n)+' added':'No new readings to add')+(s?', '+s+(s===1?' star':' stars')+' set.':'.'),true);
     return n;
   }
   $('undoDelete').onclick=()=>{
     if(!removed)return;
-    try {addSaved([removed]);$('importBtn').focus()}
-    catch(error){$('fileStatus').textContent=error.message}
+    try {addSaved([removed],true);$('actionLive').textContent='Reading restored.';$('importBtn').focus()}
+    catch(error){tell(error.message)}
   };
-  $('savedDetails').ontoggle=()=>{if($('savedDetails').open)showSaved()};
+  $('savedDetails').ontoggle=()=>{if($('savedDetails').open)showSaved();else forget()};
   $('exportBtn').onclick=()=>{
     const file=new Blob([files.encode(saved)],{type:'application/json'});
     const link=element('a','');
@@ -248,7 +269,7 @@
       if(file.size>files.maxBytes)throw Error('Choose a JSON file no larger than 2 MB.');
       const raw=await file.text().catch(()=>{throw Error('The file could not be read.')});
       addSaved(files.decode(raw));
-    } catch(error){$('fileStatus').textContent=error.message}
+    } catch(error){tell(error.message)}
     finally {
       $('importBtn').disabled=false;
       if(restoreFocus&&document.activeElement===document.body)$('importBtn').focus();
@@ -259,7 +280,7 @@
     readSaved();
     removed=null;
     showSaved();
-    $('fileStatus').textContent='Saved readings updated in another tab.';
+    tell('Saved readings updated in another tab.',true);
   });
   readSaved();
   showSaved();
@@ -303,25 +324,51 @@
     const reading = element('span',choice.text,'lemma-khmer');
     if (/[\u1780-\u17ff]/.test(choice.text)) reading.lang='km';
     card.replaceChildren(reading,label);
-    if (choice.text===t.raw) label.textContent = choice.kind==='english'?'English':(choice.kind==='unknown'?'Check':'As typed');
+    // In italics what the page says of the word, which is no spelling of the message.
+    if (choice.text===t.raw) {
+      label.textContent = choice.kind==='english'?'English':(choice.kind==='unknown'?'Check':'As typed');
+      label.classList.add('is-note');
+    }
     card.setAttribute('aria-label',identify(row)+' · '+t.raw+' · '+choice.text+' · '+card.title);
   }
+  // What stands under the cards. While a word is open the tick stays, so that nothing moves.
+  function showBar(){
+    const label=$('filterLabel');
+    if(editable.length&&!messageFor.has(editable[0]))return;   // a new text, not yet looked through
+    label.hidden=!editable.some(needsReview)&&!$('filter').checked&&!(active&&!label.hidden);
+    $('reset').hidden=!editable.some(t=>t.changed);
+    label.parentElement.hidden=label.hidden&&$('reset').hidden;
+  }
   function showCounts(){
+    showBar();
     $('count').textContent='('+editable.filter(needsReview).length+')';
     for(const line of words.querySelectorAll('.message-line'))line.textContent=identify(line.row)+' · '+summary(line.row);
   }
-  function showWords(focusOffset) {
-    visibleCards.clear();
-    closeEditor(false);
+  function review(){
     messageFor.clear();
     messages=api.reviewMessages(parts);
     const rows=messages.filter(m=>m.words.length);
     for(const row of rows)for(const word of row.words)messageFor.set(word,row);
-    const flagged = editable.filter(needsReview);
-    $('count').textContent = '('+flagged.length+')';
+    return rows;
+  }
+  // The word about to be opened is kept, whether it is still to check or not.
+  function showWords(focusOffset,kept) {
+    outdated=false;
+    closeEditor(false);
+    visibleCards.clear();
+    const rows=review();
+    $('count').textContent = '('+editable.filter(needsReview).length+')';
     $('breakdown').hidden = !editable.length;
-    $('reset').hidden = !editable.some(t=>t.changed);
-    const visible = $('filter').checked ? flagged : editable;
+    // With nothing left to review, all words come back.
+    if($('filter').checked&&!editable.some(needsReview)){
+      $('filter').checked=false;
+      $('actionLive').textContent='Nothing left to review.';
+    }
+    showBar();
+    const visible = $('filter').checked ? editable.filter(t=>t===kept||needsReview(t)) : editable;
+    // The word that was open, or is about to be, is among those shown.
+    const target=visible.findIndex(t=>t.start===(kept?.start??focusOffset));
+    if(target>=shown)shown=chunk*Math.ceil((target+1)/chunk);
     const fragment = document.createDocumentFragment();
     let previousRow;
     for (const t of visible.slice(0,shown)) {
@@ -342,17 +389,98 @@
       card.onclick = () => openWord(t,card);
       fragment.append(card);
     }
-    if (!visible.length) fragment.append(element('p','Nothing left to review.','field-help'));
     words.replaceChildren(fragment,editor);
+    fitCards();
     $('more').hidden = visible.length<=shown;
     if (focusOffset!=null) {
       const buttons = [...words.querySelectorAll('.lemma-card')];
-      (buttons.find(b=>+b.dataset.offset>=focusOffset)||buttons.at(-1)||$('filter')).focus();
+      (buttons.find(b=>+b.dataset.offset>=focusOffset)||buttons.at(-1))?.focus();
     }
+  }
+  // The open card stays where it is on the screen, whatever grows or shrinks around it.
+  function inPlace(change){
+    const top=editor.getBoundingClientRect().top;
+    editor.classList.remove('is-entering');
+    change();
+    if(!editor.hidden)scrollBy({top:editor.getBoundingClientRect().top-top,behavior:'instant'});
+  }
+  // After a choice, the cards stay where they are and the editor stays open: only what they say is brought up to date. The
+  // field shows the reading in use, or keeps what was being written when a star was set.
+  function afterChoice(draft,note=''){
+    $('actionLive').textContent=note;
+    showOutput();
+    review();
+    for(const [card,t] of visibleCards){
+      card.classList.toggle('changed',Boolean(t.changed));
+      labelCard(card,t,messageFor.get(t));
+    }
+    for(const line of words.querySelectorAll('.message-line'))line.row=messageFor.get(line.row.words[0]);
+    showCounts();
+    fitCards();
+    $('replacement').value=draft||displayChoice(active).text;
+    $('resetWord').hidden=!active.changed;
+    renderOptions(active);
+    placeEditor();
+    // A word that is settled leaves "Review only" once its editor closes.
+    outdated=$('filter').checked;
+  }
+  // The cards stand in columns, and a full row ends where the frame does. A word a little too long for its column takes the
+  // room from its neighbors, a longer one takes two columns, and a row that this leaves short is spread out.
+  const GAP=10, GIVE=14;
+  function fitCards(){
+    const cards=[...visibleCards.keys()], width=Math.floor(words.getBoundingClientRect().width);
+    if(!cards.length||!width)return;
+    // The page keeps its height while the cards are measured, or it could scroll.
+    words.style.minHeight=words.offsetHeight+'px';
+    for(const card of cards)card.style.width='';
+    const needs=new Map(cards.map(card=>[card,Math.min(width,Math.ceil(card.getBoundingClientRect().width))]));
+    const end=width+GAP, columns=Math.max(1,Math.floor(end/((innerWidth>720?86:74)+GAP))), step=end/columns;
+    let row=[], used=0;
+    const place=last=>{
+      if(!row.length)return;
+      // Where each card would end in its columns, less the least that it and those before it need. Where that falls, one card is
+      // too narrow: it and its neighbors share the difference.
+      const unit=last?step:end/used, blocks=[];
+      let ends=0, least=0;
+      for(const item of row){
+        ends+=item.span*unit;
+        least+=item.size;
+        item.least=least;
+        let block={sum:ends-least,items:[item]};
+        while(blocks.length&&blocks.at(-1).sum/blocks.at(-1).items.length>block.sum/block.items.length){
+          const before=blocks.pop();
+          block={sum:before.sum+block.sum,items:[...before.items,...block.items]};
+        }
+        blocks.push(block);
+      }
+      let from=0;
+      for(const {sum,items} of blocks)for(const item of items){
+        const to=item.least+Math.round(Math.max(0,Math.min(sum/items.length,end-least)));
+        item.card.style.width=to-from-GAP+'px';
+        from=to;
+      }
+      row=[];
+      used=0;
+    };
+    for(const el of words.children){
+      if(el===editor)continue;
+      if(!needs.has(el)){place(true);continue}
+      const need=needs.get(el)+GAP, span=Math.min(columns,Math.max(1,Math.ceil((need-2*GIVE)/step)));
+      const size=span>1?need:Math.max(need,Math.ceil(step-GIVE));
+      const free=columns-used, taken=row.reduce((n,item)=>n+item.size,0);
+      if(!free||taken+size>end)place(false);
+      const item={card:el,size,span:used?Math.min(span,free):span};
+      row.push(item);
+      used+=item.span;
+    }
+    place(used<columns);
+    words.style.minHeight='';
   }
   // Measure the wrapped row without forcing a break at the editor's old position.
   function placeEditor() {
     if (!opener) return;
+    // The page keeps its height meanwhile, or it could scroll.
+    words.style.minHeight = words.offsetHeight + 'px';
     editor.style.position = 'absolute';
     let last = opener;
     for (let next = last.nextElementSibling; next; next = next.nextElementSibling) {
@@ -361,10 +489,14 @@
       last = next;
     }
     editor.style.position = '';
-    if (last.nextElementSibling === editor) return;
+    if (last.nextElementSibling === editor) {
+      words.style.minHeight = '';
+      return;
+    }
     const held = editor.contains(document.activeElement) && document.activeElement;
     const selection = held === $('replacement') && [held.selectionStart, held.selectionEnd, held.selectionDirection];
     last.after(editor);
+    words.style.minHeight = '';
     if (held) held.focus({preventScroll:true});
     if (selection) held.setSelectionRange(...selection);
   }
@@ -402,9 +534,9 @@
       else showOutput();
     });
   }
-  function closeEditor(restore = true) {
+  function closeEditor(restore = true,next) {
     if (!opener) return;
-    const previous = opener;
+    const previous = opener, start=active.start;
     opener = active = null;
     previous.classList.remove('is-selected');
     previous.setAttribute('aria-expanded','false');
@@ -416,12 +548,24 @@
     $('draftPronunciation').replaceChildren();
     $('replacement').value = '';
     $('saveError').textContent='';
-    if (restore) previous.focus();
+    if(outdated){
+      outdated=false;
+      showWords(restore?start:undefined,next);
+    }else{
+      showBar();
+      if(restore)previous.focus();
+    }
     if(arrived)setTimeout(useDictionaries);
   }
   function openWord(t,card) {
     if (opener === card) return closeEditor();
-    closeEditor(false);
+    closeEditor(false,t);
+    if(arrived){
+      useDictionaries();
+      t=editable.find(w=>w.start===t.start&&w.raw===t.raw);
+    }
+    card=[...visibleCards].find(([,w])=>w===t)?.[0];
+    if(!card)return;
     active = t;
     opener = card;
     card.classList.add('is-selected');
@@ -435,22 +579,26 @@
     const c=snippet.indexOf(t);
     $('surround').replaceChildren(...snippet.map((p,j)=>element(c===j?'strong':'span',p.raw)));
     $('replacement').value=displayChoice(t).text;
-    renderOptions(t,row);
+    offer={clue:row.hints.get(t)||'',suggestion:api.reviewSuggestion(row.parts,t),extras:api.reviewOptions(messages,row,t),
+      advice:api.reviewAdvice(row,t),expansions:api.englishOptions(row,t),order:[],revealed:false};
+    renderOptions(t);
     $('resetWord').hidden=!t.changed;
+    editor.classList.add('is-entering');
     editor.hidden = false;
     placeEditor();
     $('close').focus({preventScroll:true});
     editor.scrollIntoView({block:'nearest'});
   }
-  function renderOptions(t,row){
-    $('clue').textContent=row.hints.get(t)||'';
-    $('clue').hidden=!row.hints.has(t);
-    $('options').replaceChildren();
+  // What the page offers for the open word is asked for once. The readings then stay, each in its place, whatever is chosen
+  // while the editor is open.
+  let offer;
+  function renderOptions(t){
+    const {suggestion,extras,advice,expansions}=offer;
+    const held=$('options').contains(document.activeElement)&&document.activeElement.dataset.use;
+    $('clue').textContent=[offer.clue,offer.revealed&&advice?.lookupNote].filter(Boolean).join(' ');
+    $('clue').hidden=!$('clue').textContent;
+    const items=[];
     const personal=saved.filter(r=>r.word===t.raw);
-    const suggestion=api.reviewSuggestion(row.parts,t);
-    const extras=api.reviewOptions(messages,row,t);
-    const advice=api.reviewAdvice(row,t);
-    const expansions=api.englishOptions(row,t);
     const repeat=extras.find(option=>option.kind==='repeatChoice');
     const current=displayChoice(t);
     // A star is offered wherever a default can stand, on the word as typed too: a name may be meant to stay as it is.
@@ -475,9 +623,11 @@
       const btn=element('button','','btn btn-ghost');
       btn.type='button';
       const reason=option.text===repeat?.text?repeat.reason:option===advice?.choice?advice.reason:option===suggestion?
-        'Possible short form. Nearby Khmer words support checking this reading.':option.reason;
+        'Possible short form. Nearby Khmer words support checking this reading.':
+        option.kind==='custom'&&!option.suggested?(personal.some(r=>r.text===option.text)?'Saved reading':'Your reading'):option.reason;
       const expansion=expansions.find(c=>c.text===option.text);
       const value=expansion?.gloss||option.text;
+      btn.dataset.use=value;
       const spelling=element('span',value);
       if(/[ក-៿]/u.test(value))spelling.lang='km';
       btn.setAttribute('aria-pressed',String(current.text===value));
@@ -493,20 +643,19 @@
       }
       if(!expansion||option.kind==='spelling')btn.append(element('small',option.text===t.raw&&expansions.length&&option.kind!=='review'
         ?'Keep the original spelling':reason));
-      if(option.kind==='custom'&&!option.suggested&&personal.some(r=>r.text===value))
-        btn.append(element('small','Saved reading','saved-label'));
-      btn.onclick=()=>expansion||index===undefined?applyReading(value,expansion||option.kind==='saved'?undefined:reason):choose(index);
+      btn.onclick=()=>inPlace(()=>expansion||index===undefined?applyReading(value,expansion||option.kind==='saved'?undefined:reason):choose(index));
       let item=btn;
       if(expansion||canStar){
         item=element('div','','option-row');
         const action=element('button','','icon-btn');
         action.type='button';
+        action.dataset.use=(expansion?'EN ':'star ')+option.text;
         if(expansion){
           action.textContent='EN';
           action.title='Use English “'+option.text+'”';
           action.setAttribute('aria-label',action.title);
           action.setAttribute('aria-pressed',String(current.text===option.text));
-          action.onclick=()=>applyReading(option.text);
+          action.onclick=()=>inPlace(()=>applyReading(option.text));
         }else{
           const marked=defaults.get(t.raw)===option.text;
           action.append(ICONS.star());
@@ -514,12 +663,13 @@
           action.setAttribute('aria-label',action.title);
           action.classList.add('default-toggle');
           action.setAttribute('aria-pressed',String(marked));
-          action.onclick=()=>toggleDefault(t,option.text,option.kind!=='saved'&&(option.kind!=='custom'||Boolean(option.suggested)));
+          action.onclick=()=>inPlace(()=>toggleDefault(t,option.text,option.kind!=='saved'&&(option.kind!=='custom'||Boolean(option.suggested))));
         }
         item.append(btn,action);
       }
-      if(option===suggestion||(!repeat&&advice?.prefer&&option===advice.choice))$('options').prepend(item);
-      else $('options').append(item);
+      item.reading=value;
+      if(option===suggestion||(!repeat&&advice?.prefer&&option===advice.choice))items.unshift(item);
+      else items.push(item);
       return btn;
     }
     // The selected expansion is retained as a custom edit. Its original
@@ -531,7 +681,7 @@
     const deferred=[];
     for(const option of [...expansions,...extras]){
       if(t.choices.some(c=>c.text===option.text))continue;
-      if(option.lookupOnly)deferred.push(option);
+      if(option.lookupOnly&&!offer.revealed)deferred.push(option);
       else optionButton(option);
     }
     // A saved duplicate must not reveal a deferred choice before lookup.
@@ -539,33 +689,38 @@
     for(const {text} of personal){
       if(!api.catalogued(t.raw,text)&&!expansions.some(c=>c.gloss===text)&&!offered.has(text))optionButton({text,kind:'saved',reason:'Saved reading'});
     }
-    if(deferred.length||advice?.lookupNote){
+    const rank=item=>{const i=offer.order.indexOf(item.reading);return i<0?offer.order.length:i};
+    items.sort((a,b)=>rank(a)-rank(b));
+    offer.order=items.map(item=>item.reading);
+    if(!offer.revealed&&(deferred.length||advice?.lookupNote)){
       const lookup=element('button','Show more readings','btn btn-ghost');
       lookup.type='button';
       lookup.onclick=()=>{
-        lookup.remove();
-        const buttons=deferred.map(option=>optionButton(option));
-        if(advice?.lookupNote){
-          $('clue').textContent=[$('clue').textContent,advice.lookupNote].filter(Boolean).join(' ');
-          $('clue').hidden=false;
-        }
+        offer.revealed=true;
+        renderOptions(t);
         placeEditor();
-        (buttons[0]??$('replacement')).focus();
+        if(!deferred.length||!focusOption(deferred[0].text))$('replacement').focus();
       };
-      $('options').append(lookup);
+      items.push(lookup);
     }
+    $('options').replaceChildren(...items);
+    if(held&&!focusOption(held))$('close').focus({preventScroll:true});
   }
-  function choose(index) {
+  function focusOption(use){
+    const button=[...$('options').querySelectorAll('button')].find(b=>b.dataset.use===use);
+    button?.focus({preventScroll:true});
+    return Boolean(button);
+  }
+  function choose(index,note) {
     const t=active;
     t.selected=index;
     t.changed=true;
-    closeEditor(false);
-    showOutput();
-    showWords(t.start);
+    afterChoice(undefined,note);
   }
   $('close').onclick=()=>closeEditor();
-  words.addEventListener('keydown',e=>{
-    if (active && e.key==='Escape' && !e.isComposing) {
+  // After a click on plain text, the key goes to the page.
+  document.addEventListener('keydown',e=>{
+    if (active && e.key==='Escape' && !e.isComposing && (words.contains(e.target) || e.target===document.body)) {
       e.preventDefault();
       closeEditor();
     }
@@ -585,17 +740,21 @@
     if (inside) return;
     if (active && !e.composedPath().some(n=>n===editor || n.matches?.('.lemma-card'))) closeEditor(false);
   });
-  window.addEventListener('resize',placeEditor);
-  document.fonts?.addEventListener('loadingdone',placeEditor);
+  const refit=()=>{fitCards();placeEditor()};
+  window.addEventListener('resize',refit);
+  document.fonts?.addEventListener('loadingdone',refit);
   $('custom').onsubmit=e=>{
     e.preventDefault();
-    if(!active)return;
+    if(active)inPlace(()=>enter(e));
+  };
+  function enter(e){
     const text=$('replacement').value.trim();
     if(!text){
       $('saveError').textContent='Enter a reading.';
       $('replacement').focus();
       return;
     }
+    let note;
     if(e.submitter===$('saveReading')){
       $('replacement').oninput();
       if($('saveReading').disabled){
@@ -603,22 +762,25 @@
         return;
       }
       try {
-        const added=addSaved([files.validate(active.raw,text)]);
-        if(!temporary)$('storageNotice').textContent=added?'Reading saved in this browser.':'This reading is already saved.';
+        const added=addSaved([files.validate(active.raw,text)],true);
+        note=added?'Reading saved in this browser.':'This reading is already saved.';
       } catch(error){
         $('saveError').textContent=error.message;
         $('replacement').focus();
         return;
       }
     }
-    applyReading(text);
-  };
+    applyReading(text,undefined,note);
+    // The button that was pressed has nothing left to do. The focus goes to the reading, and stays in a field where it was.
+    if(document.activeElement!==$('replacement'))focusOption(text)||focusOption('EN '+text)||$('close').focus({preventScroll:true});
+  }
   $('resetWord').onclick=()=>{
     if(!active)return;
-    const t=active;
-    clearEdits(t);
-    showOutput();
-    showWords(t.start);
+    inPlace(()=>{
+      clearEdits(active);
+      afterChoice();
+    });
+    focusOption(displayChoice(active).text)||$('close').focus({preventScroll:true});
   };
   function clearEdits(t){
     t.choices=t.choices.filter(c=>!isEdit(c));
@@ -627,23 +789,23 @@
   }
   function isEdit(c){return c.kind==='custom'||c.kind==='expansion'}
   // A suggestion of the page keeps its explanation when it is chosen. Only what the visitor wrote is called theirs.
-  function applyReading(text,suggestion) {
+  function applyReading(text,suggestion,note) {
     if (!active || !text) return;
     let index=active.choices.findIndex(c=>c.text===text);
     if(index<0) {
-      index=active.choices.findIndex(c=>isEdit(c)&&!c.suggested);
-      if(index<0)index=active.choices.length;
+      index=active.choices.length;
       const expansion=api.englishOptions(messageFor.get(active),active).some(c=>c.text===text||c.gloss===text);
       active.choices[index]=expansion?{text,kind:'expansion',reason:'English abbreviation'}
-        :{text,kind:'custom',reason:suggestion||(saved.some(r=>r.word===active.raw&&r.text===text)?'Saved reading':'Your reading'),suggested:Boolean(suggestion)};
+        :{text,kind:'custom',reason:suggestion||'Your reading',suggested:Boolean(suggestion)};
     }
-    choose(index);
+    choose(index,note);
   }
   function update(reset=false) {
     const input=source.value;
     const next=api.read(input);
     if(!reset)api.retainChoices(parts,next);
     parts=next;
+    $('actionLive').textContent='';
     editable=parts.filter(t=>t.choices);
     $('clearBtn').hidden=!input;
     if (!input || reset) $('filter').checked=false;
@@ -653,12 +815,16 @@
   }
   source.addEventListener('input',e=>{if(!e.isComposing)update()});
   source.addEventListener('compositionend',()=>update());
-  // They stand under the cards, whose number they change: the page scrolls along, so that they stay under the pointer.
+  // They stand under the cards, whose number they change. Where the whole breakdown fits the window, the page scrolls only if
+  // part of it would be out of sight. Where it does not, the page scrolls along, so that they stay under the pointer.
   function keepInPlace(control,change){
     const bar=document.querySelector('.review-bar'),top=bar.getBoundingClientRect().top;
     change();
-    if(!$('breakdown').hidden)scrollBy({top:bar.getBoundingClientRect().top-top,behavior:'instant'});
-    control.focus({preventScroll:true});
+    if(bar.hidden)$('breakdown').scrollIntoView({block:'nearest',behavior:'instant'});
+    else if($('breakdown').offsetHeight<=innerHeight)$('breakdown').scrollIntoView({block:'nearest',behavior:'instant'});
+    else scrollBy({top:bar.getBoundingClientRect().top-top,behavior:'instant'});
+    if(!control.getClientRects().length)control=[...words.querySelectorAll('.lemma-card')].at(-1);
+    control?.focus({preventScroll:true});
   }
   $('filter').onchange=()=>keepInPlace($('filter'),()=>{shown=chunk;showWords()});
   $('more').onclick=()=>{const first=shown;shown+=chunk;showWords();words.querySelectorAll('.lemma-card')[first]?.focus()};

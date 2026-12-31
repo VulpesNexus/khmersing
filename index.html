@@ -97,7 +97,7 @@
     <div class="section-head">
       <h2 class="section-title" id="breakTitle">Breakdown</h2>
       <div class="legend-note">
-        <span><span class="dotted-sample">Dotted</span> = worth checking<span class="legend-dot" aria-hidden="true">·</span></span>
+        <span>Double-check <span class="dotted-sample">dotted</span> words.<span class="legend-dot" aria-hidden="true">·</span></span>
         <span>Select a word to change its reading.</span>
       </div>
     </div>
@@ -113,7 +113,7 @@
         <p class="field-help" id="clue" hidden></p>
         <div id="options"></div>
         <form id="custom">
-          <label class="field-label" for="replacement">Or write it yourself:</label>
+          <label class="field-label" for="replacement">Or enter your own:</label>
           <div class="field-row">
             <input id="replacement" class="field-input" type="text" autocomplete="off" spellcheck="false" required aria-describedby="saveHint draftPronunciation">
             <button type="submit" class="btn btn-primary btn-sm btn-icon" id="applyReading" title="Use it here" aria-label="Use it here"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
@@ -128,11 +128,12 @@
     </div>
     <button type="button" id="more" class="btn btn-sm" hidden>Show more words</button>
     <div class="review-bar">
-      <label class="sys-check"><input type="checkbox" id="filter"><span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span>Review only <span id="count"></span></span></label>
+      <label class="sys-check" id="filterLabel"><input type="checkbox" id="filter"><span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span>Review only <span id="count"></span></span></label>
       <button type="button" class="btn btn-ghost btn-sm" id="reset" hidden>Reset choices</button>
     </div>
   </section>
   <p class="field-help" id="storageNotice" role="status"></p>
+  <p class="sr-only" id="actionLive" role="status"></p>
 
   <div class="folded-stack">
     <details class="folded-section" id="savedDetails">
@@ -149,7 +150,7 @@
             <input type="file" accept=".json,application/json" id="importFile" hidden>
           </div>
         </div>
-        <p class="folded-note" id="emptySaved">No saved readings yet. Star a reading of a word in <i>Breakdown</i> to make it the default, or write one yourself and save it with the bookmark.</p>
+        <p class="folded-note" id="emptySaved">No saved readings yet. Star a reading of a word in <i>Breakdown</i> to make it the default, or enter your own and save it with the bookmark.</p>
         <ul class="corrections-list" id="savedList" aria-label="Saved word and reading pairs"></ul>
         <div class="list-foot">
           <p class="corrections-message" id="fileStatus" role="status"></p>
@@ -166,44 +167,36 @@
       <div class="folded-body">
         <div class="how-grid">
           <div class="how-block">
-            <h3>One Message or Several</h3>
-            <p>Keep punctuation, English, and Khmer script. Remove names, timestamps, and duplicate quotes. Put unrelated comments on separate lines.</p>
-            <p>For two people taking turns, start each line with a dash and a space. You can also separate turns with a slash, as in <i>Hi / nv na? / At home</i>. Leave spaces around it or put it beside a line break. Khmersing assumes A, B, A in order.</p>
+            <h3>Reading a Message</h3>
+            <p>Type or paste a message in Sing Khmer, such as <i>nh jol jit khmer</i>. Leave any English or Khmer script as it is. The reading in Khmer appears below, ready to copy.</p>
           </div>
           <div class="how-block">
-            <h3>Group Chats</h3>
-            <p>When several people write or one person sends consecutive messages, start each message with an uppercase letter, a colon, and a space. Use the same letter for the same person, as in <b>A:</b> or <b>B:</b> followed by the message.</p>
-            <p>Leave a blank line between conversations. A clue from a nearby message can help you check a spelling without changing it.</p>
+            <h3>Conversations</h3>
+            <p>For two people, start each line with a dash and a space. For a group, start it with a letter, as in <i>A: nv na?</i> Remove names and times from a copied chat.</p>
           </div>
           <div class="how-block">
-            <h3>Words to Check</h3>
-            <p>Dots mark words worth checking. An unresolved word may be a name or an unfamiliar spelling. <i>No flags</i> means the reader found nothing to flag. It can still make mistakes.</p>
-            <p>For example, <i>jit</i> can mean <span lang="km">ជិត</span> (near) or <span lang="km">ចិត្ត</span> (heart or mind). Nearby words help rank the readings. <i>Show more readings</i>, where it stands, adds less likely ones.</p>
+            <h3>Dotted Words</h3>
+            <p>Dots mark the words the page is unsure of. Select one to see what else it could be: <i>jit</i> is <span lang="km">ជិត</span> (near) or <span lang="km">ចិត្ត</span> (heart). A word without dots can still be wrong.</p>
           </div>
           <div class="how-block">
             <h3>Changing a Reading</h3>
-            <p>Select a word in <i>Breakdown</i> to open its choices below the row. Choose a reading, keep the original, or write your own. Each choice affects only that word.</p>
-            <p>Select the word again or press <i>Escape</i> to close the editor. Editing a turn resets choices in that turn.</p>
+            <p>Select a word, then the reading that fits. If none does, enter your own. Only that word changes, and the curved arrow undoes it.</p>
+          </div>
+          <div class="how-block">
+            <h3>Stars</h3>
+            <p>A star tells the page to always use that reading for that spelling, without dots, unless the sentence calls for another one. To keep a name in Latin letters, star its original spelling.</p>
+          </div>
+          <div class="how-block">
+            <h3>Saved Readings</h3>
+            <p>The bookmark saves a reading you entered, to offer it again next time. <i>Saved readings</i> lists these and your stars. Export the list to keep a copy or to use it on another device.</p>
           </div>
           <div class="how-block">
             <h3>Pronunciation</h3>
-            <p>Latin letters beside Khmer show the pronunciation in <a href="https://en.wiktionary.org/wiki/Wiktionary:Khmer_romanization" target="_blank" rel="noopener noreferrer">Wiktionary’s system</a> when available. A slash separates possible readings. The ≈ sign marks an estimate. You can also preview a new Khmer reading as you type. If the reader leaves it blank, try adding a space between words.</p>
+            <p>In an open word, the Latin letters beside a reading show how to say it, in <a href="https://en.wiktionary.org/wiki/Wiktionary:Khmer_romanization" target="_blank" rel="noopener noreferrer">Wiktionary’s system</a>. A slash separates two ways, and ≈ marks an estimate.</p>
           </div>
           <div class="how-block">
             <h3>English Abbreviations</h3>
-            <p>For English abbreviations, check the full forms and their Khmer meanings. Choose the Khmer meaning to use it in the reading and breakdown. Choose <i>EN</i> for the full English spelling. For example, <i>bf</i> can mean <i>boyfriend</i> or <i>best friend</i>.</p>
-          </div>
-          <div class="how-block">
-            <h3>Applying and Saving</h3>
-            <p>Selecting a reading uses it for that word only. The curved arrow undoes it.</p>
-            <p>You can also write a reading yourself. The check mark uses it for that word, and the bookmark also saves it, to be offered the next time.</p>
-            <p>A star makes a reading the default. That exact spelling is then read so everywhere and is no longer marked for checking. Where the sentence itself decides, or in English, a star does not apply. Star the original to keep a name as typed.</p>
-          </div>
-          <div class="how-block">
-            <h3>Saved and Repeated Readings</h3>
-            <p><i>Saved readings</i> lists the readings you saved or starred. A reading of your own can be saved without a star, when it only fits some sentences. Clearing its star keeps it in the list.</p>
-            <p>Import adds the readings of a file and their stars, and never replaces a star you have set. Deleting a reading leaves the words where you chose it as they are.</p>
-            <p>Confirm the same reading in two distinct turns and you may see it again for that speaker in this passage. A conflicting choice stops reuse. A blank line separates conversations. <i>Reset choices</i> clears the corrections.</p>
+            <p>Select a short form such as <i>idk</i>, then its Khmer meaning, or <i>EN</i> for the full English. One of two letters, such as <i>bf</i>, needs English words around it.</p>
           </div>
         </div>
       </div>
@@ -260,7 +253,7 @@
   </div>
 </main>
 <footer class="site-footer">
-  <p>Made by Pu Barang with love. <span class="solid">Phnom Penh, 2026.</span><br>MIT License. Version <span id="version">0.3</span>, see the <a href="https://github.com/VulpesNexus/khmersing/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.<br>Contact: <span class="project-address">pu.barang.kmeng.steav☆gmail.com</span> <span class="solid">(☆ → @).</span></p>
+  <p>Made by Pu Barang with love. <span class="solid">Phnom Penh, 2026.</span><br>MIT License. Version <span id="version">0.4</span>, see the <a href="https://github.com/VulpesNexus/khmersing/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.<br>Contact: <span class="project-address">pu.barang.kmeng.steav☆gmail.com</span> <span class="solid">(☆ → @).</span></p>
 </footer>
 <noscript><p class="notice">This page needs JavaScript: the reading is computed in your browser.</p></noscript>
 </body>

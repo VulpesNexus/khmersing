@@ -29,9 +29,11 @@ async function test(){
   const $=id=>frame.contentDocument.getElementById(id);
   const fill=s=>{$('source').value=s;$('source').dispatchEvent(new Event('input',{bubbles:true}))};
   const card=i=>$('words').querySelectorAll('.lemma-card')[i];
+  // The editor stays open after a choice, so that a second press on the card would close it.
+  const open=i=>{if(card(i).getAttribute('aria-expanded')!=='true')card(i).click()};
   const option=text=>[...$('options').querySelectorAll('.btn')].find(el=>el.querySelector('span')?.textContent===text);
   const choose=(i,text,save=false)=>{
-    card(i).click();
+    open(i);
     $('replacement').value=text;
     $('replacement').dispatchEvent(new Event('input'));
     if(save)$('saveReading').click();
@@ -58,7 +60,7 @@ async function test(){
   fill('nh jol jit prasat bong');
   check($('reading').textContent==='ខ្ញុំចូលចិត្ត prasat បង'&&$('status').textContent.startsWith('Loading the dictionaries'),'read at once');
   choose(4,'បង្អួច');
-  card(0).click();
+  open(0);
   await arrived();
   await tick();
   check(!$('editor').hidden&&$('reading').textContent==='ខ្ញុំចូលចិត្ត prasat បង្អួច','an open editor waits');
@@ -76,7 +78,7 @@ async function test(){
   const star=text=>option(text)?.parentElement.querySelector('.default-toggle');
   const usual='ស្រឡាញ់',alternate='ស្រលាញ់';
   const flagCount=$('count').textContent;
-  card(0).click();
+  open(0);
   check($('saveReading').disabled&&star(usual)&&star(alternate),'star offered for both listed choices');
   check(option(alternate).querySelector('.option-detail').textContent==='srɑlañ','alternate reading');
   $('replacement').value=alternate;
@@ -86,21 +88,21 @@ async function test(){
   star(alternate).click();
   check($('reading').textContent===alternate+alternate&&flagCount==='(2)'&&$('count').textContent==='(0)','a star settles the word everywhere');
   check(![...$('words').querySelectorAll('.lemma-card')].some(c=>c.classList.contains('is-guessed')),'no dots on a starred word');
-  card(0).click();
+  open(0);
   check(star(alternate).getAttribute('aria-pressed')==='true'&&option(alternate).getAttribute('aria-pressed')==='true','marked default');
   option(usual).click();
   check($('reading').textContent===usual+alternate,'manual selection wins');
-  card(0).click();
+  open(0);
   $('resetWord').click();
   check($('reading').textContent===alternate+alternate,'reset restores preference');
   // A suggestion of the page keeps its own words when it is chosen, and is not taken for the visitor's.
   fill('kdmv');
-  card(0).click();
+  open(0);
   const suggested='ក្តួយម៉ែវា',why=option(suggested).querySelector('small').textContent;
   check(why.includes('vulgar')&&$('applyReading').disabled&&$('saveReading').disabled,'nothing written, nothing to apply or save');
   option(suggested).click();
   check($('reading').textContent===suggested,'suggestion used');
-  card(0).click();
+  open(0);
   check(option(suggested).querySelector('small').textContent===why&&!$('options').textContent.includes('Your reading'),'explanation kept');
   check($('saveReading').disabled&&!localStorage.getItem(key).includes(suggested),'a suggestion is not saved by being used');
   // One's own reading: saved without a star, it is only offered; with one, it is used; without it again, it stays saved.
@@ -108,7 +110,7 @@ async function test(){
   choose(0,'សុខា',true);
   fill('');fill('zzname');
   check($('reading').textContent==='zzname'&&$('count').textContent==='(1)','saved, not forced');
-  card(0).click();
+  open(0);
   check(option('សុខា').querySelector('small').textContent==='Saved reading'&&star('សុខា').getAttribute('aria-pressed')==='false','own reading can have a star');
   star('សុខា').click();
   fill('');fill('zzname jit');
@@ -121,16 +123,16 @@ async function test(){
   // A name can be kept as typed, and an unsaved reading outlives a star on another one.
   fill('zzkeep');
   choose(0,'ក');
-  card(0).click();
+  open(0);
   star('zzkeep').click();
   check($('reading').textContent==='zzkeep'&&$('count').textContent==='(0)','kept as typed, without dots');
-  card(0).click();
+  open(0);
   check(option('ក')&&star('zzkeep').title.startsWith('Clear default'),'own reading still offered');
   star('zzkeep').click();
   check(!pairs().some(r=>r.word==='zzkeep')&&$('count').textContent==='(1)','nothing left of it');
   // A suggestion leaves with its star. A row that goes from the list can be brought back.
   fill('kdmv');
-  card(0).click();star(suggested).click();
+  open(0);star(suggested).click();
   check(pairs().some(r=>r.word==='kdmv'),'suggestion starred');
   const starOf=word=>[...$('savedList').querySelectorAll('.default-toggle')].find(b=>b.dataset.word===word);
   starOf('kdmv').click();
@@ -148,7 +150,7 @@ async function test(){
   await load();
   fill('sl');
   check($('reading').textContent===alternate,'default after reload');
-  card(0).click();
+  open(0);
   const originalBackup=localStorage.getItem(key);
   const draft=$('replacement'),winBefore=frame.contentWindow;
   draft.focus();
@@ -163,11 +165,11 @@ async function test(){
   check($('reading').textContent===alternate&&draft.value==='unfinished','preference restored with draft');
   star(usual).click();
   check($('reading').textContent===usual&&$('savedCount').textContent==='(1)','replace preference');
-  card(0).click();
+  open(0);
   star(usual).click();
   check(!localStorage.getItem(key),'clear star');
   fill('jit');
-  card(0).click();
+  open(0);
   star('ជិត').click();
   fill('jol jit');
   check($('reading').textContent==='ចូលចិត្ត','context takes priority');
@@ -181,14 +183,14 @@ async function test(){
   remove();
   await upload(backup);
   check($('reading').textContent==='ជិត'&&$('fileStatus').textContent==='1 reading added, 1 star set.','a star comes with the file');
-  card(0).click();
+  open(0);
   star('ចិត្ត').click();
   await upload(backup);
   check($('reading').textContent==='ចិត្ត','a star of a file replaces none');
   while($('savedList').children.length>1)remove();
   remove();
   fill('zzsample');
-  card(0).click();
+  open(0);
   const preview=$('draftPronunciation'),initial=$('reading').textContent,flags=$('count').textContent;
   const typeReading=text=>{
     $('replacement').value=text;
@@ -286,32 +288,32 @@ async function test(){
   await upload(savedJSON);
   check(savedLabel()==='suəsdəy','recompute label after import');
   fill('zzsample zzsample');
-  card(1).click();
+  open(1);
   check(option('សួស្តី')?.querySelector('[lang="km-Latn"]')?.textContent==='suəsdəy','personal option');
   check($('reading').textContent==='zzsample zzsample','imported reading inactive');
   $('close').click();
   remove();
   fill('my bf');
-  card(1).click();
+  open(1);
   option('bf').click();
-  card(1).click();
+  open(1);
   for(const text of ['boyfriend','សង្សារប្រុស']){
     $('replacement').value=text;
     $('replacement').dispatchEvent(new Event('input'));
     check($('saveReading').disabled,'hidden expansion cannot be saved');
   }
   fill('cmt');
-  card(0).click();
+  open(0);
   const comment='មតិយោបល់';
   check(option(comment).querySelector('[lang="km-Latn"]')?.textContent==='mĕəʼteʼ yoobɑl'&&
     option(comment).querySelector('[lang="en"]')?.textContent==='comment','pronunciation and English spell-out');
   option(comment).click();
   check($('reading').textContent===comment&&card(0).firstChild.textContent===comment&&$('source').value==='cmt','Khmer expansion in output and breakdown');
-  card(0).click();
+  open(0);
   option(comment).nextElementSibling.click();
   check($('reading').textContent==='comment'&&card(0).firstChild.textContent==='comment','explicit English');
   fill('o');
-  card(0).click();
+  open(0);
   check(option('អូ').querySelector('.option-detail').textContent==='ʼou','short reading');
   $('close').click();
   fill('zzabc zzabc');
@@ -319,10 +321,10 @@ async function test(){
   choose(0,'first');
   choose(1,'second');
   check(!localStorage.getItem(key),'ordinary edits temporary');
-  card(0).click();
+  open(0);
   $('resetWord').click();
-  check($('reading').textContent==='zzabc second'&&frame.contentDocument.activeElement===card(0),'one reset');
-  card(0).click();
+  check($('reading').textContent==='zzabc second'&&frame.contentDocument.activeElement===option('zzabc')&&$('resetWord').hidden,'one reset');
+  open(0);
   check(!option('first')&&$('resetWord').hidden,'custom choice removed');
   $('close').click();
   $('reset').click();
@@ -337,7 +339,7 @@ async function test(){
   await load();
   fill('zzabc zzabc');
   check($('reading').textContent===before,'reload never applies');
-  card(1).click();
+  open(1);
   check(option('ជិត')&&option('ចិត្ត'),'alternatives return');
   option('ចិត្ត').click();
   check($('reading').textContent==='zzabc ចិត្ត','accept one occurrence');
@@ -369,24 +371,23 @@ async function test(){
   await upload(JSON.stringify(extra));
   check($('savedCount').textContent==='(6)'&&!$('savedList').querySelector('b'),'literal imported text');
   fill('Zzabc');
-  card(0).click();
+  open(0);
   check(!option('ជិត'),'capitalization');
   fill('dek teas');
-  card(1).click();
+  open(1);
   check(!option('ផ្ទះ'),'deferred choices stay behind lookup');
   {
     fill('Tnong mes');
-    card(0).click();
+    open(0);
     const lookup=()=>[...$('options').children].find(el=>el.textContent==='Show more readings');
     lookup().click();
     const clue=$('clue').textContent;
     win.dispatchEvent(new win.StorageEvent('storage',{key}));
-    lookup().click();
-    check(clue&&$('clue').textContent===clue,'no repeated lookup note');
+    check(!lookup()&&clue&&$('clue').textContent===clue,'no repeated lookup note');
   }
   fill('zzabc zzabc');
   choose(1,'ជិត');
-  card(1).click();
+  open(1);
   await frame.contentDocument.fonts.ready;
   for(const width of [320,360,390,660,720,721,960,1200]){
     frame.width=width;
@@ -402,6 +403,143 @@ async function test(){
     for(const el of frame.contentDocument.querySelectorAll('body,#editor,.field-row,.list-head,.list-foot,#savedList,#savedList li,#options button,summary')){
       check(el.scrollWidth<=el.clientWidth+1,'overflow '+el.tagName+' '+el.className);
     }
+  }
+  $('close').click();
+  // The editor stays open after a choice, with every reading in its place and the focus on what was pressed.
+  frame.width=960;
+  fill('Ber mean ss muy call sab pi nak hx lg game');
+  const readings=()=>[...$('options').children].map(el=>el.querySelector('span').textContent).join(' ');
+  open(2);
+  const before2=readings();
+  for(const text of ['សង្សា','ss','សង្សារ']){
+    option(text).focus();
+    option(text).click();
+    check(!$('editor').hidden&&readings()===before2&&frame.contentDocument.activeElement===option(text)&&
+      option(text).getAttribute('aria-pressed')==='true'&&$('replacement').value===text,'open after choosing '+text);
+  }
+  $('resetWord').click();
+  check(!$('editor').hidden&&$('resetWord').hidden,'open after undo');
+  // The words of the page about a word are set apart from the spellings of the message.
+  check(style(card(4).lastChild).fontStyle==='italic'&&style(card(0).lastChild).fontStyle==='normal','notes in italics');
+  // A second reading of one's own does not replace the first, and the notice speaks of the last one only.
+  const enter=(text,button)=>{$('replacement').value=text;$('replacement').dispatchEvent(new Event('input'));$(button).focus();$(button).click()};
+  enter('កក','saveReading');
+  check($('actionLive').textContent==='Reading saved in this browser.'&&!$('storageNotice').textContent&&frame.contentDocument.activeElement===option('កក'),'saved');
+  enter('ខខ','applyReading');
+  check(option('កក')&&option('ខខ').getAttribute('aria-pressed')==='true'&&!$('actionLive').textContent,'two readings of one\'s own');
+  frame.contentDocument.activeElement.blur();
+  frame.contentDocument.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  check($('editor').hidden,'Escape after a click on text');
+  $('reset').click();
+  remove();
+  fill('bf');
+  open(0);
+  enter('boyfriend','applyReading');
+  check(frame.contentDocument.activeElement.textContent==='EN'&&$('reading').textContent==='boyfriend','focus on the English form');
+  // Near the end of the page and in its middle, the open card stays where it is on the screen.
+  frame.width=390;
+  fill('nh jol jit prasat');
+  open(1);
+  frame.contentWindow.scrollTo(0,1e6);
+  for(const button of [...$('options').querySelectorAll('.btn')].map(b=>b.dataset.use)){
+    const at=()=>[...$('options').querySelectorAll('.btn')].find(b=>b.dataset.use===button).getBoundingClientRect().top,was=at();
+    [...$('options').querySelectorAll('.btn')].find(b=>b.dataset.use===button).click();
+    check(Math.abs(at()-was)<45,'no jump, '+button+' '+(at()-was));
+  }
+  // A star set in another tab reaches the open word.
+  frame.width=960;
+  fill('Ber mean ss muy');
+  open(2);
+  localStorage.setItem(key,JSON.stringify({format:'khmersing-readings',version:1,readings:[{word:'ss',text:'សង្សា',preferred:true}]}));
+  frame.contentWindow.dispatchEvent(new (frame.contentWindow.StorageEvent)('storage',{key}));
+  check($('replacement').value==='សង្សា'&&$('applyReading').disabled&&option('សង្សា').getAttribute('aria-pressed')==='true','star from another tab');
+  $('close').click();
+  remove();
+  fill('Ber mean ss muy call sab pi nak hx lg game');
+  open(2);
+  // A word settled under "Review only" goes once its editor closes, or another word opens.
+  $('close').click();
+  $('filter').click();
+  const listed=()=>[...$('words').querySelectorAll('.lemma-card')].map(c=>c.lastChild.textContent).join(' ');
+  check(listed()==='ss Check lg','to review');
+  open(0);option('សង្សា').click();
+  check(listed()==='ss Check lg'&&$('count').textContent==='(2)','settled and still open');
+  card(1).click();
+  check(listed()==='Check lg'&&$('editTitle').textContent==='sab','gone when the next one opens');
+  card(1).click();option('លេង').click();
+  $('close').click();
+  check(listed()==='Check'&&frame.contentDocument.activeElement===card(0),'gone when it closes');
+  // The tick is there while a word is left to check. With the last one settled, all words are back.
+  const bar=$('filterLabel').parentElement;
+  $('reset').click();
+  check(!bar.hidden&&!$('filterLabel').hidden&&$('reset').hidden&&card(10),'tick while there is something to check');
+  $('filter').click();
+  for(let i=0;i<3;i++){open(0);const other=[...$('options').querySelectorAll('.btn')].find(b=>b.getAttribute('aria-pressed')==='false');
+    if(other)other.click();else{$('replacement').value='ក';$('replacement').dispatchEvent(new Event('input'));$('applyReading').click()}
+    check(!$('filterLabel').hidden,'nothing moves while a word is open');
+    $('close').click()}
+  check(card(10)&&!$('filter').checked&&$('filterLabel').hidden&&!$('reset').hidden&&$('actionLive').textContent==='Nothing left to review.','all settled');
+  // A star can settle every word at once, from an open word, from the list, or from another tab.
+  const twice='nh jol jit Sreyneath. nh nv phteah Sreyneath';
+  const starred=JSON.stringify({format:'khmersing-readings',version:1,readings:[{word:'Sreyneath',text:'Sreyneath',preferred:true}]});
+  for(const way of ['word','tab']){
+    fill(twice);
+    if(!$('filter').checked)$('filter').click();
+    check(listed()==='Check Check','both to check');
+    if(way==='word'){
+      open(0);$('options').querySelector('.default-toggle').click();
+      card(1).click();
+      check(!$('editor').hidden&&card(7),'the next word opens among all');
+      $('close').click();
+    }else{
+      localStorage.setItem(key,starred);
+      frame.contentWindow.dispatchEvent(new (frame.contentWindow.StorageEvent)('storage',{key}));
+    }
+    check(card(7)&&!$('filter').checked&&$('filterLabel').hidden,'no word is left behind, '+way);
+    remove();
+  }
+  // The word that was open stays in sight, however long the text.
+  fill('nh '.repeat(90)+'Sreyneath');
+  $('filter').click();open(0);$('options').querySelector('.default-toggle').click();$('close').click();
+  check(card(90)&&frame.contentDocument.activeElement===card(90),'the last word is shown');
+  remove();
+  fill('nh nv jit');
+  check(bar.hidden&&!$('breakdown').hidden,'nothing to check, nothing changed');
+  fill('Ber mean ss muy call sab pi nak hx lg game');
+  $('filter').click();
+  // What fits the window does not scroll when the other words come back.
+  frame.contentWindow.scrollTo(0,0);
+  frame.style.height='1100px';
+  await tick();
+  $('filter').click();
+  await tick();
+  check(card(10)&&frame.contentWindow.scrollY===0,'no scrolling without need');
+  frame.style.height='';
+  // Full rows end where the frame does, on lines shared by all rows, and every word fits its card.
+  for(const width of [320,360,390,660,720,721,960,1200]){
+    frame.width=width;
+    for(const text of ['ta '.repeat(40),'nh jol jit khmer nas bong srolanh oun knhom sabay jit pel nv jum knea happy birthday congratulations bong srey sart nas tngai nis '.repeat(2)]){
+      fill(text);
+      await tick();
+      const box=$('words').getBoundingClientRect(),rows=[];
+      for(const c of $('words').querySelectorAll('.lemma-card')){
+        const r=c.getBoundingClientRect();
+        if(rows.at(-1)?.[0].top!==r.top)rows.push([]);
+        rows.at(-1).push(r);
+        check(c.firstChild.scrollWidth<=c.firstChild.clientWidth+1&&c.scrollWidth<=c.clientWidth,'word fits');
+      }
+      for(const row of rows.slice(0,-1))check(Math.abs(row.at(-1).right-box.right)<1.01&&row[0].left===box.left,'full row');
+      if(text.startsWith('ta')&&rows.length>1)check(new Set(rows.flat().map(r=>r.left)).size===rows[0].length,'shared columns');
+    }
+  }
+  // Three readings in a line where there is room, and four as two and two.
+  frame.width=960;
+  const lines=()=>{const at={};for(const el of $('options').children)at[el.offsetTop]=(at[el.offsetTop]||0)+1;return Object.values(at).join('+')};
+  for(const [word,expected] of [['jg','3'],['ta','3+2'],['kdmv','2'],['FOUR','2+2']]){
+    fill(word==='FOUR'?'jg':word);
+    if(word==='FOUR')choose(0,'សួស្តី');
+    open(0);
+    check(lines()===expected,'lines of '+word+': '+lines());
   }
   $('close').click();
   // The tick stays where it is on the screen when the cards above it go and come.
@@ -421,7 +559,7 @@ async function test(){
   const long='wordthatismuchlongerthananycardofthisreader';
   fill('nh '+long);
   choose(1,'ខ្ញុំ');
-  card(1).click();
+  open(1);
   for(const width of [320,390,721]){
     frame.width=width;
     await tick();

@@ -1022,25 +1022,34 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
    with the same space above and below. The button is a little taller than that row and does not change its height. */
 .review-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin-top: 14px; }
 @media (min-width: 721px) { .review-bar { min-height: 28.6px; } .review-bar .sys-check { min-height: 28.6px; } .review-bar .btn { margin-block: -2px; } }
+#reset { margin-left: auto; }
 .message-line { flex: 0 0 100%; }
 .message-line:not(:first-child) { margin-top: 8px; }
-.lemma-card { min-width: 86px; }
+/* The page gives each card its width, so that the rows line up. */
+.lemma-card { flex: none; }
 .lemma-card .lemma-reading-line { max-width: 100%; color: var(--ink-muted); overflow-wrap: anywhere; }
+/* What the page says of a word, where the spelling of the message would stand. */
+.lemma-reading-line.is-note { font-style: italic; }
 /* A reading chosen by hand. */
 .lemma-card.changed:not(.is-selected) { border-color: var(--accent-km); }
 #more { margin-top: 14px; }
 
 /* The editor: the word typed, where it stands, its readings, and one of the visitor's own. */
-.lemma-editor { display: block; scroll-margin-block: 12px; animation: riseIn 0.2s ease-out both; }
+/* It comes in with a movement when it is opened, and stands still after that, even when it moves to another row. */
+.lemma-editor { display: block; scroll-margin-block: 12px; }
+.lemma-editor.is-entering { animation: riseIn 0.2s ease-out both; }
 .editor-khmer-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
 .editor-khmer-title > * { min-width: 0; }
 .editor-badge { margin-left: 0; white-space: normal; }
-/* Tall enough for a sign under a letter, in Latin and in Khmer alike. */
-#replacement { line-height: 1.7; }
+/* Tall enough for a sign under a letter, in Latin and in Khmer alike. The line keeps that room under every word, so it is set
+   2 px lower for the letters to stand in the middle. */
+#replacement { line-height: 1.7; padding-block: 10px 6px; }
 #surround { font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 #surround strong { color: var(--mark-lit); text-decoration: underline; text-underline-offset: var(--underline); }
 #clue { margin-top: 6px; }
-#options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 8px; margin: 14px 0; }
+/* Up to three in a line where there is room, and four as two and two. */
+#options { --most: 3; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 230px), (100% - (var(--most) - 1) * 8px) / var(--most) - 0.1px), 1fr)); gap: 8px; margin: 14px 0; }
+#options:has(> :nth-child(4):last-child) { --most: 2; }
 #options .btn { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 0; padding: 8px 12px; text-align: left; line-height: 1.45; }
 #options .btn[aria-pressed="true"] { background: var(--selected-bg); border-color: var(--ink-strong); }
 #options small { max-width: 100%; font-size: 14px; color: var(--ink-muted); overflow-wrap: anywhere; }
@@ -1052,7 +1061,9 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
 .option-row .btn { padding-right: 46px; }
 .option-row .icon-btn { position: absolute; top: 5px; right: 5px; margin: 0; font: 700 13px var(--font-sans); }
 .option-row .icon-btn[aria-pressed="true"] { color: var(--mark-lit); }
-.default-toggle[aria-pressed="true"] { background: none; border-color: transparent; }
+/* A star brightens when pointed at, without the frame of the other buttons. */
+.default-toggle:hover, .default-toggle[aria-pressed="true"] { background: none; border-color: transparent; }
+.default-toggle:not([aria-pressed="true"]):hover { color: var(--ink-strong); }
 .default-toggle[aria-pressed="true"] svg { fill: currentColor; }
 .lemma-editor form { gap: 6px; }
 .lemma-editor form > :empty { margin-top: -6px; }
@@ -1072,7 +1083,6 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
   .khmer-output { font-size: 21px; }
   .result-row { gap: 0 8px; }
   .legacy-select { height: 44px; font-size: 16px; }
-  .lemma-card { min-width: 74px; }
   .option-row .btn { min-height: 56px; padding-right: 56px; }
   #savedList .correction-row { grid-template-columns: minmax(0, 1fr) 1.6fr auto; }
 }

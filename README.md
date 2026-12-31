@@ -18,11 +18,13 @@ Under *Breakdown*, words with a dotted underline are worth checking. Select a wo
 
 - Selecting a reading uses it for that word only. The curved arrow undoes it.
 - For a reading you write yourself, the check mark uses it for that word, and the bookmark also saves it, to be offered the next time.
-- A star makes a reading the default of that exact spelling, which is then no longer marked for checking.
+- A star makes a reading the default of that exact spelling, which is then no longer marked for checking. It does not apply where the sentence decides, or among English words.
 
-*Saved readings* lists what you saved or starred. Export it to keep a copy or to use it on another device.
+*Saved readings* lists what you saved or starred. Export it to keep a copy or to use it on another device. Importing a file adds to the list and never replaces a star that is set. Deleting a reading leaves the words where you chose it as they are.
 
-For a chat between two people, start each turn with a dash and a space, or put a slash with spaces around it between the turns. For more people, start each message with a capital letter and a colon, such as *A:*. *Help* on the page says more.
+*Escape* closes an open word. If a reading of your own shows no pronunciation, try a space between its words.
+
+For a chat between two people, start each turn with a dash and a space, or put a slash with spaces around it between the turns. For more people, start each message with a capital letter and a colon, such as *A:*. Leave a blank line between conversations. When a speaker's word was given the same reading by hand in two turns, that reading is offered for it in the others.
 
 *Google Translate* opens the reading there in a new tab, in the language you choose. That sends the text to Google. Nothing else you type leaves the page.
 

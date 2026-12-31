@@ -74,8 +74,8 @@ const USED=[
   ['Close','.editor-actions-top .icon-btn:last-child',BOX,'rwh'],
   ['Close icon','.editor-actions-top .icon-btn:last-child svg',SVG,'whi'],
   ['field label','form .field-label',TYPE,'lh'],
-  // Khmeroman's field makes room for its keyboard button.
-  ['field','.field-input',['fontSize','color',...but(BOX,'paddingRight')],'lh'],
+  // Khmeroman's field makes room for its keyboard button, and each page centers the letters of its own typeface.
+  ['field','.field-input',['fontSize','color',...but(BOX,'paddingRight','paddingTop','paddingBottom')],'lh'],
   ['help text','.field-help',['fontFamily','fontSize','lineHeight','color'],''],
   ['list','#savedDetails, #correctionsDetails',[],'lrh'],
   ['list header','.list-head',[...BOX,'marginBottom'],'lrh'],
@@ -140,7 +140,8 @@ const type=(selector,text)=>`(async()=>{const i=document.querySelector(${JSON.st
 const load=body=>`(async()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(body))}],'c.json'));
   importFile.files=dt.files;importFile.dispatchEvent(new Event('change'));await new Promise(r=>setTimeout(r,400))})()`;
 const SITES={
-  sing:{file:'Khmersing/index.html',text:type('textarea','nh jol jit khmer'),
+  // With a word to check, so that the row under the cards is there.
+  sing:{file:'Khmersing/index.html',text:type('textarea','nh jol jit khmer sab'),
     list:load({format:'khmersing-readings',version:1,readings:[{word:'zzabc',text:'ជិត'},{word:'zzabd',text:'ជិត'}]}),
     card:`document.querySelector('.lemma-card').click()`},
   roman:{file:'Khmeroman/index.html',text:type('textarea','ខ្ញុំស្រឡាញ់ខ្មែរ'),
