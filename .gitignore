@@ -10,13 +10,17 @@
 !/docs/preview.png
 /data/*
 !/data/reader.txt
+!/data/english.txt
 !/data/lookup/
 /tools/*
 !/tools/alignment.test.mjs
 !/tools/branding.test.mjs
 !/tools/browser.js
 !/tools/build-dictionaries.mjs
+!/tools/build-english.mjs
 !/tools/dictionaries.mjs
+!/tools/english.test.mjs
+!/tools/fetch-english.mjs
 !/tools/guide.mjs
 !/tools/guide.test.mjs
 !/tools/learn-spellings.mjs

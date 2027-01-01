@@ -86,7 +86,7 @@ async function test(){
   $('custom').requestSubmit($('saveReading'));
   check(!localStorage.getItem(key)&&$('saveReading').disabled,'cannot save listed choice');
   star(alternate).click();
-  check($('reading').textContent===alternate+alternate&&flagCount==='(2)'&&$('count').textContent==='(0)','a star settles the word everywhere');
+  check($('reading').textContent===alternate+alternate&&flagCount==='(0)','a star changes the word everywhere');
   check(![...$('words').querySelectorAll('.lemma-card')].some(c=>c.classList.contains('is-guessed')),'no dots on a starred word');
   open(0);
   check(star(alternate).getAttribute('aria-pressed')==='true'&&option(alternate).getAttribute('aria-pressed')==='true','marked default');
@@ -95,6 +95,13 @@ async function test(){
   open(0);
   $('resetWord').click();
   check($('reading').textContent===alternate+alternate,'reset restores preference');
+  // Where a word has dots, a star takes them away.
+  fill('ta ta');
+  check($('count').textContent==='(2)','a word with several readings has dots');
+  open(0);
+  star('តា').click();
+  check($('reading').textContent==='តាតា'&&$('count').textContent==='(0)','a star settles the word everywhere');
+  star('តា').click();
   // A suggestion of the page keeps its own words when it is chosen, and is not taken for the visitor's.
   fill('kdmv');
   open(0);
@@ -375,9 +382,22 @@ async function test(){
   fill('Zzabc');
   open(0);
   check(!option('ជិត'),'capitalization');
-  fill('dek teas');
+  // An English word shows its Khmer. A word that may be Khmer shows it behind the button, after its own readings.
+  fill('nh sad nas');
   open(1);
-  check(!option('ផ្ទះ'),'deferred choices stay behind lookup');
+  const sad={text:'សោកសៅ'};
+  check(option(sad.text)?.querySelector('small').textContent.startsWith('Khmer for “sad”')&&option(sad.text).querySelector('[lang="km-Latn"]'),'translation offered');
+  const plainSad=$('reading').textContent;
+  check(plainSad.includes('sad')&&!card(1).classList.contains('is-guessed'),'and not forced');
+  option(sad.text).click();
+  check($('reading').textContent.includes(sad.text)&&option(sad.text).querySelector('small').textContent.startsWith('Khmer for'),'translation used');
+  $('resetWord').click();
+  check($('reading').textContent===plainSad,'translation undone');
+  fill('nh mean luy');
+  open(1);
+  check(option('មាន').getAttribute('aria-pressed')==='true'&&!$('options').textContent.includes('Khmer for'),'Khmer readings first');
+  [...$('options').children].find(el=>el.textContent==='Show more readings').click();
+  check($('options').textContent.includes('Khmer for “mean”')&&option('មាន').getAttribute('aria-pressed')==='true','the English sense behind the button');
   {
     fill('Tnong mes');
     open(0);

@@ -35,5 +35,19 @@ export function joinDictionaries(parts){
     const cut=line.indexOf(' ');
     listed[line.slice(0,cut)]=Number(line.slice(cut+1));
   }
-  return {words,keys,common:parts.order.common,listed,rules:parts.spellings.rules,roman,display};
+  return {words,keys,common:parts.order.common,listed,rules:parts.spellings.rules,roman,display,english:parts.english&&joinEnglish(parts.english)};
+}
+
+// Common English words. A plus sign marks those that no Khmer word is spelled like, a minus sign those that are mostly
+// Khmer. An equals sign names the word that a form belongs to. The others have up to two Khmer translations, each with a
+// sense where there are two. Without this file, the page reads as before and offers no translation.
+export function joinEnglish(part){
+  const list=Object.create(null);
+  for(const line of part.lines.split('\n')){
+    const [word,...rest]=line.split('\t');
+    const free=word.startsWith('+'),khmerOften=word.startsWith('-'),entry=list[free||khmerOften?word.slice(1):word]={free,khmerOften};
+    if(rest[0]?.startsWith('='))entry.of=rest[0].slice(1);
+    else if(rest.length)entry.khmer=rest.map(s=>s.split('|'));
+  }
+  return list;
 }

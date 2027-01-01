@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {createMatcher,fold,swaps} from './variants.mjs';
+import {createMatcher,fold,shortened,swaps} from './variants.mjs';
 
 const evidence = [
   ['laor','ល្អ'], ['jah','ចាស'], ['jah','ចា'], ['jah','ចាស'],
   ['tt','ទៀត'], ['t','ត'], ['ss','សង្សារ'], ['s','ស'], ['ters','ទើស'],
   ['kvol','ខ្វល់'], ["s'ey",'ស្អី'], ['sok2','សុខៗ'], ['derm3','ដើម្បី'],
-  ['heryyy','ហើយ'], ['hery','ហើយ'], ['ahh','អា'], ['ah','អា']
+  ['mk','មក'], ['yok','យក'], ['heryyy','ហើយ'], ['hery','ហើយ'], ['ahh','អា'], ['ah','អា']
 ].map(([latin,khmer])=>({latin,khmer,source:'example'}));
 const suggest = createMatcher(evidence);
 const options = token => suggest(token).candidates;
@@ -30,6 +30,15 @@ for (const token of ['tt','ss','sok2','derm3','heryyy','ahh']) {
 for (const token of ['tss','lar','lao','@laor','day29jun','29','🙂','x'.repeat(1000),'larrro','a’b’c']) {
   assert.deepEqual(forms(token),[]);
 }
+// However long it is drawn out, and however short the word. One letter alone says too little.
+for(const token of ['mkk','mkkk','MKKKKKKK','mk'+'k'.repeat(50)])assert.deepEqual(forms(token),['mk'],token);
+assert.equal(options('mkk')[0].rule,'possible-stretch');
+assert.equal(options('mkkk')[0].rule,'stretch');
+assert.deepEqual(forms('yooookkkkk'),['yok']);
+for(const token of ['ttt','ssssss'])assert.deepEqual(forms(token),[]);
+assert.deepEqual(shortened('coooool'),['cool','col']);
+assert.deepEqual(shortened('yoookkk'),['yookk','yokk','yook','yok']);
+for(const word of ['cool','tttt','x'.repeat(1000)])assert.deepEqual(shortened(word),[]);
 assert.deepEqual(swaps('tt'),[]);
 assert.deepEqual(swaps('abbc'),['babc','abcb']);
 const exact = createMatcher([...evidence,{latin:'laro',khmer:'ល្អ',source:'test'}]);

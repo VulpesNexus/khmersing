@@ -1,6 +1,6 @@
 import {transcription,spellOut,listedExpansions,knownExpansion} from './guide.mjs';
 import {addReadings,keepLatin} from './lookup.mjs';
-import {fold,createMatcher} from './variants.mjs';
+import {fold,createMatcher,shortened} from './variants.mjs';
 import {tokenize,phraseHints,proposeBreaks} from './mixed.mjs';
 
 // Local cues, never a probability. Markers can be overridden one occurrence at a time.
@@ -676,6 +676,22 @@ function postChoice(w,l,r,ll,rr,atEnd,leftKhmer,priorText) {
     return review('មក','Possible direction before a verb of posting.');
 }
 
+const hasObject=words('a an the to no not been always never already it he she my his her your this that some any one more');
+const eating=words('nham nhm nhum nhom hob houb hop c see si pisa');
+// Asked last, when no phrase has settled the word.
+function disguisedChoice(w,l,r,leftKhmer,hasKhmer) {
+  const key=w.key;
+  const uncertain=(text,reason)=>({text,kind:'review',reason});
+  // Four spellings of Khmer words that look like English. Among Khmer words they hardly ever are.
+  if(/^has+$/.test(key)&&leftKhmer&&!hasObject.has(r))
+    return uncertain('ហាស','Possible emphasis after a statement. Check for English “has”.');
+  if(key==='by'&&eating.has(l)&&(!['c','see'].includes(l)||hasKhmer)&&!hasObject.has(r)&&!english.has(r))
+    return uncertain('បាយ','Possibly “rice” or “a meal” after a verb for eating.');
+  if(key==='teas'&&(leftKhmer||hasKhmer)&&!['nv','nov','នៅ'].includes(l))
+    return {text:w.raw,kind:'unknown',reason:'Possibly ផ្ទះ (“home”) or ទះ (“slap”). Check the sentence.'};
+  if(key==='do'&&leftKhmer&&r&&!hasObject.has(r)&&!['u','you','it','that','this','not'].includes(r))
+    return {text:w.raw,kind:'unknown',reason:'Between Khmer words, this may not be English “do”.'};
+}
 function socialChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer) {
   const key=w.key;
   const uncertain=(text,reason)=>({text,kind:'review',reason});
@@ -1282,6 +1298,16 @@ export function createReader(source,readings=null,defaults={}) {
     frequent:new Set(readings.words.slice(0,readings.common??0)),review:kinds.review}:null;
   const match=createMatcher(rows);
   const breakable=new Set([...lex.keys()].filter(k=>!english.has(k)||k==='jam'));
+  // One extra letter on a word of two or three, as in “loyy”. Initials, a name inside a sentence, an English word, and a
+  // common word of the dictionaries look the same, and come first. In three letters, two vowels spell a long one, as in
+  // “tii”: the editor suggests those.
+  function drawnOut(raw,key,found,left,hasKhmer){
+    if(/^[a-z]([aeiou])\1$/.test(key)||/[A-Z]{2}$/.test(raw)||left&&/^[A-Z]/.test(raw))return false;
+    const entry=readings?.english?.[key];
+    if(entry&&!(entry.khmerOften&&hasKhmer))return false;
+    const listed=key.length===4&&readings&&Object.hasOwn(readings.keys,key)?readings.keys[key].filter(id=>id<readings.common):[];
+    return !listed.length||listed.some(id=>found.some(r=>r.khmer===readings.words[id]));
+  }
   const known=k=>lex.has(k)&&!english.has(k)&&!collision.has(k)&&!weak.has(k);
   // An editor may surface a choice, never change its index or select it.
   // Ignore words whose evidence depended on punctuation inference or a correction.
@@ -1994,7 +2020,7 @@ export function createReader(source,readings=null,defaults={}) {
          (first!==word&&!exact(first,'ពេល'))||(words.at(-1)!==degree&&!exact(words.at(-1),'ណាស់')))return;
       return option('ភ្លៀង','Possibly “rain” in ភ្លៀងខ្លាំង (“heavy rain”).',true);
     }
-    if(word.key==='teas'&&word.choices.length===1&&literal(word,'english')&&batch.phonetic!==false){
+    if(word.key==='teas'&&(word.choices.length===1&&literal(word,'english')||literal(word,'unknown'))&&batch.phonetic!==false){
       if(form==='teas pheap sart'&&exact(second,'ភាព')&&exact(last,'ស្អាត')&&enough()&&
          has('tes','ទេស')&&lookupContext.heads.has('ទេសភាព'))
         return option('ទេស','Possibly “beautiful scenery” in ទេសភាពស្អាត.');
@@ -2177,20 +2203,64 @@ export function createReader(source,readings=null,defaults={}) {
         endOfWord.lastIndex=word.end;
         if((!word.start||/\s/u.test(input[word.start-1]))&&endOfWord.test(input))wholeWords.add(word);
       }
+      if(!options.khmer)recognizeEnglish(parts);
       markAmongEnglish(parts);
     }
     return parts;
+  }
+  const inEnglish=choice=>choice.kind==='english'||Boolean(choice.common);
+  // The last step: what nothing else could read, and is a common English word, stays as typed without a mark. A word that
+  // looks like Khmer counts only beside a sure English word, in a clause with two of them and with no Khmer next to it. One
+  // that is mostly Khmer needs them on both sides. The word is still an unknown one for
+  // every rule that asks about its neighbors, here or in the editor: only the mark goes.
+  function recognizeEnglish(parts){
+    const list=readings?.english;
+    if(!list)return;
+    const entryOf=p=>{
+      const key=p.raw.toLowerCase();
+      return list[key]||list[shortened(key).find(form=>list[form])];
+    };
+    const open=p=>p?.choices&&p.kind==='latin'&&!p.selected&&!p.phrase&&!p.compound&&
+      p.choices[0].kind==='unknown'&&!p.choices[0].common&&p.choices[0].text===p.raw&&p.key!=='teas'&&p.key!=='do'?entryOf(p):undefined;
+    const settle=p=>{
+      p.choices[0]={text:p.raw,kind:'unknown',reason:'A common English word.',common:true};
+    };
+    for(const p of parts)if(open(p)?.free)settle(p);
+    // A guess by sound, by a split, or by a swapped letter gives way to the English word, unless it is what the word means.
+    for(const p of parts){
+      const first=p.choices?.[0],entry=first&&p.kind==='latin'&&!p.selected&&!p.phrase&&!p.compound?entryOf(p):undefined;
+      if(!entry?.free||!(first.dictionary||['split','swap','stretch'].includes(first.kind)))continue;
+      const base=entry.of?list[entry.of]:entry;
+      if(base.khmer?.some(([text])=>text===first.text))continue;
+      p.choices=[{text:p.raw},...p.choices.filter(c=>c.text!==p.raw).map(c=>({...c,dictionary:true}))];
+      settle(p);
+    }
+    const beside=(i,step)=>{
+      const gap=parts[i+step];
+      return gap?.kind==='space'&&/^ +$/.test(gap.raw)?parts[i+2*step]:undefined;
+    };
+    const sure=new Set(parts.filter(p=>p.choices&&inEnglish(p.choices[0]))),isKhmer=p=>p&&/[ក-ឳ]/u.test(p.choices?p.choices[0].text:p.raw);
+    let clause=[];
+    const close=()=>{
+      if(clause.filter(i=>sure.has(parts[i])).length>1)for(const i of clause){
+        const entry=open(parts[i]),near=[beside(i,-1),beside(i,1)];
+        if(entry&&!near.some(isKhmer)&&near.filter(p=>sure.has(p)).length>(entry.khmerOften?1:0))settle(parts[i]);
+      }
+      clause=[];
+    };
+    for(const [i,p] of parts.entries())if(p.choices)clause.push(i);else if(p.kind!=='space'||/[\r\n]/.test(p.raw))close();
+    close();
   }
   // A word with nothing but English within two words of it, two of them at least, or in a clause of three words or more
   // that has English in it and nothing read as Khmer: “he sat down”, “I met sokha”.
   function markAmongEnglish(parts){
     let run=[];
     const close=()=>{
-      const english=run.length>2&&run.some(w=>w.choices[0].kind==='english')&&!run.some(w=>/[ក-ឳ]/u.test(w.choices[0].text));
+      const english=run.length>2&&run.some(w=>inEnglish(w.choices[0]))&&!run.some(w=>/[ក-ឳ]/u.test(w.choices[0].text));
       for(const [i,word] of run.entries()){
         if(english)amongEnglish.add(word);
         const near=[...run.slice(Math.max(0,i-2),i),...run.slice(i+1,i+3)];
-        if(near.length>1&&near.every(w=>w.choices[0].kind==='english'))amongEnglish.add(word);
+        if(near.length>1&&near.every(w=>inEnglish(w.choices[0])))amongEnglish.add(word);
       }
       run=[];
     };
@@ -2370,7 +2440,8 @@ export function createReader(source,readings=null,defaults={}) {
           threadChoice(w,l,r,ll,rr,atEnd,leftKhmer,priorText,followingQuantity)||
           postChoice(w,l,r,ll,rr,atEnd,leftKhmer,priorText)||
           socialChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer)||
-          contextualChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer,priorText,next);
+          contextualChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer,priorText,next)||
+          disguisedChoice(w,l,r,leftKhmer,hasKhmer);
         const jit=['jit','jet','chet','chit','jitt'].includes(key);
         const want=['jg','jng','jhg','jong'].includes(key);
         const frame=englishFrame(ws,i,key,l,r,!leftKhmer&&!hasTabs);
@@ -2430,7 +2501,7 @@ export function createReader(source,readings=null,defaults={}) {
           (/^\d+$/.test(r)&&/^(?:years?|months?|weeks?|days?|hours?|minutes?|mins?|ឆ្នាំ|ខែ|ថ្ងៃ|ម៉ោង|នាទី)$/.test(rr))))
           prefer('ជិត','Before a duration, this can mean “nearly”.');
         else if(key==='min'&&/^\d+$/.test(l))add(w.raw,'english','A number followed by a unit of time.');
-        else if(['tos','tus'].includes(key)&&l==='som')prefer('ទោស','Part of an apology.');
+        else if(['tos','tus'].includes(key)&&['som','sum','soum','sorm'].includes(l))prefer('ទោស','Part of an apology.');
         else if(want&&(['tver','tve','ther','mix','mech','yy','kae','ធ្វើ','ម៉េច'].includes(l)||['na','nas','men'].includes(r)&&l!=='ot'))
           prefer('ចឹង','The preceding expression suggests “like that”.');
         else if(want&&(['min','ot','del','nh','kom','khnom'].includes(l)||['dg','brab','jes','meet','sl','tver','merl','បាន'].includes(r)))
@@ -2506,6 +2577,10 @@ export function createReader(source,readings=null,defaults={}) {
           choices[0].reason='This may be a Khmer final particle rather than an English verb.';
           add('ហាស','review','Possible final emphasis.');
         }
+        if(key==='teas'&&choices[0]?.kind==='unknown'){
+          add('ផ្ទះ','review','Possibly “home”.');
+          add('ទះ','review','Possibly “slap”.');
+        }
         if(key==='tea'&&r==='again'&&['b','o','nh','ke'].includes(l)){
           choices[0].kind='review';
           choices[0].reason='Check for ទារ if someone is asking for something again.';
@@ -2577,6 +2652,7 @@ export function createReader(source,readings=null,defaults={}) {
           }
           const {edits,splits}=cache.get(key);
           for(const c of edits){
+            if(c.rule==='possible-stretch'&&key.length<5&&!drawnOut(w.raw,key,c.readings,l,hasKhmer))continue;
             if(c.rule==='swap'&&(!hasKhmer||key.length<4||edits.length>1))add(w.raw,'unknown');
             for(const {khmer} of c.readings)add(khmer,c.rule==='possible-stretch'?'stretch':c.rule,kinds[c.rule]||'Possible spelling of '+c.form);
           }
@@ -2627,6 +2703,16 @@ export function createReader(source,readings=null,defaults={}) {
     const existing=listedExpansions(word);
     return existing.length?existing:spellOut(row,word);
   }
+  // What a common English word means in Khmer. Only the editor asks, so that it never changes a reading.
+  function translations(row,word){
+    const batch=batches.get(word);
+    if(!readings?.english||!batch||batch.khmer||!row.words.includes(word)||word.kind!=='latin'||word.phraseOnly||word.compound)return [];
+    const typed=word.raw.toLowerCase(),list=readings.english,form=list[typed]?typed:shortened(typed).find(f=>list[f]);
+    let base=form,entry=list[form];
+    if(entry?.of){base=entry.of;entry=readings.english[base]}
+    return (entry?.khmer||[]).map(([text,sense])=>({text,kind:'translation',
+      reason:'Khmer for “'+base+'”'+(sense?' ('+sense+')':'')}));
+  }
   // Only direct dictionary alternatives may become personal defaults.
   // A contextual decision, protected text or inferred suggestion always wins.
   function catalogue(word){
@@ -2644,7 +2730,7 @@ export function createReader(source,readings=null,defaults={}) {
     if(!alone.has(word.raw))alone.set(word.raw,read(word.raw)[0]?.choices?.[0].kind);
     return alone.get(word.raw)==='literal';
   }
-  return {read,reviewSuggestion,reviewOptions,reviewAdvice,englishOptions,openToDefault,
+  return {read,reviewSuggestion,reviewOptions,reviewAdvice,englishOptions,translations,openToDefault,
     catalogued:(word,text)=>catalogue(word).includes(text)||knownExpansion(fold(word),text),
     romanize:text=>transcription(text,readings),size:lex.size};
 }
@@ -2665,6 +2751,21 @@ export function render(parts,spaced=false) {
 // Never apply another occurrence's selection or change the rendered reading.
 const messageBreak=/\r\n|[\r\n\u2028\u2029]/g;
 const checks=new Set(['review','unknown','repeat','split','stretch','swap','apostrophe']);
+// Spellings with several readings whose first one proved right in at least 95% of eight or more messages with a known
+// Khmer version, from more than one source. They need no mark. The other readings stay in the editor.
+const proven=new Map([['b','បង'],['ng','ហ្នឹង'],['klang','ខ្លាំង'],['khlang','ខ្លាំង'],['na','ណា'],['sl','ស្រឡាញ់'],['ah','អា'],['te','ទេ'],
+  ['o','អូន'],['pi','ពី'],['jong','ចង់'],['eng','ឯង'],['yy','និយាយ'],['luy','លុយ'],['tos','តោះ'],['ter','តើ'],['khnhom','ខ្ញុំ'],
+  ['nung','នឹង'],['knong','ក្នុង'],['pteas','ផ្ទះ']]);
+const units=words('chhnam chnam chnăm khae khe kae sapada sabda atit athit ngai tngai thngai maong mong mg nati vinati nak neak bal kon krub dorng dong dg years year months month weeks week days day hours hour mins min');
+// Three of them have another common sense in one place: ចុង (“end”) before a period of time, ពីរ (“two”) before what is
+// counted or at the end, and ទោស in an apology. There they keep their mark.
+function provesRight(word,choice,row) {
+  if(choice.kind!=='review'||proven.get(word.key)!==choice.text||choice.reason!==kinds.review&&!choice.dictionary)return false;
+  const i=row.words.indexOf(word),next=row.words[i+1]?.key;
+  if(word.key==='jong')return !units.has(next);
+  if(word.key==='pi')return Boolean(next)&&!units.has(next)&&!/^\d/.test(next);
+  return word.key!=='tos'||!i;
+}
 // Separate source lines from dialogue turns. Slash and newline together
 // mark a single change of speaker. Never invent a turn for whitespace.
 function messageRows(parts) {
@@ -3106,14 +3207,16 @@ export function reviewMessages(parts) {
     row.anchors=new Map();
     for(const word of row.words){
       let typo;
-      if(row.group&&word.choices[0].kind==='unknown'&&/^[a-z]{6,30}$/.test(word.key)){
+      if(row.group&&word.choices[0].kind==='unknown'&&!word.choices[0].common&&/^[a-z]{6,30}$/.test(word.key)){
         spellings??=nearbySpellings(messages,index);
         const match=missingLetter(word,spellings);
         spellingOption(word,match,spellings.get(match));
         if(match)typo=spellings.get(match)+' uses “'+match+'”. Check for a missing letter.';
       }
       if(word.changed)continue;
-      const {kind,text}=selected(word);
+      const {kind,text,common}=selected(word);
+      if(common)continue;
+      const sure=provesRight(word,selected(word),row)&&!row.hints.has(word);
       const clue=kind==='unknown'&&row.group&&(
         (word.key==='k'&&row.words.length===1&&row.parts.every(p=>p===word||
           ['speaker','space','bullet'].includes(p.kind)||/^[.:!?…]$/.test(p.raw)))?
@@ -3123,7 +3226,7 @@ export function reviewMessages(parts) {
       const pending=!clue&&(kind==='unknown'||(kind==='literal'&&word.choices.length>1));
       if(pending)open++;
       if(support.has(word))row.hints.set(word,support.get(word));
-      else if(pending||checks.has(kind))row.flags.set(word,pending?'unresolved':'review');
+      else if(pending||checks.has(kind)&&!sure)row.flags.set(word,pending?'unresolved':'review');
       if(!row.speaker)continue;
       if(kind==='context'||(word.key==='job'&&kind==='review'&&text==='ចប់')){
         if(!row.anchors.has(word.key))row.anchors.set(word.key,new Set());

@@ -6,7 +6,7 @@
 
 ![Khmersing reading a message typed in Latin letters](docs/preview.png)
 
-A web page that reads Khmer typed in Latin letters, as in chats and on social media, and suggests it in Khmer script, from a list of its own and the words of three dictionaries. Nearby words decide between the readings of a spelling, and likely English is left as it is. Each word can be checked and changed. It runs entirely in the browser and works offline. It is experimental: expect mistakes.
+A web page that reads Khmer typed in Latin letters, as in chats and on social media, and suggests it in Khmer script, from a list of its own and the words of three dictionaries. Nearby words decide between the readings of a spelling. Likely English is left as it is, and most common English words show their Khmer. Each word can be checked and changed. It runs entirely in the browser and works offline. It is experimental: expect mistakes.
 
 ## Use
 

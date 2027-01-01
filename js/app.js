@@ -352,6 +352,7 @@
       (missing ? 'The dictionaries did not load. Reload the page to try again. ' : '')+privacy;
     showCopy();
   }
+  const isEnglish=choice=>choice.kind==='english'||Boolean(choice.common);
   function labelCard(card,t,row){
     const choice=displayChoice(t);
     card.classList.toggle('is-guessed',needsReview(t));
@@ -363,7 +364,7 @@
     card.replaceChildren(reading,label);
     // In italics what the page says of the word, which is no spelling of the message.
     if (choice.text===t.raw) {
-      label.textContent = choice.kind==='english'?'English':(choice.kind==='unknown'?'Check':'As typed');
+      label.textContent = isEnglish(choice)?'English':(choice.kind==='unknown'?'Check':'As typed');
       label.classList.add('is-note');
     }
     card.setAttribute('aria-label',identify(row)+' · '+t.raw+' · '+choice.text+' · '+card.title);
@@ -556,7 +557,7 @@
   }
   function fetchDictionaries(){
     // They are asked for once the page is up, so that they do not hold it back.
-    const scripts=['order','spellings','wiktionary','chuon-nath','google'].map(name=>new Promise(resolve=>{
+    const scripts=['order','spellings','wiktionary','chuon-nath','google','english'].map(name=>new Promise(resolve=>{
       const script=document.createElement('script');
       // The version keeps a file of an older copy from being mixed with newer ones.
       script.src='data/lookup/'+name+'.js?v='+$('version').textContent;
@@ -618,8 +619,13 @@
     const c=snippet.indexOf(t);
     $('surround').replaceChildren(...snippet.map((p,j)=>element(c===j?'strong':'span',p.raw)));
     $('replacement').value=displayChoice(t).text;
-    offer={clue:row.hints.get(t)||'',suggestion:api.reviewSuggestion(row.parts,t),extras:api.reviewOptions(messages,row,t),
-      advice:api.reviewAdvice(row,t),expansions:api.englishOptions(row,t),order:[],revealed:false};
+    // What only sounds like a common English word waits behind the button.
+    const expansions=api.englishOptions(row,t),extras=api.reviewOptions(messages,row,t).map(o=>t.choices[0].common?{...o,lookupOnly:true}:o);
+    // The Khmer of an English word. Where the word may be Khmer, its readings come first, and this waits behind the button.
+    if(!expansions.length)for(const option of api.translations(row,t))
+      if(!extras.some(c=>c.text===option.text))extras.push({...option,lookupOnly:!isEnglish(t.choices[0])});
+    offer={clue:row.hints.get(t)||'',suggestion:api.reviewSuggestion(row.parts,t),extras,
+      advice:api.reviewAdvice(row,t),expansions,order:[],revealed:false};
     renderOptions(t);
     editor.classList.add('is-entering');
     editor.hidden = false;
@@ -711,13 +717,15 @@
       else items.push(item);
       return btn;
     }
+    // A dictionary word that only sounds like a common English one waits behind the button, too.
+    const guess=option=>Boolean(t.choices[0].common&&option.dictionary&&option!==api.selected(t)&&!offer.revealed);
     // The selected expansion is retained as a custom edit. Its original
     // card already represents both languages, so do not create a duplicate.
     for(const [index,option] of t.choices.entries()){
-      if(isEdit(option)&&expansions.some(c=>c.gloss===option.text))continue;
+      if(isEdit(option)&&expansions.some(c=>c.gloss===option.text)||guess(option))continue;
       optionButton(option,index);
     }
-    const deferred=[];
+    const deferred=t.choices.filter(guess);
     for(const option of [...expansions,...extras]){
       if(t.choices.some(c=>c.text===option.text))continue;
       if(option.lookupOnly&&!offer.revealed)deferred.push(option);

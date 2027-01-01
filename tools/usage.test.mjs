@@ -74,7 +74,7 @@ for(const readings of [null,index]){
   for(const s of ['b sl. o','b sl,o','b sl b','o sl o','B sl O','b sl\no'])
     assert(!reasons(s).some(x=>x.includes('two speakers')),s);
   // Additional hints must leave each flagged word visible for review.
-  for(const [s,flags] of [['B nik o','B o'],['O somtus b','O b'],['b sl o ot','b sl o'],
+  for(const [s,flags] of [['B nik o','B o'],['O somtus b','O b'],['b sl o ot','b o'],
       ['o nik b nas','o b'],['B nik o ot','B o']]){
     const [row]=reviewMessages(read(s));
     assert.equal(row.level,'review',s);

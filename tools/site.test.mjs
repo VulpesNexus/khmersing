@@ -32,9 +32,9 @@ assert.equal(html.match(/id="spellings">([^<]+)</)[1],spellings);
 assert.ok(data.includes('for '+spellings+' Latin spellings'));
 // The dictionaries: each file names its license, and the figures of the page are theirs.
 const parts=createContext({});
-for(const name of ['order','wiktionary','google','chuon-nath','spellings']){
+for(const name of ['order','wiktionary','google','chuon-nath','spellings','english']){
   const text=read('data/lookup/'+name+'.js');
-  assert.match(text.slice(0,300),/^\/\/ .*(CC BY-SA 4\.0|CC BY 4\.0|LGPL 2\.1|MIT)\b/,name);
+  assert.match(text.slice(0,700),/^\/\/ .*(CC BY-SA 4\.0|CC BY 4\.0|LGPL 2\.1|MIT)\b/,name);
   runInContext(text,parts);
 }
 const lookup=joinDictionaries(parts.KhmersingParts),figure=n=>n.toLocaleString('en');
@@ -42,12 +42,17 @@ assert.equal(html.match(/id="lookup">([^<]+)</)[1],figure(lookup.words.length));
 for(const [name,count] of [['English Wiktionary',parts.KhmersingParts.wiktionary.words],['Google Khmer lexicon',parts.KhmersingParts.google.words],
   ['Chuon Nath v2 (Buddhist Institute, 2009)',parts.KhmersingParts['chuon-nath'].words],['Khmer Text Transliteration',Object.values(lookup.listed).filter(id=>id>=0).length]])
   assert.ok(html.includes('>'+name+'</a><span class="source-note">'+figure(count)+' ')&&data.includes('| '+figure(count)+' |'),name+' '+count);
+const words=Object.values(lookup.english);
+for(const [count,after] of [[words.length,'common English words'],[words.filter(e=>e.free).length,'are spelled like no Khmer word'],[words.filter(e=>e.khmer||e.of).length,'words have a Khmer translation']])
+  assert.ok(data.includes(figure(count)+' '+after),after+' '+count);
+// The English words are an extra: without them, the dictionaries work as before.
+assert.equal(joinDictionaries({...parts.KhmersingParts,english:undefined}).words.length,lookup.words.length);
 // Without them, the page still reads with its own list.
 assert.equal(joinDictionaries(undefined),null);
 const mixed={...parts.KhmersingParts,order:{...parts.KhmersingParts.order,files:'9g'}};
 assert.equal(joinDictionaries(mixed),null);
 const labels=commonReadings.size+reviewedLabels.size;
-assert.ok(data.includes('holds '+labels+' pronunciations'));
+assert.ok(data.includes('holds '+figure(labels)+' pronunciations'));
 assert.equal([...data.slice(0,data.indexOf('## The dictionaries')).matchAll(/ \| (\d+) \| /g)].reduce((sum,m)=>sum+Number(m[1]),0),labels);
 
 // The page loads nothing from elsewhere, and its scripts send nothing.

@@ -8,7 +8,7 @@ The rules for context and for English, and a few suggestions that are only offer
 
 ## Pronunciations
 
-*tools/pronunciations.mjs* holds 991 pronunciations in [Wiktionary's romanization of Khmer](https://en.wiktionary.org/wiki/Wiktionary:Khmer_romanization), for the words of the list, their variants, and some phrases. They are shown beside the Khmer and used for nothing else: they do not take part in the reading.
+*tools/pronunciations.mjs* holds 1,212 pronunciations in [Wiktionary's romanization of Khmer](https://en.wiktionary.org/wiki/Wiktionary:Khmer_romanization), for the words of the list, their variants, some phrases, and the Khmer of English words. They are shown beside the Khmer and used for nothing else: they do not take part in the reading.
 
 They were written with [Khmeroman](https://github.com/VulpesNexus/khmeroman), whose [data notes](https://github.com/VulpesNexus/khmeroman/blob/main/docs/DATA.md) describe the dictionaries behind it:
 
@@ -17,7 +17,7 @@ They were written with [Khmeroman](https://github.com/VulpesNexus/khmeroman), wh
 | [English Wiktionary](https://en.wiktionary.org/wiki/Category:Khmer_terms_with_IPA_pronunciation) | 721 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [Google Khmer lexicon](https://github.com/google/language-resources/tree/master/km/data) | 103 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Chuon Nath dictionary, as the Buddhist Institute's *Khmer Dictionary v2.0* holds it](https://sourceforge.net/projects/khmer/files/Electronic%20Choun%20Nat%20Dic/Electro-Choun-Nat-Dic-V2.0/) | 20 | [LGPL 2.1](licenses/LGPL-2.1.txt), chosen by Khmeroman, since the program states no license |
-| Put together from the words of a phrase, or reviewed by hand | 147 | |
+| Put together from the words of a phrase, or reviewed by hand | 368 | |
 
 The sign ≈ marks a pronunciation that is an estimate.
 
@@ -34,5 +34,27 @@ A spelling outside the list is compared by its sound with 65,291 words. They com
 | *order.js* | [khmerlbdict](https://github.com/silnrsi/khmerlbdict), by SIL, and the counts of the Chuon Nath dictionary: which words are the most frequent | | [MIT](licenses/khmerlbdict-MIT.txt), [LGPL 2.1](licenses/LGPL-2.1.txt) |
 
 `node tools/build-dictionaries.mjs path/to/eng_khm_data.txt` writes them again. It needs Khmeroman in a neighboring folder and the word list of Khmer Text Transliteration, and checks that the files join to the whole. Khmeroman's copy of Wiktionary is refreshed every month; this one is refreshed when the files are written again, last on 2027-01-01. Move the version of the page when they change: it is part of their addresses, so that no browser mixes old and new files.
+
+## English
+
+*data/lookup/english.js* holds 5,098 common English words. Of them, 4,664 are spelled like no Khmer word that the page knows. Where no rule and no dictionary reads such a word, it stays as typed and is not marked for checking. The others count as English only beside a sure English word, in a clause that has two, with no Khmer next to them. 3,418 words have a Khmer translation, up to two, which the editor offers and which never changes a reading by itself.
+
+| Source | Used for | License |
+| --- | --- | --- |
+| [FrequencyWords](https://github.com/hermitdave/FrequencyWords), the 2018 counts over film subtitles | Which words are common: the first 5,000 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [English Wiktionary](https://en.wiktionary.org/wiki/Category:Terms_with_Khmer_translations) | The Khmer translations | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [New General Service List 1.2](https://www.newgeneralservicelist.com/), by Browne, Culligan, and Phillips | Which forms belong to a word: *went* shows the Khmer of *go* | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [SCOWL](http://wordlist.aspell.net/), copyright 2000–2018 Kevin Atkinson | Telling English words from names and noise | [Its own notice](licenses/SCOWL.txt) |
+| *data/english.txt* | Words of chats, spellings that are more often Khmer, and translations chosen by hand | MIT, as the project |
+
+The translations were chosen or read through by an AI. No native speaker has checked them yet. `node tools/fetch-english.mjs` asks Wiktionary for them, and `node tools/build-english.mjs path/to/sources` writes the file. Its first lines name the files it needs.
+
+Short words are where the two languages meet. In 2,934 messages, a word spelled like English and missing from the page's own list of spellings was Khmer in 25% of cases at three letters, in 7% at four, and in 0.5% from five letters on, as judged from the context.
+
+## Which words have dots
+
+A Khmer reading has dots when its spelling has several. Twenty spellings are excepted, such as *b* and *klang*: their first reading was right in at least 95% of eight or more messages with a known Khmer version. They are listed in *tools/reader.mjs*, under *proven*.
+
+## What the dictionaries bring
 
 On 494 messages with a Khmer version to compare with, the dictionaries brought the reading closer to it in 62 and further from it in none. Some of these messages had served to tune the reader, so that a new text may gain less.

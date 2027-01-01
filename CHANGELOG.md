@@ -2,6 +2,15 @@
 
 The page is released by every push to *main*. A version number moves when the page changes for its readers.
 
+## 0.5 — 2027-01-01
+
+- About 5,000 common English words are known. They stay as typed, without dots, unless a Khmer word is spelled alike.
+- Most of them show their Khmer translation in the editor. Where a spelling can be Khmer or English, as *mean* can, the Khmer readings come first, and *Show more readings* adds the translation.
+- Fewer dots: twenty spellings whose reading proved right, such as *b*, *klang*, and *na*, no longer have them. In real messages, dots fall from about 37% of the words to about 25%.
+- Common English words are no longer read as rare Khmer words that only sound like them, as *house* was among Khmer words.
+- Four spellings are no longer taken for English among Khmer words: *has* (ហាស), *by* (បាយ, after a verb for eating), *teas* (ផ្ទះ or ទះ), and *do*.
+- Words drawn out for emphasis are recognized when the word itself is short, as *mkkkkk* (*mk*) and *loyy* (*loy*) are, and when it is English, as *loveee* is.
+
 ## 0.4.2 — 2027-01-01
 
 - *Help* says again that a chat between two people can be written with a slash between turns, and speaks of the Khmer translation of an English short form, not of its meaning.
