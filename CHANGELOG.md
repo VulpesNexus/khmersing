@@ -2,6 +2,10 @@
 
 The page is released by every push to *main*. A version number moves when the page changes for its readers.
 
+## 0.6.4 — 2027-01-02
+
+- *jm* also offers ចុយម្រាយ, after ចុយម៉ាយ. The automatic reading stays the same.
+
 ## 0.6.3 — 2027-01-01
 
 - *Review only* is no longer offered for a single word.

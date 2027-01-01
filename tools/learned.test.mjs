@@ -19,6 +19,9 @@ reads([['kon mi jmr','កូនមីចុយម្រាយ'],['kdmv ot ban lg
   ['doj ach nas','ដូចអាចម៍'],['kom mii jkj nis','កូនមីចោកាចុយ']]);
 // The same letters in another place mean something else.
 reads([['nh jm merl b','ចាំមើល'],['som juii nh','សុំជួយខ្ញុំ'],['b ach merl ban','អាចមើល']]);
+// Said in two ways. The choices stand in this order, after the reading of the sentence.
+for(const [text,list] of [['ah jm hg jg ngorb men?','ចុយម៉ាយ ចុយម្រាយ ចាំ'],['nh jm merl b','ចាំ ចុយម៉ាយ ចុយម្រាយ']])for(const api of [full,lite])
+  assert.equal(look(text,api).parts.find(p=>p.raw==='jm').choices.map(c=>c.text).filter(t=>t!=='jm').slice(0,3).join(' '),list,text);
 // English stays English, in a sentence or a phrase, whatever else its words could be.
 for(const text of ['KDMV Digital','sp price','I think Joy may win the game','He said Joy may leave','joy may fade','I love Phnom Penh and Kampot','Visit Siem Reap','Siem Reap Airport','kep going','Dara from Kampot'])
   assert.equal(look(text).text,text);

@@ -731,7 +731,7 @@ const appNames=words('app server game mobile moonton monton capcut tiktok facebo
 const negated=words('ot ort min mn អត់ មិន'),speaker=words("nh knh k'nh yg anh nhom knhom khnom khnhom vea");
 const player=words('puk pas team sit sot tea ta tah tae knea kn kne lerng lerg');
 const otherSense=key=>copulate.test(key)?[['ចុយ','Vulgar verb or exclamation.'],['ជួយ','Possibly “help”.']]:
-  key==='jm'?[['ចុយម៉ាយ','Swear word.'],['ចាំ','Possibly “wait” or “remember”.']]:key==='mea'?[['មា','Possibly “uncle”.']]:
+  key==='jm'?[['ចុយម៉ាយ','Swear word.'],['ចុយម្រាយ','Swear word.'],['ចាំ','Possibly “wait” or “remember”.']]:key==='mea'?[['មា','Possibly “uncle”.']]:
   key==='hv'?[['ហើយ','Possibly “already” or “and”.'],['ហៅ','Possibly “call”.']]:[];
 // English beside a word that exists in both languages. Words of games and phones stand in Khmer sentences all the time.
 const plainEnglish=key=>(english.has(key)||['day','press','here'].includes(key))&&!collision.has(key)&&!['game','acc','online','app','phone','live','video','song','rank','team'].includes(key);
