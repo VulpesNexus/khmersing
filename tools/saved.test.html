@@ -682,6 +682,39 @@ async function test(){
   remove();
   fill('nh nv jit');
   check(bar.hidden&&!$('breakdown').hidden,'nothing to check, nothing changed');
+  // A single word has nothing to be picked out of. A tick left from a longer text goes with it.
+  fill('Sreyneath');
+  check(listed()==='Check'&&bar.hidden,'no tick for a single word');
+  fill('nh Sreyneath');
+  check(!bar.hidden&&!$('filter').checked,'a tick for two');
+  $('filter').click();
+  fill('Sreyneath');
+  check(listed()==='Check'&&bar.hidden&&!$('filter').checked,'no tick left behind');
+  // A frame that ends the panel has the same space under it as at its side. The row of the tick keeps less.
+  {
+    const space=e=>{const panel=$('breakdown').getBoundingClientRect(),r=e.getBoundingClientRect();return [panel.bottom-r.bottom,r.left-panel.left]};
+    for(const [width,side] of [[390,16],[720,16],[721,21],[960,21]]){
+      frame.width=width;
+      fill('Sreyneath');
+      await tick();
+      const last=space(card(0));
+      open(0);
+      await new Promise(r=>setTimeout(r,400));
+      const opened=space($('editor'));
+      $('close').click();
+      fill('nh Sreyneath');
+      await tick();
+      check([...last,...opened].every(v=>Math.abs(v-side)<0.5)&&Math.abs(space(bar)[0]-15)<0.5,'the foot of the panel at '+width+' px: '+[...last,...opened,space(bar)[0]].join(', '));
+    }
+    frame.width=960;
+    // The notes across from the headings stand in the middle of their rows, on whole pixels.
+    fill('nh Sreyneath');
+    await tick();
+    for(const note of frame.contentDocument.querySelectorAll('.legend-note')){
+      const n=note.getBoundingClientRect(),row=note.parentElement.getBoundingClientRect();
+      check(Math.abs(n.top-row.top-4)<0.05&&Math.abs(row.bottom-n.bottom-4)<0.05,'a note in the middle of its row: '+(n.top-row.top)+', '+(row.bottom-n.bottom));
+    }
+  }
   fill('Ber mean ss muy call sab pi nak hx som game');
   $('filter').click();
   // What fits the window does not scroll when the other words come back.

@@ -36,7 +36,8 @@ const PARTS=[
   ['resize frame','.input-resize',['resize','overflow',...BOX],'tlr'],
   ['hint','.input-hint',TYPE,'tlr'],
   ['Khmer hint','.input-hint [lang=km]',TYPE,'tl'],
-  ['panel','.results-panel',BOX,'lr'],
+  // The space under what ends a panel depends on what that is.
+  ['panel','.results-panel',but(BOX,'paddingBottom'),'lr'],
   ['panel header','.results-panel .card-header',BOX,'lrh'],
   ['panel title','.results-panel .card-label',TYPE,'lh'],
   ['frame','.results-box',BOX,'lr'],

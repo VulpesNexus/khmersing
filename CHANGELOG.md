@@ -2,6 +2,13 @@
 
 The page is released by every push to *main*. A version number moves when the page changes for its readers.
 
+## 0.6.3 — 2027-01-01
+
+- *Review only* is no longer offered for a single word.
+- Where a card or the open editor ends *Breakdown*, the space under it is the same as at its sides.
+- The notes across from *Khmer reading* and *Breakdown* stand in the middle of their rows, 2 px higher than before.
+- The note of an empty *Saved readings* is shorter.
+
 ## 0.6.2 — 2027-01-01
 
 - *About* opens with a longer account of Sing Khmer, across both columns: what it is, how it spread, and why it stayed once phones could write Khmer.

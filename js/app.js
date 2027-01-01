@@ -394,11 +394,13 @@
     }
     card.setAttribute('aria-label',identify(row)+' · '+t.raw+' · '+choice.text+' · '+card.title);
   }
+  // The tick is for picking the words to check out of several.
+  const canFilter=()=>editable.length>1&&editable.some(needsReview);
   // What stands under the cards. While a word is open the tick stays, so that nothing moves.
   function showBar(){
     const label=$('filterLabel');
     if(editable.length&&!messageFor.has(editable[0]))return;   // a new text, not yet looked through
-    label.hidden=!editable.some(needsReview)&&!$('filter').checked&&!(active&&!label.hidden);
+    label.hidden=!canFilter()&&!$('filter').checked&&!(active&&!label.hidden);
     $('reset').hidden=!editable.some(t=>t.changed);
     label.parentElement.hidden=label.hidden&&$('reset').hidden;
   }
@@ -423,9 +425,9 @@
     $('count').textContent = '('+editable.filter(needsReview).length+')';
     $('breakdown').hidden = !editable.length;
     // With nothing left to review, all words come back.
-    if($('filter').checked&&!editable.some(needsReview)){
+    if($('filter').checked&&!canFilter()){
       $('filter').checked=false;
-      $('actionLive').textContent='Nothing left to review.';
+      if(!editable.some(needsReview))$('actionLive').textContent='Nothing left to review.';
     }
     showBar();
     const visible = $('filter').checked ? editable.filter(t=>t===kept||needsReview(t)) : editable;

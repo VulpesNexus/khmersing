@@ -411,7 +411,7 @@ body {
 
 .section-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
@@ -791,7 +791,8 @@ details.folded-section[open] .summary-chevron {
 .corrections-message { font-size: 15px; margin-top: 12px; }
 .how-block p a { color: var(--ink); text-underline-offset: var(--underline); }
 .how-block p a:hover { color: var(--accent-km); }
-.legend-note { flex-wrap: wrap; gap: 2px 14px; }
+/* Its line is 8 px shorter than the heading's (28.6 px), so that it stands 4 px into the row, in whole pixels wherever the panel is. */
+.legend-note { flex-wrap: wrap; gap: 2px 14px; line-height: 20.6px; }
 .lemma-card { position: relative; }
 /* The tagline stands on the same line as the letters of the wordmark, whose g hangs below the line and the box. */
 .brand { align-items: baseline; gap: 4px 14px; }
@@ -1016,7 +1017,7 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
 /* Khmercode's menu. */
 .legacy-select { font: inherit; font-size: 15px; line-height: 20px; color: var(--ink); background: var(--bg-surface); border: 1px solid var(--rule); border-radius: var(--radius-btn); height: 34px; padding: 0 8px; max-width: 11.5rem; text-overflow: ellipsis; }
 /* What becomes of the text stands across from the heading, as the notes of the breakdown do. */
-.results-panel .card-header { align-items: baseline; flex-wrap: wrap; gap: 2px 14px; }
+.results-panel .card-header { flex-wrap: wrap; gap: 2px 14px; }
 #storageNotice:not(:empty) { margin-top: 14px; padding-inline: var(--inset); }
 
 /* The breakdown: what filters and resets it stands under the cards, as the systems stand under a transcription in Khmeroman,
@@ -1024,6 +1025,10 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
 .review-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin-top: 14px; }
 @media (min-width: 721px) { .review-bar { min-height: 28.6px; } .review-bar .sys-check { min-height: 28.6px; } .review-bar .btn { margin-block: -2px; } }
 #reset { margin-left: auto; }
+/* Without that row, the cards or the open editor end the panel, and a frame keeps the space of its sides under it too. A text,
+   a button, or a tick keeps less: its line leaves room of its own. Khmercode has the same rule. */
+#breakdown:has(> #more[hidden] + .review-bar[hidden]) { padding-bottom: 20px; }
+@media (max-width: 720px) { #breakdown:has(> #more[hidden] + .review-bar[hidden]) { padding-bottom: 15px; } }
 .message-line { flex: 0 0 100%; }
 .message-line:not(:first-child) { margin-top: 8px; }
 /* The page gives each card its width, so that the rows line up. */
