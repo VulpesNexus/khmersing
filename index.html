@@ -61,19 +61,20 @@
       <div class="input-resize">
         <div class="input-wrap">
           <textarea id="source" rows="4" class="khmer-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="sourceHelp" placeholder=" "></textarea>
-          <p class="input-hint" id="inputHint" aria-hidden="true"><span lang="km">បញ្ចូលអត្ថបទស៊ីងខ្មែរនៅទីនេះ។</span><br>Enter Sing Khmer text here. In a chat, start each turn with a dash.</p>
+          <p class="input-hint" id="inputHint" aria-hidden="true"><span lang="km">បញ្ចូលអត្ថបទស៊ីងខ្មែរនៅទីនេះ។ បើជាការជជែកគ្នា សូមដាក់សញ្ញា «-» នៅដើមសារនីមួយៗ។</span><br>Enter Sing Khmer text here. In a chat, start each turn with a dash.</p>
         </div>
-        <p class="sr-only" id="sourceHelp"><span lang="km">បញ្ចូលអត្ថបទស៊ីងខ្មែរនៅទីនេះ។</span> Enter Sing Khmer text here. In a chat, start each turn with a dash.</p>
+        <p class="sr-only" id="sourceHelp"><span lang="km">បញ្ចូលអត្ថបទស៊ីងខ្មែរនៅទីនេះ។ បើជាការជជែកគ្នា សូមដាក់សញ្ញា «-» នៅដើមសារនីមួយៗ។</span> Enter Sing Khmer text here. In a chat, start each turn with a dash.</p>
       </div>
     </div>
 
     <div class="results-panel">
-      <div class="card-header"><h2 class="card-label">Khmer reading</h2></div>
+      <div class="card-header"><h2 class="card-label">Khmer reading</h2><p class="legend-note" id="status" role="status">Reading stays on this device. Google Translate sends the result to Google.</p></div>
       <div class="results-box">
         <div class="results-empty" id="readingEmpty">
           <p>Enter Sing Khmer text above to read it in Khmer, or try one of these:</p>
           <div class="examples" id="examples"></div>
         </div>
+        <div role="status"><p class="results-empty" id="readingNone" hidden></p></div>
         <div class="result-row" id="readingRow" hidden>
           <div id="reading" class="result-text khmer-output" lang="km" tabindex="0" role="group" aria-label="Khmer reading" dir="auto"></div>
           <button type="button" class="btn btn-sm btn-copy" id="copy" title="Copy" aria-label="Copy the reading"></button>
@@ -88,7 +89,6 @@
           <button type="button" class="btn btn-sm" id="translate" disabled>Google Translate <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>
         </div>
       </div>
-      <p class="field-help" id="status" role="status">Reading stays on this device. Google Translate sends the result to Google.</p>
       <p class="sr-only" id="copyLive" role="status"></p>
     </div>
   </section>
@@ -255,7 +255,7 @@
   </div>
 </main>
 <footer class="site-footer">
-  <p>Made by Pu Barang with love. <span class="solid">Phnom Penh, 2026.</span><br>MIT License. Version <span id="version">0.6</span>, see the <a href="https://github.com/VulpesNexus/khmersing/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.<br>Contact: <span class="project-address">pu.barang.kmeng.steav☆gmail.com</span> <span class="solid">(☆ → @).</span></p>
+  <p>Made by Pu Barang with love. <span class="solid">Phnom Penh, 2026.</span><br>MIT License. Version <span id="version">0.6.1</span>, see the <a href="https://github.com/VulpesNexus/khmersing/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.<br>Contact: <span class="project-address">pu.barang.kmeng.steav☆gmail.com</span> <span class="solid">(☆ → @).</span></p>
 </footer>
 <noscript><p class="notice">This page needs JavaScript: the reading is computed in your browser.</p></noscript>
 </body>

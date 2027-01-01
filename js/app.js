@@ -340,15 +340,40 @@
     $('copyLive').textContent='';
     if(copied)timer=setTimeout(showCopy,1400);
   }
+  // A text in which nothing is read is not given back as if it were a reading. What was chosen by hand or with a star counts
+  // as read, even where it is the spelling itself.
+  const hasKhmer=text=>/[\u1780-\u17b3]/.test(text);
+  function nothingRead(text){
+    if(!text.trim()||editable.some(t=>t.changed||defaultOf(t)!==undefined||displayChoice(t).text!==t.raw))return '';
+    if(loading&&editable.length)return '';   // the dictionaries may still read it
+    return hasKhmer(text)&&!/\p{L}/u.test(text.replace(/\p{Script=Khmer}+/gu,''))?'This text is already in Khmer.':
+      'No Sing Khmer could be identified in this text.';
+  }
+  // A word being typed is often unread until its last letter, so the message waits for a pause. While a phone's keyboard
+  // still composes a word, there is none.
+  const PAUSE=800;
+  let rest=0,resting;
+  function showNone(none){
+    $('readingNone').hidden=!none;
+    // Read aloud when it changes, and not again with every letter.
+    if($('readingNone').textContent!==none)$('readingNone').textContent=none;
+    $('readingRow').hidden=Boolean(none)||!output.textContent.trim();
+  }
   function showOutput() {
     const displayed=defaults.size?parts.map(t=>t.choices&&defaultOf(t)!==undefined?{...t,choices:[displayChoice(t)],selected:0}:t):parts;
     const text = api.render(displayed, $('spacing').checked);
     output.textContent = text;
-    $('readingRow').hidden = !text.trim();
     $('readingEmpty').hidden = Boolean(text.trim());
-    $('translate').disabled = !text.trim() || text.length>5000;
-    status.textContent = text.length>5000 ? 'Use a shorter passage for Google Translate. You can still copy the full reading.' :
-      loading&&text.trim() ? 'Loading the dictionaries… Some readings may still change.' :
+    const none = nothingRead(text);
+    clearTimeout(resting);
+    const wait = rest-performance.now();
+    if (none&&wait>0&&$('readingNone').hidden) {
+      showNone('');
+      if(wait<Infinity)resting = setTimeout(()=>hold(()=>showNone(none)),wait);
+    } else showNone(none);
+    $('translate').disabled = Boolean(none) || !hasKhmer(text) || text.length>5000;
+    status.textContent = text.length>5000&&!none ? 'Use a shorter passage for Google Translate. You can still copy the full reading.' :
+      loading&&text.trim()&&!none ? 'Loading the dictionaries… Some readings may still change.' :
       (missing ? 'The dictionaries did not load. Reload the page to try again. ' : '')+privacy;
     showCopy();
   }
@@ -434,15 +459,19 @@
       (buttons.find(b=>+b.dataset.offset>=focusOffset)||buttons.at(-1))?.focus();
     }
   }
-  // The open card stays where it is on the screen, whatever grows or shrinks around it. If its frame is partly out of sight,
-  // the page then moves just as far as it takes to show all of it.
-  function inPlace(change){
-    const top=editor.getBoundingClientRect().top;
-    editor.classList.remove('is-entering');
+  // The open card stays where it is on the screen, whatever grows or shrinks around it.
+  function hold(change){
+    const open=!editor.hidden,top=editor.getBoundingClientRect().top;
     change();
-    if(editor.hidden)return;
+    if(!open||editor.hidden)return;
     const moved=editor.getBoundingClientRect().top-top;
     if(Math.abs(moved)>=0.5)scrollBy({top:moved,behavior:'instant'});
+  }
+  // After an action in it, if its frame is partly out of sight, the page then moves just as far as it takes to show all of it.
+  function inPlace(change){
+    editor.classList.remove('is-entering');
+    hold(change);
+    if(editor.hidden)return;
     editor.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
   function relabel(){
@@ -571,7 +600,7 @@
       missing=!arrived;
       document.documentElement.dataset.dictionaries=arrived?'in use':'missing';
       if(arrived)useDictionaries();
-      else showOutput();
+      else hold(showOutput);
     });
   }
   function closeEditor(restore = true,next) {
@@ -868,8 +897,15 @@
     showOutput();
     showWords();
   }
-  source.addEventListener('input',e=>{if(!e.isComposing)update()});
-  source.addEventListener('compositionend',()=>update());
+  // Typing, as opposed to pasting, dropping, or a button of the page.
+  const typed=()=>{rest=performance.now()+PAUSE;update()};
+  source.addEventListener('input',e=>{
+    if(e.isComposing)return;
+    if(/^(insertText|insertLineBreak|insertParagraph|delete)/.test(e.inputType))typed();
+    else {rest=0;update()}
+  });
+  source.addEventListener('compositionstart',()=>{clearTimeout(resting);rest=Infinity});
+  source.addEventListener('compositionend',typed);
   // They stand under the cards, whose number they change. Where the whole breakdown fits the window, the page scrolls only if
   // part of it would be out of sight. Where it does not, the page scrolls along, so that they stay under the pointer.
   function keepInPlace(control,change){

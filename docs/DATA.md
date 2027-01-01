@@ -39,7 +39,7 @@ A spelling outside the list is compared by its sound with 65,291 words. They com
 
 *data/lookup/english.js* holds 5,110 common English words. Of them, 4,677 are spelled like no Khmer word that the page knows. Where no rule and no dictionary reads such a word, it stays as typed and is not marked for checking. The others count as English only beside a sure English word, in a clause that has two, with no Khmer next to them. 3,424 words have a Khmer translation, up to two, which the editor offers and which never changes a reading by itself.
 
-The same file holds 84 names, which are words of neither language: apps, banks, and companies of every day in Cambodia, and the countries mentioned most. They stay as typed, and the page calls them names. A country that is spelled the same in both, as *thai* is, can be read as Khmer. Places in Cambodia are in *tools/reader.mjs*, since they are read as Khmer.
+The same file holds 84 names, which are words of neither language: apps, banks, and companies of every day in Cambodia, and the countries mentioned most. They stay as typed, and the page calls them names. A country that is spelled the same in both, as *thai* is, can be read as Khmer. The Khmer names of countries were compared with Khmer Wikipedia, Wikidata, and Unicode’s CLDR, and, where these differ, with the National Bank of Cambodia and the government’s press site. Places in Cambodia are in *tools/reader.mjs*, since they are read as Khmer.
 
 | Source | Used for | License |
 | --- | --- | --- |

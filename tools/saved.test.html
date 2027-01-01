@@ -74,6 +74,57 @@ async function test(){
   fill('nh jol jit prasat');
   check($('reading').textContent==='ខ្ញុំចូលចិត្ត prasat'&&$('status').textContent.startsWith('The dictionaries did not load'),'mismatched files');
   await load();
+  {
+    // A text with nothing to read gets a message, not its own copy. A choice by hand brings the reading.
+    const message=()=>$('readingNone').hidden?'':$('readingNone').textContent,none='No Sing Khmer could be identified in this text.';
+    check($('translate').disabled&&!message(),'no message in the empty page');
+    for(const [text,said] of [['ខ្ញុំញ៉ាំបាយ។ 12','This text is already in Khmer.'],['русские',none],['ខ្មែរ русские',none],['Hello, how are you?',none],['zzabc',none],['12',none]]){
+      fill(text);
+      check(message()===said&&$('readingRow').hidden&&$('readingEmpty').hidden&&$('translate').disabled,'nothing to read: '+text);
+      check($('breakdown').hidden===!/[a-z]/i.test(text),'the words can still be changed: '+text);
+    }
+    fill('русские nham');
+    check(!message()&&$('reading').textContent.includes('ញ៉ាំ')&&!$('translate').disabled,'one word read is enough');
+    fill('zzabc');
+    choose(0,'បាយ');
+    check(!message()&&$('reading').textContent==='បាយ'&&!$('translate').disabled,'chosen by hand');
+    $('close').click();
+    fill('');
+    check(!message()&&!$('readingEmpty').hidden,'empty again');
+    // While typing, the message waits for a pause, and then stays as long as nothing is read.
+    const type=s=>{$('source').value=s;$('source').dispatchEvent(new frame.contentWindow.InputEvent('input',{inputType:'insertText',data:s.at(-1),bubbles:true}))};
+    type('n');
+    check(!message()&&$('reading').textContent==='n'&&$('translate').disabled,'a word on its way');
+    await new Promise(resolve=>setTimeout(resolve,950));
+    check(message()===none&&$('readingNone').parentElement.getAttribute('role')==='status','after a pause, and read aloud');
+    type('nz');
+    check(message()===none,'it does not flicker');
+    type('nh');
+    check(!message()&&$('reading').textContent==='ខ្ញុំ','read at once');
+    // A new line is typing too. A word that a phone's keyboard still composes has no pause.
+    const later=()=>new Promise(resolve=>setTimeout(resolve,950));
+    $('source').value='zz\n';
+    $('source').dispatchEvent(new frame.contentWindow.InputEvent('input',{inputType:'insertLineBreak',bubbles:true}));
+    check(!message(),'a new line');
+    $('source').dispatchEvent(new frame.contentWindow.CompositionEvent('compositionstart',{bubbles:true}));
+    await later();
+    check(!message(),'a word being composed');
+    $('source').value='zz\nnz';
+    $('source').dispatchEvent(new frame.contentWindow.CompositionEvent('compositionend',{bubbles:true}));
+    check(!message(),'just composed');
+    // The message comes late here, and is taller than the text it replaces. The open card stays in its place.
+    const width=frame.width;
+    frame.width=390;
+    await tick();
+    type('zzabc');
+    open(0);
+    await new Promise(resolve=>setTimeout(resolve,400));   // its entrance is over
+    const place=$('editor').getBoundingClientRect().top;
+    await later();
+    check(message()===none&&Math.abs($('editor').getBoundingClientRect().top-place)<1,'the open card stays');
+    $('close').click();
+    frame.width=width;
+  }
   fill('sl sl');
   const star=text=>option(text)?.parentElement.querySelector('.default-toggle');
   const usual='ស្រឡាញ់',alternate='ស្រលាញ់';

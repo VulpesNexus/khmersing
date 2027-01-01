@@ -1015,7 +1015,8 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
 .translation .btn svg { color: var(--ink-muted); }
 /* Khmercode's menu. */
 .legacy-select { font: inherit; font-size: 15px; line-height: 20px; color: var(--ink); background: var(--bg-surface); border: 1px solid var(--rule); border-radius: var(--radius-btn); height: 34px; padding: 0 8px; max-width: 11.5rem; text-overflow: ellipsis; }
-#status { margin-top: 10px; }
+/* What becomes of the text stands across from the heading, as the notes of the breakdown do. */
+.results-panel .card-header { align-items: baseline; flex-wrap: wrap; gap: 2px 14px; }
 #storageNotice:not(:empty) { margin-top: 14px; padding-inline: var(--inset); }
 
 /* The breakdown: what filters and resets it stands under the cards, as the systems stand under a transcription in Khmeroman,

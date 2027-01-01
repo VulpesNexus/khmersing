@@ -107,6 +107,9 @@ const measure=parts=>`(()=>{const out={};
     const g=getComputedStyle(e),r=e.getBoundingClientRect(),o=out[name]={};
     for(const k of styles)o[k]=g[k];
     const y=scrollY,all={t:r.top+y,b:r.bottom+y,l:r.left,r:r.right,w:r.width,h:r.height};
+    // The note across from this page's heading goes under it where the window is narrow.
+    const note=name==='panel header'&&e.querySelector('.legend-note');
+    if(note&&note.getBoundingClientRect().top>=e.firstElementChild.getBoundingClientRect().bottom)o.wrapped=true;
     for(const k of edges)o[k]=k==='i'?e.innerHTML.replace(/\\s+/g,' ').trim():round(all[k]);
   }
   // The gaps between the frames and around the separators.
@@ -125,6 +128,7 @@ function same(mine,theirs,where){
   const names=Object.keys(theirs).filter(name=>mine[name]);
   for(const name of names)for(const [k,v] of Object.entries(theirs[name])){
     const m=mine[name][k];
+    if(k==='h'&&mine[name].wrapped)continue;
     compared++;
     // A layout may round a position a hair otherwise.
     if(typeof v==='number'?Math.abs(m-v)<0.5:m===v)continue;

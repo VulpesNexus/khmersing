@@ -2,6 +2,13 @@
 
 The page is released by every push to *main*. A version number moves when the page changes for its readers.
 
+## 0.6.1 — 2027-01-01
+
+- A text with nothing to read, such as one already in Khmer or in Russian, gets a message instead of its own copy, and *Google Translate* is grayed out.
+- What is sent to Google and what is not stands across from *Khmer reading*, no longer under it.
+- The Khmer hint in the empty box also says how to write a chat.
+- *USA* and *UK* show their full Khmer names first in the editor.
+
 ## 0.6 — 2027-01-01
 
 Learned from 19,000 public messages, read without their writers, dates, or links.
