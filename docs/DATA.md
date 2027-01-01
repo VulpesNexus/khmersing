@@ -2,20 +2,20 @@
 
 ## The word list
 
-*data/reader.txt* gives the Khmer words for 1,119 Latin spellings, the most usual word first. It was written for this project from the way Khmer is typed in public comments, lyrics, titles, and lesson cards. It holds spellings and words only: no message, name, or account. The samples themselves are not published.
+*data/reader.txt* gives the Khmer words for 1,145 Latin spellings, the most usual word first. It was written for this project from the way Khmer is typed in public comments, lyrics, titles, and lesson cards. It holds spellings and words only: no message, name, or account. The samples themselves are not published.
 
 The rules for context and for English, and a few suggestions that are only offered in the editor, are in *tools/reader.mjs* and the modules beside it. `node tools/pack.mjs` joins them with the list into *js/reader.js*, the one file the page loads, and `node tools/pack.mjs --check` says whether it is current.
 
 ## Pronunciations
 
-*tools/pronunciations.mjs* holds 1,267 pronunciations in [Wiktionary's romanization of Khmer](https://en.wiktionary.org/wiki/Wiktionary:Khmer_romanization), for the words of the list, their variants, some phrases, and the Khmer of English words. They are shown beside the Khmer and used for nothing else: they do not take part in the reading.
+*tools/pronunciations.mjs* holds 1,276 pronunciations in [Wiktionary's romanization of Khmer](https://en.wiktionary.org/wiki/Wiktionary:Khmer_romanization), for the words of the list, their variants, some phrases, and the Khmer of English words. They are shown beside the Khmer and used for nothing else: they do not take part in the reading.
 
 They were written with [Khmeroman](https://github.com/VulpesNexus/khmeroman), whose [data notes](https://github.com/VulpesNexus/khmeroman/blob/main/docs/DATA.md) describe the dictionaries behind it:
 
 | Source | Words found there | License |
 | --- | ---: | --- |
-| [English Wiktionary](https://en.wiktionary.org/wiki/Category:Khmer_terms_with_IPA_pronunciation) | 761 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [Google Khmer lexicon](https://github.com/google/language-resources/tree/master/km/data) | 112 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [English Wiktionary](https://en.wiktionary.org/wiki/Category:Khmer_terms_with_IPA_pronunciation) | 768 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Google Khmer lexicon](https://github.com/google/language-resources/tree/master/km/data) | 114 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Chuon Nath dictionary, as the Buddhist Institute's *Khmer Dictionary v2.0* holds it](https://sourceforge.net/projects/khmer/files/Electronic%20Choun%20Nat%20Dic/Electro-Choun-Nat-Dic-V2.0/) | 20 | [LGPL 2.1](licenses/LGPL-2.1.txt), chosen by Khmeroman, since the program states no license |
 | Put together from the words of a phrase, or reviewed by hand | 374 | |
 
@@ -34,6 +34,16 @@ A spelling outside the list is compared by its sound with 65,291 words. They com
 | *order.js* | [khmerlbdict](https://github.com/silnrsi/khmerlbdict), by SIL, and the counts of the Chuon Nath dictionary: which words are the most frequent | | [MIT](licenses/khmerlbdict-MIT.txt), [LGPL 2.1](licenses/LGPL-2.1.txt) |
 
 `node tools/build-dictionaries.mjs path/to/eng_khm_data.txt` writes them again. It needs Khmeroman in a neighboring folder and the word list of Khmer Text Transliteration, and checks that the files join to the whole. Khmeroman's copy of Wiktionary is refreshed every month; this one is refreshed when the files are written again, last on 2027-01-01. Move the version of the page when they change: it is part of their addresses, so that no browser mixes old and new files.
+
+## Meanings
+
+*data/lookup/meanings.js* gives 9,357 Khmer words a few words of English, shown under a reading in an open word and used for nothing else. In the messages described below, 99.4% of the Khmer words that the page picks have one.
+
+- **By hand:** *data/meanings.txt*, for the words of the page's own list and the most frequent others, as they are used in chats. They were written by an AI, and no native speaker has checked them yet. A question mark marks those to ask about. One that is a mere guess is left out of the page.
+- **From *data/lookup/english.js*:** the English words that the page puts into Khmer, turned around.
+- **From the [English Wiktionary](https://en.wiktionary.org/wiki/Category:Khmer_language)**, by way of Khmeroman, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): the first senses, shortened. The whole file is under this license.
+
+A meaning is never cut. It has to fit two lines of the narrowest reading, 204 px wide, or `node tools/build-meanings.mjs` refuses it and asks for one by hand. The script needs Khmeroman in a neighboring folder.
 
 ## English
 
@@ -62,6 +72,8 @@ Of the words typed in Latin letters, 24% have no vowel letter, or 26% if *y* cou
 - **Rules were made on two thirds of the sources.** The last third was only measured. There, words with dots fell from 27.8% to 21.9%, and words that are not read from 11.7% to 10.4%. Most of the latter are names of players and teams.
 - **New readings were judged blind.** An AI read 1,837 marked words in their messages without seeing what the page makes of them, 828 of them twice, and agreed with itself in 98%. On the 991 words picked after the first corrections, the page agreed with it in 91.6%, before these were used for corrections, too. What did not hold was taken out again. No native speaker has checked this yet.
 - **Known versions were the guard.** In 494 messages with a Khmer version, 25 are closer to it than in version 0.5 and one is further from it, by a place that the version leaves in initials.
+
+For version 0.7, 26 more spellings were added, each after a look at how these messages use it, and the words that had kept their dots were judged again: two blind readings of 1,182 lines agreed in 97.8%. Words with dots fell from 21.3% to 17.8%, and in the third that is only measured, from 21.9% to 19.3%.
 
 ## Which words have dots
 

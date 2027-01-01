@@ -34,7 +34,7 @@ mes|ម៉េះ
 jam cham|ចាំ
 nv nov|នៅ
 tv tov|ទៅ
-mk mok|មក
+mk mok mao|មក
 del|ដែល
 der|ដែរ ដើរ
 dea dae|ដែរ ដែល
@@ -65,7 +65,7 @@ sneha|ស្នេហា
 pd bdey|ប្តី
 prapon propon|ប្រពន្ធ
 srey srei zei zeii|ស្រី
-pros pozz pooz|ប្រុស
+pros pozz pooz poz|ប្រុស
 mnus manus mnous m'nos m'nus|មនុស្ស
 kdey kdei|ក្តី
 jit chet|ចិត្ត ជិត
@@ -145,7 +145,7 @@ bay bai|បាយ
 mer merl meul|មើល
 rk rok|រក
 yk yok|យក
-jenh chenh|ចេញ
+jenh chenh jinh|ចេញ
 jol|ចូល ចោល
 joal jorl|ចោល
 job|ចប់
@@ -159,7 +159,7 @@ merng mg mgg|ម៉ង
 ery euy|អើយ
 ah|អា
 ha|ហា
-jren jrern chraen|ច្រើន
+jren jrern chraen chern|ច្រើន
 jok|ចុក
 kbea k'bea kbae|ក្បែរ
 klun khluon k'lun|ខ្លួន
@@ -185,7 +185,7 @@ smun|ស្មាន
 kreng|ក្រែង
 lombak pbak|លំបាក
 kue|គឺ
-skol|ស្គាល់
+skol skorl|ស្គាល់
 jom|ចំ ចុម
 pdol|ផ្តល់
 team|ទាម
@@ -196,7 +196,7 @@ jarik|ចរិត
 pek|ពេក
 trim|ត្រឹម
 srae|ស្រែ
-dach|ដាច់
+dach daj|ដាច់
 khat|ខាត
 ka|ការ
 klas|ខ្លះ
@@ -266,7 +266,7 @@ romperng|រំពឹង
 khok|ខក
 pdas|ផ្តាស
 pin|ប៉ុណ្ណ
-k'jas|ខ្ជិល
+k'jas kjil|ខ្ជិល
 lov lv|ឥឡូវ
 man|ម៉ាន មាន
 mort|មាត់
@@ -373,7 +373,7 @@ mor|មក
 mak|ម៉ាក់
 jos joh choh|ចុះ
 jeang|ជាង
-due|ឌឺ
+due deu|ឌឺ
 kert koet|កើត
 ngob ngub|ងាប់ ងប់
 kob kop|កប់
@@ -462,7 +462,7 @@ m'sel|ម្សិល
 neaty neati|នាទី
 knom|ខ្ញុំ
 ni'yy|និយាយ
-b'rtes brotes prates|ប្រទេស
+b'rtes brotes prates ptes|ប្រទេស
 p'leam|ភ្លាម
 k'vas kvas|ខ្វះ
 sarpheap|សារភាព
@@ -500,7 +500,7 @@ barom|បារម្ភ
 dael|ដែល
 s'than|ស្ថាន
 beb|បែប
-a'nit ahnit|អាណិត
+a'nit ahnit anit|អាណិត
 som'daeng|សម្តែង
 rer|ឬ
 dory|ដោយ
@@ -605,7 +605,7 @@ banh|បាញ់
 tgaii|ថ្ងៃ
 tpea|តាប៉ែ
 les|លេស
-tbung|ដំបូង ត្បូង
+tbung tbong|ដំបូង ត្បូង
 pleam|ភ្លាម
 brb|ប្រាប់
 prer|ប្រើ
@@ -625,7 +625,7 @@ pnek|ភ្នែក
 somdey|សម្តី
 t'tul|ទទួល
 tom'da|ធម្មតា
-k'dor kdor|ក្ត
+k'dor kdor kdr|ក្ត
 mban|មិនបាន
 klean|ឃ្លាន
 lbeab|របៀប
@@ -771,3 +771,16 @@ chb|ឈប់ ចប់
 dle|ដែល ដែរ
 dhg|ដឹង
 dorysa|ដោយសារ
+srat|ស្រាត ស្អាត
+av|អាវ
+ous|អូស
+pderm|ផ្តើម
+bboul|បបួល
+kombol|កំពូល
+pkert p'kert|បង្កើត
+ktub|ខ្ទប់
+sorm|សម
+kng|ក្នុង
+tol|ទាល់ ទល់
+veak|វគ្គ
+chub|ឈប់

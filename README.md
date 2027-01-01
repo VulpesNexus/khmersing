@@ -14,7 +14,7 @@ Go to [vulpesnexus.github.io/khmersing](https://vulpesnexus.github.io/khmersing/
 
 Type or paste a message, or choose one of the examples. The reading appears below it, with a *Copy* button. *Keep word spaces* keeps the spaces as typed.
 
-Under *Breakdown*, words with a dotted underline are worth checking. Select a word to see its other readings, with their pronunciation, or to enter one of your own. *Review only* shows just the words to check.
+Under *Breakdown*, words with a dotted underline are worth checking. Select a word to see its other readings, with their pronunciation and meaning, or to enter one of your own. *Review only* shows just the words to check.
 
 - Selecting a reading uses it for that word only. The curved arrow undoes it.
 - For a reading you write yourself, the check mark uses it for that word, and the bookmark also saves it, to be offered the next time.
@@ -52,6 +52,6 @@ After changing *data/reader.txt* or a module in *tools/*, run `node tools/pack.m
 The project's own code and word list are under the [MIT License](LICENSE). These parts keep their own:
 
 - The pronunciations in *tools/pronunciations.mjs*, and their copy in *js/reader.js*, come from Khmeroman's dictionaries: the English Wiktionary ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), Google's Khmer lexicon ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), and the Chuon Nath dictionary ([LGPL 2.1](docs/licenses/LGPL-2.1.txt)). See [the data notes](docs/DATA.md).
-- The dictionaries in *data/lookup/*, one file for each: *wiktionary.js* CC BY-SA 4.0, *google.js* CC BY 4.0 (copyright 2018 Google Inc.), *chuon-nath.js* LGPL 2.1, *spellings.js* MIT (copyright (c) 2025 Chrea Chanchhunneng), and *order.js* MIT (copyright (c) 2015 SIL NRSI) and LGPL 2.1 ([texts](docs/licenses/))
+- The dictionaries in *data/lookup/*, one file for each: *wiktionary.js* and *meanings.js* CC BY-SA 4.0, *google.js* CC BY 4.0 (copyright 2018 Google Inc.), *chuon-nath.js* LGPL 2.1, *spellings.js* MIT (copyright (c) 2025 Chrea Chanchhunneng), and *order.js* MIT (copyright (c) 2015 SIL NRSI) and LGPL 2.1 ([texts](docs/licenses/))
 - *fonts/*: SIL Open Font License 1.1. The Khmer that the wordmark turns into (*js/wordmark.js*) is [Moul](https://github.com/danhhong/Moul), as outlines, under the same license (*fonts/OFL-moul.txt*)
 - The wordmark and the icon are not covered by the MIT License. They are built from AngloAngkor, a commercial font, under its license, and remain the project's own marks: copies and forks of the page should replace them.

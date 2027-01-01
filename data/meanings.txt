@@ -1,0 +1,971 @@
+# What Khmer words mean in chats, by hand, for tools/build-meanings.mjs. The other words take their meaning from data/english.txt
+# and its dictionary, or from the English Wiktionary. Short enough for two lines of a reading.
+# A question mark at the end: not sure, to be asked of somebody who reads Khmer.
+បង|older brother or sister; you, I
+អូន|younger brother or sister; you, I
+អូ|oh! (sudden realization)
+ប្អូន|younger brother or sister
+ខ្ញុំ|I, me
+ញុំ|I, me (as it is often said)
+អញ|I, me (rude, or among close friends)
+ហែង|you (rude, or among close friends)
+ឯង|you; oneself; by oneself
+គេ|they, them; people; he, she
+គាត់|he, she, him, her (polite); they
+កោត|to admire, respect; to fear
+យើង|we, us; I
+ពួក|group; (before a word) -s, those
+ពុក|father
+វា|it; he, she (informal)
+អ្នក|you; person, someone
+នាក់|(counts people)
+នឹក|to miss, think of
+ម្នាក់|one person; someone
+មិន|not
+អត់|no, not; without
+ទេ|no, not (ends a question or a denial)
+តែ|but, only; tea
+មែន|really, true, right
+មាន|to have; there is
+គ្មាន|there is no, not to have; without
+សុំ|to ask for; may I
+សូម|please; to ask for
+កុំ|don't
+ហ្នឹង|this, that, there
+នឹង|will, about to; with
+និង|and, with
+នេះ|this; here
+នោះ|that; there
+ណា|which?, where?; any
+ណា៎|okay?, you know (softens a phrase)
+ណាស់|very, so much
+ម៉េះ|so (very), like this
+ចាំ|to wait; to remember
+នៅ|at, in; to stay, live; still
+ទៅ|to go; to; (after a verb) go ahead
+មក|to come; here, toward me
+ដែល|that, which, who; ever
+ដែរ|also, too
+ដើរ|to walk, go
+តា|grandfather, old man
+ទា|duck
+ទារ|to demand, claim
+ថា|to say; that
+ជា|to be, is; as
+ពី|from, since; about
+មួយ|one, a
+ផង|too, as well; please
+ហើយ|already; and
+ទៀត|more, again, another
+ទទួល|to receive, accept
+ជេរ|to insult, swear at, scold
+ចេះ|to know how to, can
+ដឹង|to know, be aware of
+ចង់|to want
+ចឹង|like that; so, then
+បាន|can; to get; did
+បែក|to break, break up, split
+គ្នា|each other, together
+ស្រឡាញ់|to love
+ស្រលាញ់|to love
+សង្សារ|boyfriend, girlfriend, sweetheart
+សង្សា|boyfriend, girlfriend, sweetheart
+ស្នេហ៍|love, affection; love charm
+ស្នេហា|love; to love
+ស្រី|woman, girl; female
+ប្រុស|man, boy; male
+មនុស្ស|person, people, human
+ក្តី|matter, case; (makes nouns of feelings)
+ចិត្ត|heart, feelings, mind
+ជិត|near, close; almost
+អារម្មណ៍|feeling, emotion, mood
+សប្បាយ|happy, fun
+ខ្លាំង|strong, loud; very much
+ល្អ|good, nice; well
+អាក្រក់|bad, mean, ugly
+ស្អាត|beautiful, pretty; clean
+ខ្មាស|shy, ashamed, embarrassed
+ខ្លាច|afraid; to fear
+ឈឺ|sick; to hurt
+ឈើ|wood
+ចាប់|to catch, grab; to start
+ដូច|like, as; similar
+ចាញ់|to lose
+ស្មោះ|sincere, honest, faithful
+ត្រង់|straight, honest; right at
+និយាយ|to speak, say, talk
+យាយ|grandmother, old woman
+ម៉េច|how?, why?, what?
+មិច|how?, why?, what?
+ស្អី|what?
+អី|what?; anything, something
+អ្វី|what?; anything, something
+អត់អី|it's nothing, never mind
+ឱ្យ|to give; to let; for
+អោយ|to give; to let; for
+ឲ្យ|to give; to let; for
+ត្រូវ|must, have to; right, correct; to be hit
+សំខាន់|important, main
+ទាន់|in time; to catch up; not yet (after not)
+ទើប|just now; only then
+ទាំង|all, even; together with
+គ្រប់|every, all; enough
+គ្រាន់|just, only; good enough
+ក៏|also, too; then
+សោះ|(not) at all
+មិញ|just now, a moment ago
+ឆ្លង|to cross; to celebrate; contagious
+រាល់|every, each
+ដល់|to arrive, reach; until
+តាំង|since, from; to set up
+ចាស|yes (said by women)
+ចា|yes (said by women)
+បាត់|to disappear, be lost; gone
+បាទ|yes (said by men)
+វិញ|back, again; instead
+រហូត|until; always, all the time
+យូរ|long (time)
+ឡើង|to go up, rise; up
+ម្តង|once, one time
+តិច|few, little, a bit
+លុយ|money
+ឡូយ|cool, stylish
+ចាយ|to spend
+ញ៉ាំ|to eat, drink
+បាយ|rice; a meal
+ចេញ|to go out, leave; out
+ចូល|to enter, go in, join
+ចោល|to throw away; to leave behind
+ចប់|to end, finish; over
+ឈប់|to stop, quit
+លេង|to play; for fun
+លែង|no longer; to let go, break up
+សូវ|(not) so, (not) very; would rather
+អស់|all; used up, run out
+ដាក់|to put, place; to wear
+ម៉ង|just, only; absolutely (stress)|?
+អើយ|dear, oh (after a name)
+អា|that (before a name, rude or fond)
+ហា|what?, huh?; to open the mouth
+ច្រើន|many, much, a lot
+ចុក|to stuff, plug; to have cramps
+ខ្លួន|body; oneself
+កាន់|to hold, carry
+របស់|of, belonging to; thing
+រឿង|story, matter; movie, series
+សំណាង|luck; lucky
+លោក|you, he (polite); Mr., sir; monk
+លា|goodbye, to say goodbye; donkey
+កម្សត់|poor, pitiful, sad
+កំសត់|poor, pitiful, sad
+កូន|child; I, you (a child and its parent)
+ជក់|to smoke, suck; hooked on; brush
+ធ្លាប់|used to, have ever
+ទុក|to keep, leave, put
+ស្មាន|to guess, suppose
+ក្រែង|maybe, in case, lest
+លំបាក|difficult, hard; hardship
+គឺ|is, namely
+ស្គាល់|to know (somebody, a place)
+ចំ|exactly, right on; to hit
+ចុម|oh!, what! (surprise)|?
+ផ្តល់|to give, provide
+ទាម|to demand (ទាមទារ)
+សាច់|meat, flesh
+ដើម|original, first; tree, stem
+តើ|(opens a question)
+ចរិត|character, behavior
+ពេក|too, too much
+ត្រឹម|only, no more than; up to
+ស្រែ|rice field; countryside
+ដាច់|to break off, snap; cut off
+ខាត|to lose (money); loss
+ការ|work, matter; to marry; (makes nouns)
+ខ្លះ|some
+ដេក|to sleep, lie down
+ដែក|iron, steel
+ខ្មែរ|Khmer, Cambodian
+សុំទោស|sorry, excuse me; to apologize
+តោះ|let's go!, come on!
+ទោស|fault, guilt; punishment
+សុខសប្បាយ|well, fine, happy
+សុខ|well, at peace; peace
+សាលា|school; hall
+រៀន|to learn, study
+សិន|first, for now
+ខ្វល់|to worry, care about
+ឡប់|confused, crazy
+ហួស|past, too far; to pass
+នាំ|to bring, lead, take along
+ម្ចាស់|owner; boss
+កំពុង|(is) doing, in the middle of
+សង|to pay back, return
+ខំ|to try hard
+ខាង|side; on the side of
+ក្មេង|child; young
+ពិបាក|difficult, hard
+ព្រះ|Buddha, god; (royal or holy title)
+ភ្នំ|mountain, hill
+ម្ល៉េះ|so, this much; then
+អេម|M (the letter); em (dear, in Vietnamese)|?
+ប្រាក់|money; silver
+ថ្នាក់|class, grade, level
+បាច់|need (to), as in មិនបាច់, no need
+គួរ|should; proper
+មី|noodles; (rude, before a woman's name)
+ភព|planet, world
+បំផុត|most, the most
+អាច|can, to be able to
+ផុត|past, over, gone; free from
+រំពឹង|to expect, hope
+ខក|to miss, fail; (with ចិត្ត) disappointed
+ផ្តាស|(not sure) to curse|?
+ផ្តាសា|to curse; a curse
+ប៉ុណ្ណ|this much, as much as
+ឥឡូវ|now
+ម៉ាន|how many? (ប៉ុន្មាន)|?
+ខាន|to miss, skip, not do
+ខាន់|cloth, scarf; the end of សំខាន់|?
+ល្មម|just right, enough, medium
+ដោយ|by, with; because
+លាស់|to sprout, grow
+កម្ម|karma, deed; bad luck
+កាល|when (in the past); time
+ដដែល|the same, still
+បើក|to open, turn on; to drive
+ពូ|uncle (younger than one's parent); you
+ពណ៌|color
+ផុស|to post (online); to come up
+បោះ|to throw
+ទើស|in the way; awkward, annoyed
+ផ្សារ|market; to weld
+ស្រុក|home district; country
+លិច|to sink; flooded; west
+លើ|on, over, above
+យ៉ាង|kind, way; as, like
+ក្រមុំ|young woman, not married
+ប្រហែល|maybe, about
+ទៅណា|where are you going?
+ជម្រាប|to tell, inform (polite)
+ម្តាយ|mother
+ម៉ែ|mom, mother
+ទាវ|Teav, heroine of Tum Teav
+ភ្នែក|eye
+សម្រស់|beauty
+នាង|she, her; Miss
+រាំវង់|romvong, a circle dance
+ភ្លេង|music, song
+សម្រាប់|for, used for
+ស្តី|to scold; to speak
+បោក|to cheat; to beat; to wash (clothes)
+ទោះ|even if, although
+ឬ|or; (ends a question) is it?
+មកណា|where to?, coming where?|?
+ដើម្បី|in order to, for
+ងាយៗ|easily, easy
+អ្វីៗ|everything, anything
+សុខៗ|suddenly, for no reason
+ម្ដងៗ|once in a while; one at a time
+ខ្លាំងៗ|hard, loudly, a lot
+ស៊ី|to eat (rude, or of animals)
+យារ|to hang down, sag|?
+វ៉ៃ|to hit, beat; to fight
+វាយ|to hit, beat; to type
+បទ|song, tune
+បត់|to fold; to turn
+ពិរោះ|sweet to the ear, melodious
+ពីរោះ|sweet to the ear, melodious
+ចុះ|to go down, get off; and what about?
+ជាង|than, more than; craftsman
+ឌឺ|to mock, provoke; cocky
+កើត|to be born; can (after not); east
+ងាប់|to die (blunt); dead
+ងប់|hooked, crazy about
+កប់|to bury; (slang) very, a lot
+ម៉ា|mom; (before a measure) a, one
+ម៉ោង|hour, o'clock
+បាក់|to break, be broken
+ថែ|to take care of
+សាវា|unfaithful, a playboy; fickle
+សាហាវ|fierce, cruel; (slang) awesome
+ចាក់|to play (music); to stab, inject; to pour
+ធុញ|bored, fed up
+សុទ្ធ|pure; only, nothing but
+ក្រោយ|after, later; back; next
+ហ៊ាន|to dare; brave
+ធំ|big, large
+ក្បាល|head; (counts books, animals)
+លឿន|fast, quick
+ធ្លាក់|to fall, drop
+អន់|poor, weak, bad at; (with ចិត្ត) hurt
+ស្ទាវ|tough guy, hooligan
+រស់|to live; alive
+ដង|time(s), as in three times
+ទី|place; (makes ordinals) -th
+ក្រៅ|outside; except
+ជាន់|to step on; floor, story
+ពាន|to hit, run into; tray
+សម្លាញ់|darling; close friend
+ក្នុង|in, inside
+ខ្នង|back (of the body)
+ជួយ|to help
+កាច|mean, fierce
+កាច់|to break, bend; to turn, steer
+ខ្ពើម|to be disgusted by
+ស្រួល|easy, comfortable; well
+ជាតិ|nation; life, rebirth; taste
+ជាប់|stuck, attached; to pass (a test)
+សាក|to try, test; to charge (a phone)
+ផ្សេង|other, different
+យី|hey!, ew! (surprise, annoyance)
+ស្មើ|equal, even, level
+ធម្មតា|normal, usual, ordinary
+គាំង|stuck, frozen, crashed
+ស្តាយ|to regret; what a pity
+លួច|to steal; secretly
+រាង|shape, figure
+សែន|very, so; 100,000
+ឆ្កួត|crazy
+គេង|to sleep
+លើស|over, more than; to exceed
+ចែ|older sister (in Chinese families)
+ថ្នម|to cherish, handle gently
+ឯកា|lonely, alone
+ស្អប់|to hate
+ទាញ|to pull
+ឈ្មោះ|name; to be called
+របៀប|way, manner; style
+ម្សិល|yesterday
+ភ្លាម|right away, at once
+ខ្វះ|to lack; missing
+សារភាព|to confess
+ទេវតា|angel, deity
+កណ្តាល|middle, center; Kandal (province)
+កណ្ដាល|middle, center; Kandal (province)
+ជឿជាក់|to trust, be sure of
+យឺត|slow, late
+ភាព|state; (makes nouns) -ness
+ឈ្លើយ|rude; prisoner of war
+ឡើយ|(not) at all, ever
+ប៉ុណ្ណា|how much?; however much
+បាត់បង់|to lose; loss
+ជំនួស|instead; to replace
+លួង|to comfort, coax
+បន្តិច|a little, a bit
+ខ្ពស់|high, tall
+បារម្ភ|to worry; worried
+ស្ថាន|place (formal)
+បែប|kind, way, style
+អាណិត|to pity; poor thing
+សម្តែង|to perform, act; to express
+តាប៉ែ|(not sure) old man, grandpa|?
+ជើង|foot, leg; north
+សម្រេច|to achieve; to decide
+ជ្រើស|to choose
+រើស|to pick, choose; to pick up
+ឥត|without, not
+រោង|hall, shed, wedding tent; Dragon (year)
+រូប|picture; figure; (counts people)
+រវល់|busy
+ជូន|to give, offer (polite); for
+សម្រាក|to rest
+ទំនេរ|free, not busy; empty
+ងារ|title, position
+អាទិត្យ|week; Sunday; sun
+អោប|to hug
+វិល|to spin, turn; to return
+លង់|to fall for; to drown, sink
+ស្លុយ|(not sure) cool, showy|?
+ដោះ|to take off, free, solve; breast
+ស្រាយ|to untie, solve, explain
+ទ្រាំ|to bear, endure
+ខូច|broken, spoiled; naughty, bad
+ក្មេក|parent-in-law, in-law
+ទំនាយ|prediction, prophecy
+ក្រហាយ|burning (pain), stung, hurt
+ភ្លើ|stupid, foolish
+ភ្លឺ|bright; to shine; dawn
+កំណើត|birth
+កាក|(slang) worthless, a noob; dregs
+កាក់|coin
+ជំពាក់|to owe
+គុណ|kindness, good deed; times (×)
+គុន|kung fu, martial arts
+ឪ|dad, father
+ស្ម័គ្រ|willing; to volunteer; to love
+ព្រម|to agree, accept
+ព្រំ|border, limit; carpet
+បង្ខូច|to ruin, spoil, corrupt
+ឈ្លោះ|to argue, quarrel
+បាប|sin; harm
+ខ្ចី|to borrow; unripe
+បាញ់|to shoot
+លេស|excuse, pretext
+ដំបូង|first, at first
+ត្បូង|south; gemstone
+ប្រើ|to use; to send (somebody)
+ព្រែក|canal, creek
+ចំបាប់|wrestling
+ច្រាន|to push, shove; to reject
+សម្តី|words, way of speaking
+ក្ត|penis (vulgar)
+មិនបាន|cannot; did not
+ស្រដៀង|similar, alike
+ចុច|to press, click
+អាន|to read
+រួច|finished, done; already; then
+ល្មោភ|greedy
+បន្ទោស|to blame
+ញ៉ែ|to flirt, chat up
+សម្ពាធ|pressure
+ច្រឡំ|to mix up, mistake; by mistake
+រំខាន|to bother, disturb
+សព្វ|every, all
+កំផ្លៀង|cheek, side of the face
+ងងឹត|dark
+ក្មើត|(not sure) a kind of ghost|?
+ល្ងង់|stupid, ignorant
+តាមដាន|to follow, keep track of
+សង្ស័យ|to doubt, suspect; doubt
+ភ័យ|scared; fear
+ឆ្ងល់|to wonder; puzzled
+សម័យ|era, period; modern
+ប្រកាន់|to mind, take offense; to hold to
+សរសើរ|to praise, compliment
+ម្កាល|now and then (ម្តងម្កាល)
+ងាក|to turn around, look back
+ងងុយ|sleepy
+អផ្សុក|bored
+កន្លង|past, gone by; to pass
+ស្អុយ|stinking, smelly
+ទង្វើ|act, deed
+ផ្គាប់|to please (somebody)
+ប្លែក|strange, different
+ផ្តុំ|to gather, put together
+សូម្បី|even (as in even you)
+រំភើប|excited, moved
+មួយថ្ងៃ|one day; a day
+ពូកែ|good at, skilled
+ការពារ|to protect, defend; defense
+ស្រវឹង|drunk
+អាពៅ|the youngest one (fond)
+អាបង|the older one (fond or joking)|?
+សំណព្វចិត្ត|favorite, darling
+សំណព្វបេះដូង|darling, dear to the heart
+សំណព្វ|favorite, dearest
+កំហូច|damage, mischief
+វេលា|time, moment
+ងើប|to get up, rise
+ស្ងៀម|quiet, silent, still
+កំដរ|to keep company
+ជ្រុល|too far, too much
+ក្តីស្រឡាញ់|love (the feeling)
+មិនដែល|never
+សុំអង្វរ|I beg you, please
+ឱកាស|chance, opportunity; occasion
+សឹង|almost, nearly
+សភាព|condition, state
+សន្តាន|nature, character; lineage|?
+ពាក់កណ្តាល|half; halfway
+ទាមទារ|to demand, claim
+ជំពាក់គុណ|to owe gratitude
+ពីដំបូង|from the start; at first
+សៀមរាប|Siem Reap (city, province)
+ភ្នំពេញ|Phnom Penh, the capital
+ក្រុងព្រះសីហនុ|Sihanoukville
+ព្រះសីហនុ|Sihanouk; Sihanoukville (city, province)
+ទួលទំពូង|Toul Tompoung, area in Phnom Penh
+បឹងកេងកង|Boeung Keng Kang, area in Phnom Penh
+កំពង់សោម|Kampong Som, that is, Sihanoukville
+បន្ទាយមានជ័យ|Banteay Meanchey (province)
+កំពង់ចាម|Kampong Cham (city, province)
+កំពត|Kampot (city, province)
+ឧត្តរមានជ័យ|Oddar Meanchey (province)
+ព្រះវិហារ|Preah Vihear (temple, province); church
+ស្វាយរៀង|Svay Rieng (city, province)
+រតនគិរី|Ratanakiri (province)
+មណ្ឌលគិរី|Mondulkiri (province)
+បាត់ដំបង|Battambang (city, province)
+បឹងត្របែក|Boeung Trabek, area in Phnom Penh
+ពីព្រោះ|because
+ពៅ|youngest child; dear
+មាស|gold; dear
+ពៅមាស|dear little one
+ហេ៎|hey!
+ឆាប់|soon, quickly, early
+ដី|ground, land, soil
+ចែចែ|older sister (in Chinese families)
+ចិន|Chinese; China
+សម|to suit, fit, deserve; fork
+ទាល់|until, unless; stuck, at a loss
+ជន|person, people
+ក្រអូប|fragrant, smelling good
+ហិត|to sniff, smell; to kiss
+ញៀន|addicted, hooked
+ហ៎|huh?, right? (ends a phrase)
+ណ៎|I wonder; right? (ends a phrase)
+បឺត|to suck
+ទប់|to hold back, hold up
+លីង|to roast, stir-fry
+យាម|guard; to guard
+ភ្លាត់|to slip
+ញ៉ោះ|to tease, provoke
+សល់|left over, remaining
+កែវ|glass; crystal
+ពេទ្យ|doctor; hospital
+ដក|to pull out, withdraw
+ឆុង|to brew (tea, coffee, noodles)
+ដាំ|to plant; to cook (rice)
+រីង|to dry up, run dry
+អាចម៍|poop, shit
+ស៊ូ|to fight on, hang in there
+ស្រាប់|already, as it is; ready
+ឆ្នាស់|stubborn, competing out of spite|?
+មិនចេះ|cannot, not know how to
+ម្ដង|once, one time
+ក្តួយ|penis (vulgar)|?
+ដុំ|piece, lump; wholesale
+ដៀល|to mock, insult
+មុត|sharp; to cut, stab
+យូរៗ|once in a while
+បួល|(with ស្រួល) properly, easily
+ស្រួលបួល|properly, well; easy
+ន័យ|meaning
+តួច|(with តិច) few, tiny
+តិចតួច|a little, few
+ប្រាកដ|sure, certain; really
+ដោះលែង|to release, set free
+ត្រូវការ|to need
+ត្រូវបាន|was, has been (something done to it)
+គីឡូ|kilogram; kilometer
+សម្រក|to lose (weight)
+បង់|to pay (a fee); to lose
+អឺ|yeah, uh-huh; um
+អ៊ំ|aunt, uncle (older than one's parent)
+បិទសិទ្ធិ|to restrict somebody's rights
+នូវ|(links a verb to its object)
+ហាម|to forbid; don't
+លាន|million
+ប្រចណ្ឌ|jealous
+ដើរតួ|to play a role
+តួ|role, character
+ចុយម្រាយ|(very rude swear word)
+ចុយម៉ាយ|(very rude swear word)
+ចោកាចុយ|(very rude swear word)
+ក្តួយម៉ែវា|(very rude swear word)
+ក្តួយម៉ែ|(very rude swear word)
+ក្តួយម៉ែហែង|(very rude swear word)
+ម៉ែហែង|your mother (very rude)
+ក្តួយម៉ែវាកូនមីចោកាចុយ|(very rude swear words)
+ម្រាយ|(end of a swear word)
+ម៉ាយ|(end of a swear word); widowed
+ចុយ|to fuck (vulgar)
+ចោ|(start of a swear word)|?
+សំផឹង|slut (vulgar)
+ចោរ|thief, robber
+ក្ដិត|(vulgar) private parts; buttocks|?
+ក្តិត|(vulgar) private parts; buttocks|?
+លុប|to delete, erase
+ខ្មោច|ghost; dead body
+ថត|to take a picture, film; drawer
+គូ|pair, couple; partner
+ស្ទើរ|almost
+បៅ|to suck, suckle
+វគ្គ|part, stage, episode
+សារី|(not sure) sorry|?
+បុក|to hit, crash into; to pound
+មា|uncle (younger than one's parent)
+ក្រុមហ៊ុន|company, business
+ហ៊ុន|share, stake
+កន្លះ|half
+គោ|cow, ox
+បង្អស់|the very last, the most
+ជុំ|round, turn; (all) together
+រៀបចំ|to prepare, organize
+ពង|egg; blister
+ទុក្ខ|sorrow, grief, suffering
+ដំ|to pound, hammer
+ដំឡើង|to raise, increase; to install
+ជុល|(with ជួស) to repair
+ហាស|ha (laughing or stress)
+ទះ|to slap
+រករឿង|to pick a fight
+បើកចិត្ត|to open one's heart
+អ្នកផ្សេង|somebody else, others
+ស្លុប|(with ងងឹត) pitch dark|?
+កាម|lust, desire
+ល្មោភកាម|lustful, lecherous
+ហី|vagina (vulgar)
+ហេតុ|reason, cause
+សួរនាំ|to ask around, ask after
+តែង|always, often; to write; to dress up
+តែងតែ|always, usually
+ងូត|to bathe, shower
+ល្បែង|game; gambling
+ហូប|to eat
+លាស|clam
+ញាក់|to shake, twitch; to twerk
+ញាក់សាច់|goose bumps; thrilling
+ទែន|(with មែន) truly
+មែនទែន|really, truly, seriously
+ឆ្លងឆ្នាំ|to see in the New Year
+ទឹកចិត្ត|heart, spirit, feelings
+ឱ្យតែ|as long as; whenever
+ដ៏|(before a quality) so, such a
+មោះ|let's go, come on|?
+កែប|Kep (province); saddle
+តាកែវ|Takeo (city, province)
+ព្រៃវែង|Prey Veng (city, province)
+ពោធិ៍សាត់|Pursat (city, province)
+ប៉ៃលិន|Pailin (city, province)
+ក្រចេះ|Kratie (city, province)
+ស្ទឹងត្រែង|Stung Treng (city, province)
+ត្បូងឃ្មុំ|Tboung Khmum (province); amber
+កោះកុង|Koh Kong (province, island)
+កោះពេជ្រ|Koh Pich, Diamond Island
+កោះរ៉ុង|Koh Rong (island)
+អង្គរវត្ត|Angkor Wat
+ប៉ោយប៉ែត|Poipet (border city)
+បាវិត|Bavet (border city)
+ទួលគោក|Toul Kork, area in Phnom Penh
+គិរីរម្យ|Kirirom (national park)
+បូកគោ|Bokor (mountain)
+កំពង់ធំ|Kampong Thom (city, province)
+កំពង់ស្ពឺ|Kampong Speu (city, province)
+កំពង់ឆ្នាំង|Kampong Chhnang (city, province)
+ទាក់ទង|to contact; related to
+ហេតុផល|reason, cause
+ដាច់ស្រេច|absolutely, definitely
+ព្រៃផ្សៃ|nonsense; wild, uncivilized
+មើលថែ|to take care of, look after
+ចុងក្រោយ|last, final; finally
+ទង្គិច|to clash, collide, bump
+ដុំឥដ្ឋ|brick
+ទំនាក់ទំនង|relationship, contact
+បំភ្លេច|to forget on purpose, get over
+កម្រាលព្រំ|carpet
+បញ្ជាក់|to confirm, prove
+បញ្ហា|problem, issue
+ជុំវិញ|around, surrounding
+ពាក់ព័ន្ធ|involved, related
+ពិភព|world
+រឹងមាំ|strong, tough, firm
+ញ៉ែញ៉ៃ|to flirt, be flirty|?
+ខែ|month; moon
+ភ្លែត|a moment; in a flash
+រយ៉ក|(not sure) ragged, hanging|?
+រយៈ|period, length of time
+ហ៊ាល|(not sure) to dry out|?
+ដាច់ចិត្ត|to harden one's heart, be resolved
+បៀម|to keep in the mouth
+មួយរយៈ|for a while
+គេងមិនលក់|cannot sleep
+ពាក់អាវ|to wear a shirt
+ជិតដល់ថ្ងៃហើយ|the day is almost here
+ដាច់ខ្យល់|out of breath; to stop breathing
+ខ្យល់|wind, air
+ខ្ជោល|gust, whirlwind|?
+សាប|bland, tasteless
+សាបៗ|rather bland
+ហេវ|hungry, weak; craving
+កម្លាំងហេវ|worn out, without strength
+ហេវណាស់|so hungry, so weak
+ទឹកសាប|fresh water
+ហ្នឹងឯង|exactly, that one
+ហ្នឹងហើយ|that's right
+ទៀតហើយ|again!
+ដល់ផ្ទះហើយ|home now, arrived home
+ដល់ជាតិក្រោយ|until the next life
+ដាច់ចិត្តទៅចោល|to have the heart to leave
+អាវនេះ|this shirt
+ញាណ|intuition, sense; insight
+ធ្នង់|a tree, and its red wood
+ទំនង|likely; to seem; appealing
+ទំនងម៉េះ|looks so good!
+ស្ងាត់ម៉េះ|so quiet!
+ញៀនមើល|hooked on watching
+ស្ងាត់ខ្លាំង|very quiet
+ភ្លៀងខ្លាំង|heavy rain
+ទេស|country, land
+ដេកផ្ទះ|to sleep at home
+ដាក់លើស្មា|to put on the shoulder
+មុនគេង|before bed
+អត់ឆ្លើយ|not to answer
+អ៊ីចឹង|so, then; like that
+ចឹងហើយ|that's how it is, right
+អត់ដឹង|don't know
+ចង់ទៅ|to want to go
+ខ្ញុំចង់ទៅ|I want to go
+ញ៉ាំបាយ|to eat, have a meal
+ទោះបី|although, even if
+ភាពថោកទាប|lowness, baseness
+ភាពថោក|cheapness
+សុំរក|to ask for, try to find|?
+សំ|(with ខាន់) important; to suit
+អឺស|ugh, hmm (a sound)|?
+ទំនើប|modern
+សឹក|to leave the monkhood; war
+មិត្តភក្តិ|friend, friends
+សៀម|Siam, Thai
+ចុង|end, tip; last
+# Cut in the list of the dictionary.
+កន្តាំង|old measure of rice; Canton
+កន្ទោង|small bowl made of leaves
+កស្រូវ|neck of a rice plant
+កាតាក|dried leftover rice
+កឹះ|to tap with a finger; to pull a trigger
+កុណ្ឌល|earrings of dancers
+កុំដេកចាំស្លាប់កុំអង្គុយចាំមាន|do not lie waiting for death or sit waiting for riches
+ក្បៀសក្រោម|the sign ុ that stands for ៊ or ៉
+ក្រមារ|krama, checked cotton scarf
+ខ|caramelized stew; to stew
+ខាវ|to sail against the wind
+ខ្យងក្ដក់|a tree snail that clicks
+ខ្លាឃ្លោក|a dice game with animals
+ខ្វាង|large jar for rice
+គគីរ|a timber tree, koki
+គងវង់|circle of bronze gongs
+គណ|Buddhist district
+គ្រវែង|to fling, throw far
+ចាប៉ី|long-necked lute
+ចាំង|dazzling; to reflect light; rice cake
+ច្រាច់|a water plant that is eaten
+ច្រាវ|clinking sound of metal
+ជីរ|herbs such as mint and basil
+ជៀនជួន|fried fish or meat with ginger
+ជ្រែ|to shuffle (cards); to part
+ឈ្នាង|scoop basket for fishing
+ដងក្ដារ|eaves decorated with nagas
+ដង្ហិត|a medicinal plant
+ដារ|ceremony for the dead
+ដំឡូង|potato, sweet potato, cassava
+ណាគ្រី|night jasmine
+ណែន|tight, packed; firm
+តជ្ជារី|old measure of tiny size
+តៀប|carved wooden plate with a lid
+តេកអៀ|gift of money at Chinese New Year
+តៅស៊ន|sweet mung bean soup
+ត្រាច|a timber and resin tree
+ត្រីសព្ទ|the sign ៊
+ត្រៃចីវរ|the robe of a monk
+ថងមួន|coconut milk waffle
+ថ្នូរ|in exchange; price, value
+ថ្លឹង|to weigh; to consider
+ទណ្ឌឃាដ|the sign ៍; death penalty
+ទសបារមី|the ten virtues of Buddhism
+ទ្រពង|side rails of an oxcart
+ទ្រូ|long bamboo fish trap
+ននោង|loofah gourd
+នំគម|pyramid cake with coconut
+នំបត់|sticky rice cake with beans
+នំអន្សមចេក|sticky rice cake with banana
+នំអន្សមជ្រូក|sticky rice cake with pork
+ន៏|(softens the end of a phrase)|?
+បង្គី|scoop basket for soil
+បញ្ញើ|parcel; something left in care
+បន្លំ|to pass off as, cheat; to blend in
+បន្សោះ|to take the best part; to dry
+បិណ្ឌបាត|alms round of monks
+បុកជើង|the sign ុ that stands for ៊ or ៉
+បោប|stuffed and grilled frog
+បំពួនស្ករ|rice ball with sugar inside
+ប្រដា|(with ប្រដាប់) tools
+ផ្លែអាយ|rice ball with sugar inside
+ពពិល|leaf-shaped candle holder for rites
+ពាក្យក្លាយ|derived word
+ពាក្យឫស|root word
+ពាទ្យ|instruments of an orchestra
+ពានា|to wear a scarf over one shoulder
+ពិណ|harp, plucked instrument
+ព្យាម|fathom, about 1.8 m
+ភ្លាំង|absent-minded; to black out
+មូសិកទន្ត|the sign ៉
+រនង|long line with many hooks
+រលីង|bare, empty; to fry until brown
+រស្សសញ្ញា|the sign ់
+រំដួល|rumduol, the national flower
+លត|rice drops in coconut milk
+លលួង|to deceive, coax
+លាន់|to echo, roar; loud
+លេខទោ|the sign ៗ, which repeats a word
+លេច|to appear, emerge; to leak
+លំផក|tall white ceremonial hat
+វ៉ោយ|sweet golden egg threads
+សម្ភោរ|drum with two heads
+សំភោរ|drum with two heads
+សែង|to carry together on a pole; light
+ស្ដេចចង់|a children's guessing game
+ស្នាច|scoop for watering fields
+ស្បៃ|gauze; silk shawl
+ស្ពាយ|to carry over the shoulder
+ស្ពៃ|cabbage, greens
+ស្រាក់|to stack and tie; bundle
+ស្អំ|to warm with a compress; a climbing herb
+ឡង់|small paper umbrella for ancestors
+ឡាំ|lam, a fast dance music
+អក្សរមូល|round script for titles
+អដ្ឋបាន|eight drinks allowed to monks after noon
+អន្លក់|vegetables with a dip
+អន្សម|sticky rice cake in banana leaf
+អន្សមចេក|sticky rice cake with banana
+អន្សមជ្រូក|sticky rice cake with pork
+អាយ៉ៃ|ayai, comic singing duet
+អាំងប៉ាវ|red envelope, gift of money
+អេក|rice wine of the highlands
+ឧកញ៉ា|oknha, a title of honor
+ឧកាស|pardon me (opens a formal request)
+ឯកង៉ាវ|humming bow on a kite
+តោក|bowl inlaid with mother-of-pearl
+ប្រអប់|box, case
+ស្នែង|horn
+គ្រាប់|grain, seed, pill; bullet
+ក្រញរ|knuckle
+ថ្កាត់|(with ឈឺ) to ache
+ការអុក|chess (Cambodian)
+ស្ទង|(counts bunches of bananas)
+# Frequent words of the dictionaries.
+មើល|to look, watch; to read
+ធ្វើ|to do, make
+យក|to take, get
+ពីរ|two
+ប៉ះ|to touch; to run into
+ប្រូ|bro
+ប្រ៊ូ|bro
+ម៉ាក់|mom
+យំ|to cry
+ហេរ៉ូ|hero
+អ៊ីនដូ|Indonesia, Indonesian
+អ៊ុលត្រា|ultra
+ម៉ូប៊ីល|mobile
+ម៉ាប់|map
+ស៊ីស្ទែម|system
+ដេឡយ|delay
+តេស្ត|test
+ហេង|lucky
+ញ៉ុម|I, me (as it is often said)
+ញោម|you (said by monks)
+បក|to peel; to go back
+ប៉ុន្មាន|how much?, how many?
+ចាស់|old; yes (said by women, for ចាស)
+សេចក្ដី|matter, meaning; (makes nouns)
+សេចក្តី|matter, meaning; (makes nouns)
+ក្ដី|matter, case; (makes nouns of feelings)
+ក្ដៅ|hot
+ទ្រង់|he, she (king, god)
+ព្រះអង្គ|he (king, god, Buddha); you
+ធម៌|Buddhist teaching, dharma
+ធម្ម|Buddhist teaching, dharma
+ចូរ|(opens a command) do, please
+កម|itch
+រួម|together, shared; to join
+រង|to put up with, suffer; vice-, deputy
+រយ|hundred
+ក្លាយ|to become, turn into
+ចត|to park, stop
+ឆ្នោត|lottery; vote
+ស្ដី|to scold; to speak
+ស្ដាប់|to listen
+ស្ដាយ|to regret; what a pity
+ប្ដី|husband
+សម្ដី|words, way of speaking
+សំដី|words, way of speaking
+ម្ដាយ|mother
+ព្រះអម្ចាស់|the Lord, God
+ព្រះយេស៊ូ|Jesus
+អ៊ីស្រាអែល|Israel
+យួន|Vietnamese (often rude)
+មិនមែន|is not, not really
+ទាន|to eat (polite); gift
+ស្លាប់|to die; dead
+ពិសា|to eat, drink (polite)
+អ្នកណា|who?, whoever
+នរណា|who?
+យើងខ្ញុំ|we, us
+បង្កើត|to create, start; to give birth
+រុក|to push in, poke
+ម្ដេច|how?, why?
+ទៀង|sure, regular, on time
+ទល់|face to face, versus; to hold up
+លោះ|to buy back, ransom; gap
+ស្អែក|tomorrow
+អាការ|symptom, condition
+ទស្សនៈ|view, opinion
+ពរ|blessing, wish
+មារយាទ|manners, politeness
+អង់អាច|brave, bold
+កម្រិត|level, limit
+ណាមួយ|which one?; any
+ប្រដៅ|to teach, correct, scold
+រុងរឿង|prosperous, glorious
+ខ្លឹមសារ|content, main point
+អធិប្បាយ|to explain
+ល័ក្ខខ័ណ្ឌ|condition, terms
+ខ្ពង់ខ្ពស់|high, noble
+កម្រើក|to move, stir
+បេតិកភណ្ឌ|heritage
+និមន្ត|to invite (a monk)
+ប្រពៃ|good, excellent
+រាក់|shallow
+ចម្បាំង|battle, war
+ស្រុកខ្មែរ|Cambodia
+ទ្រង់ទ្រាយ|shape, build
+ដណ្ដើម|to grab, fight over
+កម្រ|rare, seldom
+រាប់អាន|to be friends with, respect
+អធិស្ឋាន|to pray, make a vow
+សម្អាត|to clean
+ទំនាស់|conflict
+ខ្មែរក្រហម|Khmer Rouge
+តែងតាំង|to appoint
+ត្រាំ|to soak
+ថែទាំ|to take care of, look after
+សំចៃ|to save (money, energy)
+វិវាទ|dispute
+អុជ|to light (fire, incense)
+ជំហរ|stance, position
+សៅហ្មង|gloomy, sad
+ទទឹង|width; across
+សុចរិត|honest, fair
+មិត្រ|friend
+បម្រុង|to get ready, reserve
+ប៉ិន|skilled, good at
+ចំហ|open, wide open
+ហូត|to suck up, draw out
+របូត|to slip off, come loose
+ឆ្គង|awkward, clumsy
+ក្រឡេក|to glance, look over
+ញែក|to separate, take apart
+សប្បុរស|kind, generous
+អស្ចារ្យ|wonderful, amazing
+បងប្អូន|brothers and sisters; everyone
+កក់|to wash (hair); to book, reserve
+ចាក|to leave, go away from
+ហើរ|to fly
+សើម|wet, damp
+កញ្ញា|September; Miss
+ជំរាបសួរ|hello (polite)
+ជម្រាបសួរ|hello (polite)
+ជំរាបលា|goodbye (polite)
+ជម្រាបលា|goodbye (polite)
+អត្ថ|meaning, sense
+កង់|wheel; bicycle
+សោ|lock; key
+ពិន្ទុ|point, mark, grade
+ថ្ម|stone, rock; battery
+ខ្សែ|rope, string, line, cable
+ល្អឥតខ្ចោះ|perfect, excellent
+នោម|to pee
+បុរស|man, guy; male
+បិសាច|demon, devil, monster
+បបួល|to invite, suggest doing
+ស្រាត|to undress; naked
+កំពូល|top; the best
+អាវ|shirt, top
+ខ្ទប់|to cover, block; (slang) to smash
+យ៉ាប់|bad, terrible; in trouble
+ផ្តើម|to begin, start
+ផ្ដើម|to begin, start
+អូស|to drag, pull
+បន្ទប់|room
+ច្បាច់|to squeeze, massage
+ពាក់|to wear

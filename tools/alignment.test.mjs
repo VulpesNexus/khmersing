@@ -145,13 +145,19 @@ const type=(selector,text)=>`(async()=>{const i=document.querySelector(${JSON.st
 const load=body=>`(async()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(body))}],'c.json'));
   importFile.files=dt.files;importFile.dispatchEvent(new Event('change'));await new Promise(r=>setTimeout(r,400))})()`;
 const SITES={
-  // With a word to check, so that the row under the cards is there.
-  sing:{file:'Khmersing/index.html',text:type('textarea','nh jol jit khmer sab'),
+  // With a word to check, so that the row under the cards is there, and two lines, so that an open word names its own.
+  sing:{file:'Khmersing/index.html',text:type('textarea','nh jol jit khmer sab\nb'),
     list:load({format:'khmersing-readings',version:1,readings:[{word:'zzabc',text:'ជិត'},{word:'zzabd',text:'ជិត'}]}),
     card:`document.querySelector('.lemma-card').click()`},
   roman:{file:'Khmeroman/index.html',text:type('textarea','ខ្ញុំស្រឡាញ់ខ្មែរ'),
     list:load({words:{'ស្រុក':'ស្រុង','ភូមិ':'ភូម'},splits:{}}),card:`document.querySelector('.lemma-open').click()`},
   code:{file:'Khmercode/index.html',text:type('textarea','GkSrbBa©Úl ¬lIm:Un¦ ´cg;eTApSar')}};
+// A frame inside another has a smaller corner than that one.
+const corners=`(()=>{const px=v=>parseFloat(v)||0,clear=c=>/rgba\\(.*, 0\\)|transparent/.test(c),button=e=>e.matches('button,.btn,select,input'),out=new Set();
+  const framed=e=>{const s=getComputedStyle(e),r=px(s.borderTopLeftRadius);return e.getClientRects().length&&e.offsetWidth>=14&&e.offsetHeight>=14&&r>0&&r<40&&(px(s.borderTopWidth)||!clear(s.backgroundColor)||button(e))};
+  for(const e of document.querySelectorAll('main *')){if(e.closest('svg')||!framed(e))continue;let p=e.parentElement;while(p&&p!==document.body&&(!framed(p)||button(p)))p=p.parentElement;if(!p||p===document.body)continue;
+    const [inner,outer]=[e,p].map(x=>px(getComputedStyle(x).borderTopLeftRadius));if(inner>=outer)out.add((e.id||e.className)+' ('+inner+' px) in '+(p.id||p.className)+' ('+outer+' px)')}
+  return [...out]})()`;
 async function visit(key){
   const site=SITES[key],b=await open({width:1280,height:900,file:at(site.file)});
   const seen={};
@@ -171,6 +177,7 @@ async function visit(key){
     await b.run(tick);
     await pause(700);
     await views('empty',PARTS);
+    assert.deepEqual(await b.run(corners),[],site.file);
     await b.run(site.text);
     if(site.list)await b.run(`document.querySelector('.folded-section').open=true;${site.list}`);
     await b.run(`document.getElementById('aboutDetails').open=true;${tick}`);
@@ -178,6 +185,7 @@ async function visit(key){
     await pause(400);
     await b.run('document.activeElement.blur()');
     await views('in use',[...PARTS,...USED,...MENU]);
+    assert.deepEqual(await b.run(corners),[],site.file);
     assert.deepEqual(b.errors,[]);
   } finally {await b.close()}
   return seen;

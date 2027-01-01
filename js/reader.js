@@ -431,6 +431,7 @@ function joinEnglish(part){
 // Sources, attribution and exceptions are in docs/READINGS.md.
 const commonReadings=new Map([
   ['បុព្វ','boppĕəʼ–'],
+  ['ស្រាត','sraat'],['ផ្តើម','phdaəm'],['បបួល','bɑbuəl'],['កំពូល','kɑmpuul'],['អូស','ʼouh'],['ខ្ទប់','khtup'],['ទល់','tŭəl'],['យ៉ាប់','yap'],['បង្កើត','bɑngkaət'],
   ['បង','bɑɑng'],['អូន','ʼoun'],['អូ','ʼou'],['ប្អូន','pʼoun'],
   ['ខ្ញុំ','khñom'],['ញុំ','ñum'],['អញ','ʼañ'],['ហែង','haeng'],
   ['ឯង','ʼaeng'],['គេ','kei'],['គាត់','kŏət'],['កោត','kaot'],
@@ -1820,7 +1821,7 @@ function placeChoice(w,l,r,rr){
 function swearChoice(w,l,r,ll,rr,leftKhmer,hasKhmer){
   const key=w.key,near=leftKhmer||hasKhmer;
   if(key==='e-gets')return {text:w.raw,kind:'english',reason:'A name.',name:true};
-  if(/^ti[kx]$/.test(key)&&r==='tok'||key==='tok'&&/^ti[kx]$/.test(l))return {text:w.raw,kind:'english',reason:'A name.',name:true};
+  if(/^ti[kx]$/.test(key)&&r==='tok'||/^t[ou]k$/.test(key)&&/^ti[kx]$/.test(l)||key==='tok'&&/^ti[kx]$/.test(r))return {text:w.raw,kind:'english',reason:'A name.',name:true};
   const rude=(text,reason='Swear word.')=>({text,kind:'review',reason});
   if(swearing.has(key)){
     if(w.raw===w.raw.toUpperCase()&&!near&&r!=='ah'||key==='mh'&&!["ey","s'ey",'sey'].includes(r))return;
@@ -1848,6 +1849,8 @@ const amongKhmer=new Map(Object.entries({leg:'លេង',chop:'ឈប់',va:'�
   jer:'ជឿ',lerg:'ឡើង',hah:'ហា',haa:'ហា',hv:'ហើយ',sari:'សារី',dok:'ដក',bok:'បុក'}));
 const likeForms=words('doch doj dch duch dj do doc dok dock doh dach douch ដូច');
 const appNames=words('app server game mobile moonton monton capcut tiktok facebook telegram roblox mlbb pubg ff youtube');
+const song=words('som sdab sdap sdapp jam jreang chreang song music rhot nis nih ng laor pirus piros tmey tmei jas muy na');
+const praised=words('laor lor sby sbay teak sava am amm emm loy srol srul klang klg pirus orn on jab hot cute');
 const negated=words('ot ort min mn អត់ មិន'),speaker=words("nh knh k'nh yg anh nhom knhom khnom khnhom vea");
 const player=words('puk pas team sit sot tea ta tah tae knea kn kne lerng lerg');
 const otherSense=key=>copulate.test(key)?[['ចុយ','Vulgar verb or exclamation.'],['ជួយ','Possibly “help”.']]:
@@ -1856,9 +1859,16 @@ const otherSense=key=>copulate.test(key)?[['ចុយ','Vulgar verb or exclamati
 // English beside a word that exists in both languages. Words of games and phones stand in Khmer sentences all the time.
 const plainEnglish=key=>(english.has(key)||['day','press','here'].includes(key))&&!collision.has(key)&&!['game','acc','online','app','phone','live','video','song','rank','team'].includes(key);
 const verbs=words('ban merl mer meul jea chea yl dg yy tver ther tv tov jol mk mok tinh trov rk chat berk sdab yk jenh hean sl jes kit');
+const rare=new Map([['beam',['បៀម','Possibly “keep in the mouth”.']],['yab',['យ៉ាប់','Possibly “bad” or “in trouble”.']],
+  ['rub',['រូប','Possibly “picture”.']],['prom',['ព្រម','Possibly “agree”.']],['ham',['ហាម','Possibly “forbid”.']],['dey',['ដី','Possibly “land” or “ground”.']],['mers',['មើល','Possibly “look”, in a playful spelling.']]]);
+const goods=words('nham niam nyam nhm hob c see tinh tenh jol tv tov ញ៉ាំ ទិញ ចូល ទៅ'),besideKhmer=words('mao av chub tol poz chern deu ous sorm daj kng ktub veak');
+const toHome=words('nv nov tv tov នៅ ទៅ');
+const clothes=words('av ao aov khor khao khov sbek អាវ ខោ'),stuck=words('jub jorb jab');
 const rest=words('nas jg jng hah has haa ah kdmv kdm jmr kduy kon men tt hz hx hy slow ko sot chkea ach mg te teh rhot anh game');
 const afterNumber=/^(?:\d+|[០-៩]+|muy|mouy|moy|pi|pir|bei|bey|bi|buon|pram|dop|ponman|marn|man|មួយ|ពីរ|បី|បួន|ប្រាំ|ដប់|ម៉ាន|ប៉ុន្មាន)$/;
-function learnedChoice(w,l,r,ll,rr,leftKhmer,hasKhmer){
+function learnedChoice(w,l,r,ll,rr,leftKhmer,hasKhmer,common){
+  // Common English that no Khmer word is spelled like is English here, too.
+  const foreign=word=>Boolean(word)&&(plainEnglish(word)||hardEnglish.has(word)||common(word));
   const key=w.key,near=leftKhmer||hasKhmer,found=(text,reason='Found in other messages with this meaning.')=>({text,kind:'review',reason});
   if(likeForms.has(key)&&r==='ach'&&!['doch','doj','dch','duch'].includes(key))return found('ដូច','“Like”, before a coarse word.');
   if(key==='ach'&&!verbs.has(r)&&(likeForms.has(l)||appNames.has(l)&&(!r||rest.has(r))&&(l!=='game'||!leftKhmer)||['ko','sot','chkea'].includes(r)))
@@ -1869,38 +1879,66 @@ function learnedChoice(w,l,r,ll,rr,leftKhmer,hasKhmer){
   if(key==='ov'&&(['mea','mae','ម៉ែ'].includes(l)||near))return found('ឪ','Somebody’s father, often in an insult.');
   if(key==='kg'&&near&&!/[0-9០-៩]$/.test(l)&&!afterNumber.test(l)&&!/^(?:konlas?|kanlas?|កន្លះ|lerng|sroh|bay|bai|sach|trey)$/.test(l)&&!afterNumber.test(r))return found('គេង','Possibly “sleep”. After a number, a kilogram.');
   // In capitals, NK is mostly a team.
+  if(key==='nk'&&near&&!['reap','seim','siem','pp','kd'].includes(r)&&(/^N/.test(w.raw)||['b','bro','bong','pro','som'].includes(l)))return found(w.raw,'Mostly a name. Possibly also អ្នក (“someone”).');
+  if(key==='nea'&&(/^N/.test(w.raw)||['b','bong','oun','o','j','je','srey','bro'].includes(l)))return found(w.raw,'Possibly a name.');
   if(key==='nk'&&near&&w.raw!=='NK'&&(!afterNumber.test(l)||l==='man'&&['sdab','merl','mer','lg','jes'].includes(r)))return found('អ្នក','Someone. After a number, នាក់ counts people.');
   if(key==='ko'&&l==='ach')return found('គោ','Possibly “cow”, in an insult.');
-  if(key==='bot'&&player.has(l))return found(w.raw,'In a game, an automatic or a weak player.');
+  // Rarer spellings, and some that could be English.
+  if(rare.has(key)&&near&&!foreign(l)&&!foreign(r)&&!(['ham','beam','prom','rub'].includes(key)&&goods.has(l))&&(key!=='ham'||r))return found(...rare.get(key));
+  // Names and English words, unless a Khmer word stands beside them.
+  if(besideKhmer.has(key)&&(l||r)&&(!near||(!l||foreign(l))&&(!r||foreign(r))))return {text:w.raw,kind:'unknown',reason:'No Khmer word stands beside it. Original text kept.'};
+  if(key==='tv'&&r==='teas'&&w.raw!=='TV')return found('ទៅ','“Go”, before a place.');
+  if(key==='peak'&&clothes.has(r))return found('ពាក់','“Wear”, before clothes.');
+  if(key==='tea'&&near&&r==='mean'&&!plainEnglish(l))return found('តែ','“But”, before “there is”.');
+  if(key==='cheat'&&near&&r==='ey')return found('ជាតិ','“Taste”, before “what”.');
+  if(key==='ney'&&near&&(['tha','ta','tah'].includes(r)||['mean','min','mien'].includes(l)))return found('ន័យ','Possibly “meaning”.');
+  if(['tub','tob'].includes(key)&&near&&(stuck.has(r)||stuck.has(rr)))return found('ទប់','Possibly “hold back”.');
+  if(key==='jub'&&['tub','tob'].includes(ll))return found('ជាប់','“Hold”, after “hold back”.');
+  if(key==='bot'&&(player.has(l)||near&&!song.has(l)&&!song.has(r)))return found(w.raw,'In a game, an automatic or a weak player. With music, បទ (“song”).');
+  if(key==='card'&&near)return {text:w.raw,kind:'english',reason:'English word kept as typed.'};
+  if(key==='deal'&&near&&!plainEnglish(l)&&!['a','the','good','new','no','big'].includes(l)&&!['with','done','price'].includes(r))return found('ដៀល','Possibly “mock” or “insult”.');
   if(key==='sit'&&near&&!plainEnglish(l)&&(r==='bot'||!plainEnglish(r))&&!hardEnglish.has(l)&&!hardEnglish.has(r))return l==='mean'||r==='trv'?found('សិទ្ធិ','Possibly “right” or “permission”.'):found('សុទ្ធ','Possibly “nothing but”.');
   if(['jg','jng','jhg'].includes(key)&&l==='kert')return found('ចឹង','“Like that”, after “not able”.');
   // At the end of a clause, or before whoever speaks next, it is “like that”. “Want” needs a verb after it.
   if(['jg','jng','jhg'].includes(key)&&near&&!negated.has(l)&&(!r&&l&&!speaker.has(l)&&!people.has(l)||['hah','has','haa'].includes(r)||speaker.has(r)&&!speaker.has(l)&&!['b','o','oun','bong','ke'].includes(l)))
     return found('ចឹង','“Like that”. Possibly also ចង់ (“want”).');
-  if(key==='bak'&&(['lg','leng','tic','tix','kat','lung','merl','mer','yl','rk','sdab','tver','ther','jol','mes'].includes(r)))return found('ពិបាក','“Hard”, from “pibak”.');
+  if(['jg','jng','jhg'].includes(key)&&near&&!negated.has(l)&&(['jong','jng','jg'].includes(r)||l&&!speaker.has(l)&&!people.has(l)&&!['mix','mx'].includes(l)&&(['hz','hx','hy'].includes(r)||['b','bong'].includes(r)&&!rr)))
+    return found('ចឹង','“Like that”. Possibly also ចង់ (“want”).');
+  if(key==='bak'&&(['lg','leng','tic','tix','kat','lung','merl','mer','yl','rk','sdab','tver','ther','jol','mes','nas','lerng'].includes(r)))return found('ពិបាក','“Hard”, from “pibak”.');
   if(key==='bos'&&r==='ke'&&['amm','emm','laor','lor','loy','ngob','sby','sbay','klang','klg','sweet','cute','hot','pirus','toch','jas','pler'].includes(l))return found('បង្អស់','“Most of all”.');
+  if(key==='jom'&&near&&!l&&(people.has(r)||['bro','bros','pu','team','khus'].includes(r)))return found('ចាំ','Possibly “wait”.');
   if(key==='jom'&&near)return ['knea','kn','kne'].includes(r)?found('ជុំ','“Together”.'):['reab','riab','rieb'].includes(l)?found('ចំ','The end of រៀបចំ (“prepare”).'):['ot','lg','leng','merl','mer','ke','jng','jg'].includes(r)?found('ចាំ','Possibly “wait”.'):undefined;
   if(key==='der'&&near&&(['leng','lg'].includes(r)&&['tv','tov','mk','mok','jg','jong','jol','nham'].includes(l)||['lerng','lerg','yub','joy','baok','tinh','phsar','toy','rk','ters','muk','kroy'].includes(r)))return found('ដើរ','Possibly “walk” or “go out”.');
+  // At the end it is “too”. Before another word, it is mostly the verb.
+  if(key==='der'&&near&&r&&!['ban','knea','kn','kne'].includes(l)&&!people.has(r)&&!speaker.has(r)&&!['te','teh','ot','ort','min','mn','hz','hx','hy','tt','ng','nis','pg','has','hah','ha','na','mg'].includes(r))return found('ដើរ','Possibly “walk” or “go”. At the end, ដែរ (“too”).');
   if(key==='kort'&&negated.has(l)&&(!r||['pg','jg','sos','te','teh','tt','hx','hz'].includes(r)))return found('កើត','“Be able to”, after “not”.');
   if(key==='tah'&&r==='mea')return found('តា','“Grandfather”, in an insult.');
   if(key==='puk'&&(r==='hg'||l==='ah'&&r==='jmr'))return found('ពុក','“Father”, in an insult.');
   if(key==='pong'&&near&&l&&!people.has(l)&&!['tver','tv','tov'].includes(r)&&!/^(?:toch|thom|bek|tro|trov|kdor|nk|ah|muy|pi|mon|moan|tea|tear|trey|sot|jien|chien|rik|bay|bai|nham|hob|[0-9]+)$/.test(l)&&!/^(?:toch|thom|bek|mon|moan|tea|tear|trey|sot|jien|chien|kdor)$/.test(r))return found('ផង','A particle at the end: “too”, or a polite request. It can also be ពង (“egg”).');
+  if(key==='ss'&&['nis','nih','ng','new','tmey','tmei'].includes(r)&&!['mean','kmean','rk','ban'].includes(l)&&!people.has(l))return found(w.raw,'In a game, a season. Possibly also សង្សារ (“boyfriend” or “girlfriend”).');
   if(key==='ss'&&!['mean','kmean','rk','ban'].includes(l)&&!people.has(l)&&!speaker.has(l)&&(w.raw==='SS'&&(l||r)||/[0-9]$/.test(l)||/^[0-9]/.test(r)||!l&&r==='tmey'))return found(w.raw,'In a game, a season.');
-  if(key==='jit'&&!l&&['hx','hz','hy'].includes(r)||key==='jit'&&!['jol','jorl','jul','chol','ខូច','khoch','sby','pibak'].includes(l)&&(/^[0-9]/.test(r)||['dl','dol','dal','ដល់'].includes(r)))return found('ជិត','Possibly “almost”.');
+  if(key==='jit'&&!l&&['hx','hz','hy'].includes(r)||key==='jit'&&!['jol','jorl','jul','chol','ខូច','khoch','sby','pibak'].includes(l)&&(/^[0-9]/.test(r)||['dl','dol','dal','ដល់','ban'].includes(r)))return found('ជិត','Possibly “almost”.');
   if(key==='jas'&&l==='ot'&&r==='lg')return found('ចេះ','Possibly “know how to”.');
   if(['dae','dea'].includes(key)&&['mnus','neak','nak','nek','nk','srey','pros','pel','song','rg','reang'].includes(l)&&(l==='mnus'||people.has(r)||speaker.has(r)))return found('ដែល','Possibly “who”, “that”, or “when”, before whoever does it.');
-  if(['lg','leng'].includes(key)&&(['kit','trov','srolanh','srlanh','sralanh','nik','nirk','skol','khernh','khvol','klach'].includes(r)||r==='dg'&&speaker.has(l)||r==='jg'&&rr==='dg'))return found('លែង','Possibly “no longer”, before a verb.');
+  if(['lg','leng'].includes(key)&&(['kit','trov','srolanh','srlanh','sralanh','nik','nirk','skol','khernh','khvol','klach'].includes(r)||r==='dg'&&(!l||speaker.has(l))||r==='jg'&&rr==='dg'))return found('លែង','Possibly “no longer”, before a verb.');
   if(key==='kort'&&(['chnam','chhnam','jnam','khae'].includes(r)||['tngai','thngai','ngai'].includes(l)||negated.has(l)&&['tver','ther','jol','lg','yk','jenh','tv','berk'].includes(ll)))return found('កើត','“Be born”, or “be able to” after “not”.');
   if(key==='chob'&&['hz','hx','hy'].includes(r)&&['rean','merl','mer','sdab','an','ean','nham','tver','ther'].includes(l))return found('ចប់','Possibly “finished”.');
   if(key==='klg'&&['tv','tov','nv','nov','mk','mok','pi'].includes(l)&&['na','nis','nih','ng','ey','nus'].includes(r))return found('កន្លែង','“Place”, after a word of going or staying.');
   if(key==='nek'&&(speaker.has(l)||['b','o','oun','bong'].includes(l))&&(people.has(r)||['eg','eng'].includes(r)))return found('នឹក','Possibly “miss” someone.');
   if(key==='lov'&&speaker.has(l)&&['b','o','oun','bong','u','you','ke'].includes(r)&&(!rr||['nas','pek','klang','klg','tt','jg'].includes(rr)))return found(w.raw,'Possibly English “love”.');
+  if(key==='nah'&&praised.has(l))return found('ណាស់','Possibly “very”.');
+  if(key==='bos'&&['jaol','joal','jol','peak'].includes(r))return found('បោះ','Possibly “throw”.');
+  if(key==='pong'&&near&&['toch','touch','phg','neak'].includes(r))return found('ពង','Possibly “egg”, or vulgar.');
+  if(key==='pong'&&near&&['vai','kvas','reab','rean','merl','mer','nham','tver','ther','lg','leng'].includes(r)&&l!=='kdor')return found('កំពុង','Possibly “in the middle of” doing something.');
+  if(key==='kan'&&['merl','mer','jub','juob'].includes(r))return found('ខាន','Possibly “miss” or “not do” for a time.');
+  if(key==='tuk'&&l==='kert'&&r!=='oy')return found('ទុក្ខ','Possibly “sorrow”.');
   if(key==='ngob'&&['srey','pros'].includes(r))return found('ងប់','Possibly “be mad about”.');
-  if(['ta','tah'].includes(key)&&['arom','dg','yl','yy','brab'].includes(l))return found('ថា','Possibly “that”, after a verb of saying or feeling.');
+  if(key==='tah'&&near&&l&&!r&&!['sit','sot','kan','nv'].includes(l))return found('តើ','A particle at the end of a statement.');
+  if(key==='teh'&&['sit','sot','kan','khan'].includes(l))return found('តែ','“Only”, or the end of កាន់តែ (“more and more”).');
+  if(['ta','tah'].includes(key)&&['arom','yl','yy','brab'].includes(l))return found('ថា','Possibly “that”, after a verb of saying or feeling.');
   if(['tan','ton'].includes(key)&&(negated.has(l)||key==='ton'&&['kom','kit','kut'].includes(l)||['hx','hz','hy'].includes(r)&&near))return found('ទាន់','“In time” or “yet”.');
   if(key==='ta'&&r==='hg')return found('តា','“Grandfather”, in an insult.');
   if(key==='je'&&['pg','phg'].includes(l)&&!r)return found('ចែ','Possibly “older sister”.');
-  if(key==='jer'&&near&&['anh','hg'].includes(l))return found('ជេរ','Possibly “curse” or “scold”.');
   if(key==='hv'&&near&&['nh','b','ke','o','oun','anh','me','vea'].includes(r)&&['lg','tv','tov','mk','mok','nham','yk','mer','merl','tver','jenh','jol'].includes(rr))return found('ហៅ','Possibly “call”.');
   if(key==='ku'&&near&&['na','oy'].includes(r))return found('គួរ','Possibly “should”, as in គួរណាស់.');
   if(key==='nes'&&!r&&['srul','srol','laor','loy','sby','klang','klg','pirus'].includes(l))return found('ណាស់','Possibly “very”.');
@@ -1927,7 +1965,7 @@ function disguisedChoice(w,l,r,leftKhmer,hasKhmer) {
     return uncertain('ហាស','Possible emphasis after a statement. Check for English “has”.');
   if(key==='by'&&eating.has(l)&&(!['c','see'].includes(l)||hasKhmer)&&!hasObject.has(r)&&!english.has(r))
     return uncertain('បាយ','Possibly “rice” or “a meal” after a verb for eating.');
-  if(key==='teas'&&(leftKhmer||hasKhmer)&&!['nv','nov','នៅ'].includes(l))
+  if(key==='teas'&&(leftKhmer||hasKhmer)&&!toHome.has(l))
     return {text:w.raw,kind:'unknown',reason:'Possibly ផ្ទះ (“home”) or ទះ (“slap”). Check the sentence.'};
   if(key==='do'&&leftKhmer&&r&&!hasObject.has(r)&&!['u','you','it','that','this','not'].includes(r))
     return {text:w.raw,kind:'unknown',reason:'Between Khmer words, this may not be English “do”.'};
@@ -2061,8 +2099,8 @@ function socialChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer) {
     return uncertain('ដែរ','Possible final “too” after an action or reaction.');
   if(key==='ov'&&['hg','haeng','ហែង'].includes(r))
     return uncertain('ឪ','Possibly a reference to someone\'s father in a retort.');
-  if(key==='teas'&&['nv','nov','នៅ'].includes(l))
-    return uncertain('ផ្ទះ','After a location marker, this may mean home.');
+  if(key==='teas'&&toHome.has(l))
+    return uncertain('ផ្ទះ','After “at” or “go”, this may mean home.');
   if(key==='het'&&['ey','ei','avey','អី','អ្វី'].includes(r))
     return clear('ហេតុ','Part of a question asking why.');
   if(key==='mx'&&(speaks(l)||['tver','kit','ធ្វើ'].includes(l)))
@@ -2232,7 +2270,7 @@ function contextualChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer,priorText,next) {
   if(key==='tik'&&['jit','chet','jitt','ចិត្ត'].includes(r))
     return uncertain('ទឹក','Part of ទឹកចិត្ត, a word for kindness or spirit.');
   if(key==='ter'&&['oy','aoy','ឱ្យ'].includes(l))return clear('តែ','Part of ឱ្យតែ (as long as).');
-  if(key==='sit'&&['tea','tae'].includes(r)&&['knea','kn','ke','yg'].includes(l))
+  if(key==='sit'&&['tea','tae'].includes(r)&&['knea','kn','ke','yg'].includes(l)||key==='set'&&leftKhmer&&!goods.has(l)&&['tea','tae'].includes(r))
     return uncertain('សុទ្ធ','Possible first half of សុទ្ធតែ.');
   if(['jit','jet','jitt'].includes(key)&&['lop','ngob','ដល់','dol'].includes(r)&&l!=='jol')
     return uncertain('ជិត','Before a limit, this can mean “almost”.');
@@ -2253,7 +2291,7 @@ function contextualChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer,priorText,next) {
   if(key==='job'&&(hardEnglish.has(l)||['mean','find','new','dream','great','good','som','want','a','get'].includes(l)))
     return {text:w.raw,kind:'english',reason:'Possible English noun for employment.'};
   if(leftKhmer&&key==='tv'&&l==='kg'&&w.raw!=='TV')return uncertain('ទៅ','May follow the verb for sleep.');
-  if(leftKhmer&&key==='tea'&&l==='sit')return uncertain('តែ','Possible second half of សុទ្ធតែ.');
+  if(leftKhmer&&key==='tea'&&(l==='sit'||l==='set'&&!goods.has(ll)))return uncertain('តែ','Possible second half of សុទ្ធតែ.');
   if(['ros','bak','rong'].includes(key)&&/^[A-Z]/.test(w.raw)&&
       (!hasKhmer||w.raw===w.raw.toUpperCase()))
     return {text:w.raw,kind:'literal',reason:'Possible name or acronym.'};
@@ -3547,7 +3585,8 @@ function createReader(source,readings=null,defaults={}) {
         const next=ws[i+1];
         const atEnd=!next||next.kind==='divider'||next.kind==='space'||(!r&&ending.test(next.raw));
         const priorText=l?selected(ws[i-1]).text:'';
-        const leftKhmer=/[\u1780-\u17ff]/.test(priorText);
+        // A name or a word of games that stays as typed stands in a Khmer sentence all the same.
+        const leftKhmer=/[\u1780-\u17ff]/.test(priorText)||hasKhmer&&['nk','nea','bot','card'].includes(l);
         if(key==='tea'&&r==='mix'&&people.has(rr)&&!l){
           const nextVerb=ws[i+3];
           w.question=nextVerb?.kind==='latin'&&['song','tver','ot','ort','min','ban','dg','yy','tv','jg'].includes(nextVerb.key);
@@ -3563,7 +3602,7 @@ function createReader(source,readings=null,defaults={}) {
           postChoice(w,l,r,ll,rr,atEnd,leftKhmer,priorText)||
           socialChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer)||
           contextualChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer,priorText,next)||
-          disguisedChoice(w,l,r,leftKhmer,hasKhmer)||learnedChoice(w,l,r,ll,rr,leftKhmer,hasKhmer);
+          disguisedChoice(w,l,r,leftKhmer,hasKhmer)||learnedChoice(w,l,r,ll,rr,leftKhmer,hasKhmer,word=>Boolean(readings?.english?.[word]?.free));
         const jit=['jit','jet','chet','chit','jitt'].includes(key);
         const want=['jg','jng','jhg','jong'].includes(key);
         const frame=englishFrame(ws,i,key,l,r,!leftKhmer&&!hasTabs);
@@ -3799,6 +3838,7 @@ function createReader(source,readings=null,defaults={}) {
           add('ស្រួល','review','Possibly at ease.');
           add('ស្រឡាញ់','review','Possibly love.');
         }
+        if(key==='ka'&&speaker.has(r))add('កាល','review','Possibly “when”, in the past.');
         if(key==='perk'){
           add('ផឹក','review','Possibly drinking in a social context.');
           add('ព្រឹក','review','Possible transposition of prek (morning).');
@@ -3855,6 +3895,8 @@ function createReader(source,readings=null,defaults={}) {
        !wholeWords.has(word)||amongEnglish.has(word)||batches.get(word).khmer)return false;
     const first=word.choices[0];
     if(directChoices.has(first)||first.dictionary||first.kind==='unknown')return true;
+    // What these two are in any Khmer sentence is a mere habit of the page, and a star is stronger.
+    if(['card','bot'].includes(word.key)&&first.text===word.raw)return true;
     if(first.kind!=='literal')return false;
     if(!alone.has(word.raw))alone.set(word.raw,read(word.raw)[0]?.choices?.[0].kind);
     return alone.get(word.raw)==='literal';
@@ -3889,7 +3931,11 @@ const proven=new Map([['b','បង'],['ng','ហ្នឹង'],['klang','ខ្�
 // whatever stood beside the word. See docs/DATA.md.
 const settled=new Map([['nh','ខ្ញុំ'],['oy','ឱ្យ'],['klg','ខ្លាំង'],['pler','ភ្លើ'],['neak','អ្នក'],['nek','អ្នក'],['nak','អ្នក'],['ngob','ងាប់'],['oun','អូន'],
   ['chob','ឈប់'],['ha','ហា'],['tix','តិច'],['dek','ដេក'],['kort','គាត់'],['mor','មក'],['lg','លេង'],['leng','លេង'],['lov','ឥឡូវ'],['tae','តែ'],['dae','ដែរ'],
-  ['kdmv','ក្តួយម៉ែវា'],['kdm','ក្តួយម៉ែ'],['kduy','ក្តួយ'],['jmr','ចុយម្រាយ'],['mea','ម៉ែ']]);
+  ['kdmv','ក្តួយម៉ែវា'],['kdm','ក្តួយម៉ែ'],['kduy','ក្តួយ'],['jmr','ចុយម្រាយ'],['mea','ម៉ែ'],
+  // Judged by two blind readers in 17 to 20 messages each, among those where the word still had dots.
+  ['ach','អាចម៍'],['jol','ចូល'],['som','សុំ'],['vai','វ៉ៃ'],['vaii','វ៉ៃ'],['dea','ដែរ'],['jm','ចុយម៉ាយ'],['kak','កាក'],['hah','ហា'],['has','ហាស'],
+  ['jkj','ចោកាចុយ'],['siem','សៀម'],['mray','ម្រាយ'],['sp','សំផឹង'],['min','មិន'],['mx','ម៉េច'],['mix','ម៉េច'],['yor','យក'],['ku','គូ'],['jern','ច្រើន'],
+  ['sit','សុទ្ធ'],['jas','ចាស់'],['ther','ធ្វើ']]);
 const units=words('chhnam chnam chnăm khae khe kae sapada sabda atit athit ngai tngai thngai maong mong mg nati vinati nak neak bal kon krub dorng dong dg years year months month weeks week days day hours hour mins min');
 // Three of them have another common sense in one place: ចុង (“end”) before a period of time, ពីរ (“two”) before what is
 // counted or at the end, and ទោស in an apology. There they keep their mark.
@@ -3904,10 +3950,16 @@ function elsewhere(word,row) {
   if(['neak','nek','nak'].includes(key))return ['nh','knh','b','o','oun','bong'].includes(l);
   if(key==='dae')return Boolean(r)&&!['te','teh','ot','hz','hx','ng','pg','tt','b','bong'].includes(r);
   if(key==='lov')return ['nh','knh','b','o','oun','bong'].includes(l)&&Boolean(r);
+  if(key==='som')return r==='jeang'||['leng','min'].includes(l);
+  if(key==='kak')return ['sday','yk','tinh'].includes(l)||r==='buy';
+  if(key==='mix')return r!=='ban';
+  if(key==='jas')return ['lg','leng'].includes(r);
+  if(key==='ther')return l==='ah';
+  if(key==='dea')return ['mer','merl','lg','tver','vai'].includes(r);
   return key==='ngob'?['srey','pros','lg'].includes(r):key==='klg'?['tv','tov','nv','nov','pi'].includes(l):false;
 }
 function provesRight(word,choice,row) {
-  if(choice.kind==='review'&&settled.get(word.key)===choice.text)return !elsewhere(word,row);
+  if(['review','swap'].includes(choice.kind)&&settled.get(word.key)===choice.text)return !elsewhere(word,row);
   if(choice.kind!=='review'||proven.get(word.key)!==choice.text||choice.reason!==kinds.review&&!choice.dictionary)return false;
   const i=row.words.indexOf(word),next=row.words[i+1]?.key;
   if(word.key==='jong')return !units.has(next);
@@ -3940,7 +3992,7 @@ function messageRows(parts) {
     if(!current){
       const prev=rows.at(-1);
       const join=Boolean(prev&&slash&&!blank);
-      current={line,speaker:'',parts:leading,words:[],flags:new Map(),hints:new Map(),
+      current={line,speaker:'',parts:leading,words:[],flags:new Map(),hints:new Map(),explained:new Set(),
         turn:rows.length+1,blank,marked:join||part.kind==='bullet'};
       if(join)prev.marked=true;
       if(join&&prev.line===line)prev.inline=current.inline=true;
@@ -4206,13 +4258,13 @@ function supportedReadings(row) {
       const left=reviewPairs.get(l+' '+v),right=reviewPairs.get(v+' '+r);
       const mark=why=>support.set(part,why);
       if(v==='ខ្ញុំ'&&(l||r)&&['nh','knh','nhom','khnom','knyom'].includes(part.key))
-        mark('First-person pronoun in Khmer. The alternatives differ in spelling.');
+        mark('The readings differ in spelling only.');
       else if(v==='ខ្ញុំ'&&['nh','knh'].includes(part.key)&&englishAt(i-1,'help')&&ll==='ថា')
         mark('An English verb in reported speech followed by a Khmer pronoun.');
       else if(v==='ណា'&&englishAt(i-1,'staff')&&r==='ក្រៅ'&&rr==='ពី')
         mark('An exception following a reference to staff.');
       else if(v==='ឱ្យ'&&(l||r)&&['oy','aoy','ouy'].includes(part.key))
-        mark('The Khmer alternatives are spellings of the same verb.');
+        mark('The readings differ in spelling only.');
       else if(v==='អ្នក'&&['ឯង','ណា'].includes(r)&&
               (negativeWords.has(l)||['ខ្ញុំ','បង','អូន','ក៏','ចង់','នៅ','ធ្លាប់','នឹក','យើង','គេ','តែង'].includes(l)))
         continue; // Can also mean missing someone.
@@ -4373,7 +4425,10 @@ function reviewMessages(parts) {
       if(word.raw==='K'&&kind==='english')row.hints.set(word,selected(word).reason);
       const pending=!clue&&(kind==='unknown'||(kind==='literal'&&word.choices.length>1));
       if(pending)open++;
-      if(support.has(word))row.hints.set(word,support.get(word));
+      if(support.has(word)){
+        row.hints.set(word,support.get(word));
+        row.explained.add(word);
+      }
       else if(pending||checks.has(kind)&&!sure)row.flags.set(word,pending?'unresolved':'review');
       if(!row.speaker)continue;
       if(kind==='context'||(word.key==='job'&&kind==='review'&&text==='ចប់')){
@@ -4428,7 +4483,7 @@ function translationURL(text,target='en') {
   return url.href;
 }
 
-const list="# Informal Latin forms and possible readings, preferred first. Keep alternatives.\nb bong bng|បង\no oun oon|អូន អូ\np'on p'oun p'o pon|ប្អូន\nnh nhom knhom knh knhomh khnhom khnom knyom k'nh knhum knyum khnh khnhum nhum|ខ្ញុំ ញុំ\nanh arnh anhh|អញ\nhg haeng|ហែង\neng eg|ឯង\nke key|គេ\nkort kot|គាត់ កោត\nyg yerng yeung|យើង\npuok puk|ពួក ពុក\nvea via|វា\nneak nak nek|អ្នក នាក់ នឹក\nnk|នាក់ អ្នក នឹក\nmnek mnk mnak m'nak m'nek mneak m'neak|ម្នាក់\nmin mn|មិន\not ort|អត់\nte teh tee tehh|ទេ តែ\nmen|មែន មិន\nmean|មាន មែន\nkmen kmean k'mean|គ្មាន\nsom|សុំ សូម\nsoom|សូម សុំ\nkom|កុំ\nng|ហ្នឹង នឹង និង\nneng|នឹង ហ្នឹង និង\nnis nih|នេះ\nnus nuh|នោះ\nna|ណា ណា៎\nnah nahh|ណា ណាស់\nnas nassh|ណាស់\nmes|ម៉េះ\njam cham|ចាំ\nnv nov|នៅ\ntv tov|ទៅ\nmk mok|មក\ndel|ដែល\nder|ដែរ ដើរ\ndea dae|ដែរ ដែល\nta tah tahh tea tae|តែ តា ទា ទារ\ntha|ថា\njea chea|ជា\npi|ពី ពីរ\nmuy mouy muoy moy|មួយ\npir|ពីរ\nphg pg phong|ផង\nhx hz hy hery heuy haey heii hzey|ហើយ\ntt teat tiet|ទៀត\nttv|ទទួល\nje|ជេរ ចេះ\ndg deng|ដឹង\njes|ចេះ\nkit ket|គិត\njng jg jong chong jhg|ចង់ ចឹង\njeng jgng njeng|ចឹង\nban bn|បាន\nbek baek|បែក\nknea knr kn knia k'nea|គ្នា\njmuy jmouy j'muy cheamuoy|ជាមួយ\nsl srl slanh srolanh sralanh srlanh s'lanh s'rlanh|ស្រឡាញ់ ស្រលាញ់\nss songsa songsar|សង្សារ សង្សា\nsneh sne|ស្នេហ៍\nsneha|ស្នេហា\npd bdey|ប្តី\nprapon propon|ប្រពន្ធ\nsrey srei zei zeii|ស្រី\npros pozz pooz|ប្រុស\nmnus manus mnous m'nos m'nus|មនុស្ស\nkdey kdei|ក្តី\njit chet|ចិត្ត ជិត\njeet chit|ជិត ចិត្ត\nbsd besdong|បេះដូង\narom ahrom|អារម្មណ៍\nnik nirk neuk|នឹក\nsby sabay|សប្បាយ\nklg klang khlang klanh|ខ្លាំង កន្លែង\nlaor la'o l'or lor|ល្អ\nahkrk akrok|អាក្រក់\nsart saat sartt|ស្អាត\nkmas khmas|ខ្មាស\nklach khlach|ខ្លាច\nsdab sdap|ស្តាប់\ncher chue chhue chheu|ឈឺ ឈើ\njab|ចាប់\ndoch dch|ដូច\nserj serch|សើច\njanh|ចាញ់\nkbot k'bot|ក្បត់\nsmos|ស្មោះ\ntrong|ត្រង់\nyy niyeay|និយាយ យាយ\nbrab prab|ប្រាប់\npeak|ពាក្យ\nyol yl|យល់\nkae|កែ\ntver tveu tve|ធ្វើ\nmix mech mich|ម៉េច មិច\ns'ey sey|ស្អី\ney ei|អី\navey avei|អ្វី\notey|អត់អី\nber bae|បើ\noy aoy ouy|ឱ្យ អោយ ឲ្យ\ntrov trauv|ត្រូវ\nsomkhan|សំខាន់\ntorn|ទាន់\nterb|ទើប\nteang teng|ទាំង\nkrob|គ្រប់\nkran kron kroin|គ្រាន់\nkr kor|ក៏\nkrn|គ្រាន់\nsos|សោះ\nmenh minh|មិញ\nngai thngai tngai|ថ្ងៃ\nchnam chhnam|ឆ្នាំ\nchlong ch'log|ឆ្លង\nyub|យប់\npel|ពេល\nmun|មុន\nrol|រាល់\nkat|កាត់\ndol|ដល់\ntang|តាំង\ntmey thmey|ថ្មី\njas chas|ចាស់ ចាស\nja jah|ចាស ចា\nbat|បាត់ បាទ\nbaat|បាទ\nvinh vh vnh|វិញ\nrhot rhut|រហូត\nyu|យូរ\nlerng laeung|ឡើង\nmdg m'dg mdong mdng|ម្តង\ntix tic tik|តិច\nterk teuk tirk|ទឹក\nluy|លុយ ឡូយ\nloy|ឡូយ\ntinh|ទិញ\nkado|កាដូ\njay|ចាយ\nnham|ញ៉ាំ\nbay bai|បាយ\nmer merl meul|មើល\nrk rok|រក\nyk yok|យក\njenh chenh|ចេញ\njol|ចូល ចោល\njoal jorl|ចោល\njob|ចប់\nchob chhob chhop|ឈប់ ចប់\nlg leng|លេង លែង\nsov|សូវ\nos ors|អស់\npus prus|ព្រោះ\ndak|ដាក់\nmerng mg mgg|ម៉ង\nery euy|អើយ\nah|អា\nha|ហា\njren jrern chraen|ច្រើន\njok|ចុក\nkbea k'bea kbae|ក្បែរ\nklun khluon k'lun|ខ្លួន\nmuk|មុខ\ndai|ដៃ\nkan|កាន់\njivit chivit|ជីវិត\nrbos robos|របស់\nrg rhg rerng roeung|រឿង\nsangkhim songkhem|សង្ឃឹម\nsomnag|សំណាង\nlork lok|លោក\nlea|លា\nkomsot komsort|កម្សត់ កំសត់\nkoun kon|កូន\nplex plech|ភ្លេច\nkhernh khern|ឃើញ\njuk|ជក់\ntlob|ធ្លាប់\ntok tuk|ទុក ទឹក\nrom|រាំ\nsmun|ស្មាន\nkreng|ក្រែង\nlombak pbak|លំបាក\nkue|គឺ\nskol|ស្គាល់\njom|ចំ ចុម\npdol|ផ្តល់\nteam|ទាម\nsach|សាច់\nderm|ដើម\nter|តើ ធ្វើ\njarik|ចរិត\npek|ពេក\ntrim|ត្រឹម\nsrae|ស្រែ\ndach|ដាច់\nkhat|ខាត\nka|ការ\nklas|ខ្លះ\ndek|ដេក ដែក\nyum yom|យំ\nhort|ហត់\nlerk|លើក\npka phka|ផ្កា\nkhmer khmae|ខ្មែរ\nsousdey sousdei suosdei suosdey susdey susdei sursdey|សួស្តី\norkun akun awkun arkun rkun orkunh|អរគុណ\nsomtos somtus|សុំទោស\ntos tus|តោះ ទោស\nsur|សួរ\nsoksabay|សុខសប្បាយ\nsok|សុខ\nkonh|កូន\ntverka|ធ្វើការ\nsala|សាលា\nrean|រៀន\nderl|ដើរ\nsin|សិន\nkvol k'vol|ខ្វល់\nkhur|ខួរ\nlop|ឡប់\nk'dav|ក្តៅ\nhus|ហួស\nsang|សង់\nnorm|នាំ\nm'jas mjas|ម្ចាស់\nkompong|កំពុង\nsong|សង\nkhom|ខំ\nkhang|ខាង\nkmeng|ក្មេង\nbor|បើ\npibak|ពិបាក\npas|ប៉ះ\npit|ពិត\nk'dey|ក្តី\npreah|ព្រះ\nphnom|ភ្នំ\npenh|ពេញ\nmles m'les|ម្ល៉េះ\namm em|អេម\nchab|ចាប់\nkhoh khos khous khus|ខុស\nprak|ប្រាក់\ntnak|ថ្នាក់\nthork|ថោក\nteab|ទាប\nmon|មុន\nbaj|បាច់\nkrt|គាត់\nkur|គួរ\njbas|ច្បាស់\njang|ចង់ ចឹង\nmii mi|មី\nsoniya|សន្យា\nphub|ភព\nbompot|បំផុត\nacj ach|អាច\npot|ផុត\njut|ជិត\nt'nam|ថ្នាំ\nromperng|រំពឹង\nkhok|ខក\npdas|ផ្តាស\npin|ប៉ុណ្ណ\nk'jas|ខ្ជិល\nlov lv|ឥឡូវ\nman|ម៉ាន មាន\nmort|មាត់\nkhan|ខាន ខាន់\nrab|រាប់\njnern j'nern j'nen jnen|ច្រណែន\nl'mom|ល្មម\ndoy|ដោយ\nlors|លាស់\ns'mapheab|សមត្ថភាព\nkam|កម្ម\nbei|បី\nmjes|ម្ចាស់\nkal|កាល\nddel|ដដែល\nberk|បើក\npo|ពូ ពណ៌\nkag|ខាង\nlhot|រហូត\nposs|ផុស\nmos|មក តោះ\nbos|របស់ បោះ\njek|ចែក\nnaa|ណា\nahh|អា\nters|ទើស\nnha|ណា\nphsar|ផ្សារ\nsrok|ស្រុក\nphteah pteah|ផ្ទះ\nleang|លាង\nlech|លិច\nkrom|ក្រោម\nler|លើ\ntam|តាម\nyang|យ៉ាង\nkromom|ក្រមុំ\nreakreay|រីករាយ\ntngay thngay|ថ្ងៃ ងាយ\nthmei|ថ្មី\nprohel|ប្រហែល\npram|ប្រាំ\npii|ពីរ ពី\ntovna|ទៅណា\nkleang|ឃ្លាន\nchamreab chumreap|ជម្រាប\nsuo sua|សួរ\nmday|ម្តាយ\nmae|ម៉ែ\nthlai|ថ្លៃ\nmchass|ម្ចាស់\nmeen|មាន\nteav|ទាវ\nsros|ស្រស់\nphnek|ភ្នែក\nsomros|សម្រស់\nnea|នាក់ អ្នក\nsrolang|ស្រឡាញ់\nneang|នាង\nkamlang|កម្លាំង\nromvong|រាំវង់\npleng|ភ្លេង\nsomrab samrab|សម្រាប់\nleuk|លើក\nkhg|ខឹង\nsrolagn|ស្រឡាញ់\njoljet|ចូលចិត្ត\nsdey|ស្តី\ntrv|ត្រូវ\nbork|បោក\npnhek|ភ្នែក\njitt|ចិត្ត ជិត\nnikk|នឹក\njobb|ចប់\nngg|ហ្នឹង នឹង\nlenag|លែង លេង\ntors|ទោះ\norr|ឬ\nphum|ភូមិ\nsangkhum|សង្គម\nsoksabai|សុខសប្បាយ\nmosna|មកណា\nkmg|ក្មេង\nsngat s'ngat|ស្ងាត់\nsneah|ស្នេហ៍\nngay|ថ្ងៃ\nchamoy|ជាមួយ\nderm3|ដើម្បី\nla3|ល្បី\nngay2|ងាយៗ\navai²|អ្វីៗ\nsok2|សុខៗ\nmdg²|ម្ដងៗ\nklang²|ខ្លាំងៗ\nsee|ស៊ី\nyear|យារ\n\n# Everyday writing and additional spelling variants\nvai vaii|វ៉ៃ វាយ\nemm|អេម\nbot|បទ បត់\npirus pirous piros pirors|ពិរោះ ពីរោះ\nmor|មក\nmak|ម៉ាក់\njos joh choh|ចុះ\njeang|ជាង\ndue|ឌឺ\nkert koet|កើត\nngob ngub|ងាប់ ងប់\nkob kop|កប់\nma|ម៉ា\nmong maong|ម៉ោង\npu|ពូ\nbak|បាក់ បែក\nbach|បាច់\nhav|ហៅ\nther|ធ្វើ ថែ\nsava|សាវា\nsahav|សាហាវ\njak|ចាក់\nthunh tunh|ធុញ\nsot|សុទ្ធ\nkroy k'roy|ក្រោយ\nhean|ហ៊ាន\nkuy ngkuy ngguy|អង្គុយ\npa|ប៉ា\nthom|ធំ\nbit|បិទ\nlern|លឿន\nkbal kabal|ក្បាល\nkrr|ក៏\nmarn ponman p'man bonman|ប៉ុន្មាន\ntleak|ធ្លាក់\norn|អន់\nsteav|ស្ទាវ\nros|រស់\ndng|ដឹង ដង\nlue|ឮ\nti|ទី\nkrav|ក្រៅ\njorn|ជាន់\nlmom la'mm|ល្មម\npean|ពាន\nsml|សម្លាញ់\nknong knung|ក្នុង ខ្នង\njuy chuoy jouy|ជួយ\ntnam|ថ្នាំ\nkach|កាច កាច់\nkperm|ខ្ពើម\nkdav|ក្តៅ\nsrul sruol|ស្រួល\nngeay|ងាយ\nduch doj|ដូច\njet|ចិត្ត ជិត\njeat|ជាតិ\narch|អាច\njorb|ជាប់\nsak|សាក\npseng p'seng phseng ph'seng|ផ្សេង\nyi yii|យី\nsmer|ស្មើ\ntmd|ធម្មតា\nkeang|គាំង\nsman|ស្មាន\nnos|នោះ\nsday|ស្តាយ\njis jih chih|ជិះ\nluch|លួច\nreang|រាង រាំង\nsen|សិន សែន\nmit|មិត្ត\nchkut ch'kut|ឆ្កួត\nkg keng keg|គេង\nlers|លើស\njae|ចែ\ntnom|ថ្នម\njub jurb joup choub|ជួប\nbg|បង\nlek|លេខ\nkohok ko'hrk|កុហក\npng|ផង\neka ek'ka|ឯកា\nsn'ya sonya|សន្យា\nsm'rab somrap|សម្រាប់\ns'ob saob s'orb|ស្អប់\nsnae|ស្នេហ៍\nteanh|ទាញ\nchm chhmoh|ឈ្មោះ\nr'beab beab|របៀប\nlob|ឡប់\nkhor|ខោ\nm'sel|ម្សិល\nneaty neati|នាទី\nknom|ខ្ញុំ\nni'yy|និយាយ\nb'rtes brotes prates|ប្រទេស\np'leam|ភ្លាម\nk'vas kvas|ខ្វះ\nsarpheap|សារភាព\nteveda|ទេវតា\np'nher phner|ផ្ញើ\nchor|ឈរ\nk'dal|កណ្តាល\nkea|គេ\nloar|ល្អ\np'ros prous|ព្រោះ\nyul|យល់\nbros|ប្រុស\nyob|យប់\nchher|ឈឺ\njerjeak|ជឿជាក់\nyert yeut|យឺត\nrorb|រាប់\npheap|ភាព\ntevr thver thveu|ធ្វើ\nchhery|ឈ្លើយ\npherk phik|ផឹក\nker|គឺ\nlery|ឡើយ\nral roal|រាល់\ntrem trerm|ត្រឹម\npon'na|ប៉ុណ្ណា\nbat'borng|បាត់បង់\njom'nus|ជំនួស\nkon'laeng kanleng|កន្លែង\nk'jil kjel|ខ្ជិល\nloung|លួង\nbn'tic bantech bontech|បន្តិច\nk'pus|ខ្ពស់\nbarom|បារម្ភ\ndael|ដែល\ns'than|ស្ថាន\nbeb|បែប\na'nit ahnit|អាណិត\nsom'daeng|សម្តែង\nrer|ឬ\ndory|ដោយ\ntrorng|ត្រង់\naveyavey|អ្វីៗ\nteang'os|ទាំងអស់\ntapea t'pea|តាប៉ែ\nbr'hel|ប្រហែល\njerern jreun chreun|ច្រើន\njerng|ជើង\nthlorb t'lorb|ធ្លាប់\nsorng'kherm|សង្ឃឹម\nkurt|គិត\npon'tae pontae|ប៉ុន្តែ\nokun|អរគុណ\nsom'rach|សម្រេច\nkhlun|ខ្លួន\njrers|ជ្រើស\nrers|រើស\noit|ឥត\nhoy houy|ហើយ\nnung|នឹង និង ហ្នឹង\nkar|ការ\ntich tij|តិច\nkhlah|ខ្លះ\nphlov|ផ្លូវ\nlan|ឡាន\nrong|រង់ រោង\nroup|រូប\nelov eylov|ឥឡូវ\nrork|រក\nrovol|រវល់\nkhet|ខេត្ត\nmien|មាន\nthlay tlay tlai|ថ្លៃ\nchol|ចូល\njoun jun choun|ជូន\nniam nyam|ញ៉ាំ\nriel|រៀល\nchnganh chhangh|ឆ្ងាញ់\nrien|រៀន\nsomrak|សម្រាក\nsabbay sabaay sbay|សប្បាយ\nmern|ម៉ឺន\npoun b'orun|ប្អូន\nknear|គ្នា\ntomner|ទំនេរ\ntotoul|ទទួល\nngear|ងារ\nrueong|រឿង\nrohot|រហូត\nartit|អាទិត្យ\nsdei|ស្តី\npdey|ប្តី\ntgnai|ថ្ងៃ\nphgneu|ផ្ញើ\nreab|រៀប\nkernh|ឃើញ\norb|អោប\nvil|វិល\nlung|លង់\ntherb|ថើប\nslooy sloy|ស្លុយ\ndos|ដោះ\nsray|ស្រាយ\ntrom|ទ្រាំ\nkouch|ខូច\njig jeg|ចឹង\nsnehah|ស្នេហ៍\nahn|អញ\nkmek|ក្មេក\nt'neay|ទំនាយ\nk'hay|ក្រហាយ\nkneat|គ្នា\npler ppler|ភ្លើ ភ្លឺ\nkoat|គាត់\nkomnert|កំណើត\nkru|គ្រូ\nyey|និយាយ យាយ\nkak|កាក កាក់\n\n# Conversational spellings and possible English overlaps\njpeak jpek jompeak|ជំពាក់\ntdel|ដដែល ដែល\nkun|គុណ គុន\nov|ឪ\nsmak|ស្ម័គ្រ\nprom|ព្រម ព្រំ\npkhoch|បង្ខូច\nchmus|ឈ្មោះ\ndgg|ដឹង\nmenn|មែន\nperl|ពេល\nsit|សិទ្ធិ\npyul|ពន្យល់\nvhin|វិញ\nchlus chhlos|ឈ្លោះ\nbab|បាប\ntear|ទារ\nkjey|ខ្ចី\nbanh|បាញ់\ntgaii|ថ្ងៃ\ntpea|តាប៉ែ\nles|លេស\ntbung|ដំបូង ត្បូង\npleam|ភ្លាម\nbrb|ប្រាប់\nprer|ប្រើ\nkagea|ការងារ\nprek|ព្រឹក ព្រែក\nchambab|ចំបាប់\nkruosa|គ្រួសារ\nchran|ច្រើន ច្រាន\nnerk|នឹក\nmej|ម៉េច\njnus|ជំនួស\njrik jarek j'rerk|ចរិត\nkhoch|ខូច\nchkae chkea jkae jkea|ឆ្កែ\nthoak thouk thouck|ថោក\npnek|ភ្នែក\nsomdey|សម្តី\nt'tul|ទទួល\ntom'da|ធម្មតា\nk'dor kdor|ក្ត\nmban|មិនបាន\nklean|ឃ្លាន\nlbeab|របៀប\nsneaha|ស្នេហា\nchkout|ឆ្កួត\nsdeang|ស្រដៀង\ntomne|ទំនេរ\njoch|ចុច\narn|អាន\ntrung|ទ្រូង ត្រង់\nkeu|គឺ\nruch ruj|រួច\nl'mob|ល្មោភ\nptos ptus p'tus|បន្ទោស ផ្ទុះ\nnhea|ញ៉ែ\nhyy|ហើយ\nkloun|ខ្លួន\nayuk|អាយុ\ntomada|ធម្មតា\npkhom|បង្ខំ\nsomnur|សំណួរ\nsongkherm|សង្ឃឹម\nsompeat|សម្ពាធ\ndoysa|ដោយសារ\njlom|ច្រឡំ\nromkhan|រំខាន\nsorb|សព្វ\nk'pleang kpleang|កំផ្លៀង\nplerng phlerng|ភ្លើង\nngit ngongit|ងងឹត\nniyey|និយាយ\nkapit|ការពិត\nnhm|ខ្ញុំ ញ៉ាំ\nkmert|ក្មើត\nl'ngung lngung lngong|ល្ងង់\ntamdan|តាមដាន\nsongsai|សង្ស័យ\nphey phei|ភ័យ\nchgol|ឆ្ងល់\nsmai|សម័យ\npkan|ប្រកាន់\ndenh|ដេញ\ns'ser|សរសើរ\nmkal|ម្កាល\ntenh|ទិញ\nplov|ផ្លូវ\nngeak|ងាក\nnguy|ងងុយ\nobsok|អផ្សុក\ntmenh|ធ្មេញ\njnam|ឆ្នាំ\nklorng|កន្លង\nkangea|ការងារ\ntlorb|ធ្លាប់\nkrop|គ្រប់\nchhkuot|ឆ្កួត\ns'ouy|ស្អុយ\ntongver tungver|ទង្វើ\njrek|ចរិត\np'korb|ផ្គាប់\nrouch|រួច\nlmorm|ល្មម\ndauch|ដូច\njoljit|ចូលចិត្ត\nklaj|ខ្លាច\nplaek|ប្លែក\nmukh|មុខ\nsomleng|សំឡេង\npdom|ផ្តុំ\nsom3|សូម្បី\np'kut|ប្រកួត\nch'loy|ឆ្លើយ\nsmarn|ស្មាន\nrompherb|រំភើប\nm'ngaii|មួយថ្ងៃ\npkae|ពូកែ\nttul|ទទួល\nkhlaj|ខ្លាច\ntoch|តូច\nnneak|នាក់\nchir|ឈឺ\nbomphot|បំផុត\nthlob|ធ្លាប់\npyat|ប្រយ័ត្ន\nkapea|ការពារ\nvenh|វិញ\nsverng|ស្រវឹង\nl'geach|ល្ងាច\nmoang|ម៉ោង\nkpeas|ក្រពះ\nkbt|ក្បត់\ndombog|ដំបូង\nahpov|អាពៅ\nahbong|អាបង\nsnpjit snbjit|សំណព្វចិត្ត\nsnpbesd snpbsd|សំណព្វបេះដូង\nkomhoch|កំហូច\nvelea|វេលា\nngerb|ងើប\ntongvel|ទង្វើ\nkomhos|កំហុស\nsorser|សរសើរ\nk'pong|កំពុង\ntortoul|ទទួល\njoub|ជួប\nsngeam|ស្ងៀម\nchngol|ឆ្ងល់\nmngai|មួយថ្ងៃ\nkomdor|កំដរ\nsokpeab|សុខភាព\njngue|ជំងឺ\nbropun|ប្រពន្ធ\nsnya|សន្យា\nj'rul|ជ្រុល\nkdeysalnh|ក្តីស្រឡាញ់\nm'dea mdea mdel|មិនដែល\nakrk|អាក្រក់\nch'ma|ឆ្មា\nsomvor|សុំអង្វរ\nkleng|កន្លែង\nkmeang|ក្មេង\nngorb|ងាប់\ndomlei|តម្លៃ\noukas|ឱកាស\nserng|សឹង\nl'hong|ល្ហុង\nm'hub|ម្ហូប\nthgai|ថ្ងៃ\nchganh|ឆ្ងាញ់\nchlat|ឆ្លាត\npukea|ពូកែ\nchhkut|ឆ្កួត\nson'ya|សន្យា\nsakpheab|សភាព\nsondan|សន្តាន\npeakdav|ពាក់កណ្តាល\nsdach|ស្តេច\nchlous chlos|ឈ្លោះ\nlhut|រហូត\nkner|គ្នា\ntvr tvrr|ធ្វើ\nchb|ឈប់ ចប់\ndle|ដែល ដែរ\ndhg|ដឹង\ndorysa|ដោយសារ\n";
+const list="# Informal Latin forms and possible readings, preferred first. Keep alternatives.\nb bong bng|បង\no oun oon|អូន អូ\np'on p'oun p'o pon|ប្អូន\nnh nhom knhom knh knhomh khnhom khnom knyom k'nh knhum knyum khnh khnhum nhum|ខ្ញុំ ញុំ\nanh arnh anhh|អញ\nhg haeng|ហែង\neng eg|ឯង\nke key|គេ\nkort kot|គាត់ កោត\nyg yerng yeung|យើង\npuok puk|ពួក ពុក\nvea via|វា\nneak nak nek|អ្នក នាក់ នឹក\nnk|នាក់ អ្នក នឹក\nmnek mnk mnak m'nak m'nek mneak m'neak|ម្នាក់\nmin mn|មិន\not ort|អត់\nte teh tee tehh|ទេ តែ\nmen|មែន មិន\nmean|មាន មែន\nkmen kmean k'mean|គ្មាន\nsom|សុំ សូម\nsoom|សូម សុំ\nkom|កុំ\nng|ហ្នឹង នឹង និង\nneng|នឹង ហ្នឹង និង\nnis nih|នេះ\nnus nuh|នោះ\nna|ណា ណា៎\nnah nahh|ណា ណាស់\nnas nassh|ណាស់\nmes|ម៉េះ\njam cham|ចាំ\nnv nov|នៅ\ntv tov|ទៅ\nmk mok mao|មក\ndel|ដែល\nder|ដែរ ដើរ\ndea dae|ដែរ ដែល\nta tah tahh tea tae|តែ តា ទា ទារ\ntha|ថា\njea chea|ជា\npi|ពី ពីរ\nmuy mouy muoy moy|មួយ\npir|ពីរ\nphg pg phong|ផង\nhx hz hy hery heuy haey heii hzey|ហើយ\ntt teat tiet|ទៀត\nttv|ទទួល\nje|ជេរ ចេះ\ndg deng|ដឹង\njes|ចេះ\nkit ket|គិត\njng jg jong chong jhg|ចង់ ចឹង\njeng jgng njeng|ចឹង\nban bn|បាន\nbek baek|បែក\nknea knr kn knia k'nea|គ្នា\njmuy jmouy j'muy cheamuoy|ជាមួយ\nsl srl slanh srolanh sralanh srlanh s'lanh s'rlanh|ស្រឡាញ់ ស្រលាញ់\nss songsa songsar|សង្សារ សង្សា\nsneh sne|ស្នេហ៍\nsneha|ស្នេហា\npd bdey|ប្តី\nprapon propon|ប្រពន្ធ\nsrey srei zei zeii|ស្រី\npros pozz pooz poz|ប្រុស\nmnus manus mnous m'nos m'nus|មនុស្ស\nkdey kdei|ក្តី\njit chet|ចិត្ត ជិត\njeet chit|ជិត ចិត្ត\nbsd besdong|បេះដូង\narom ahrom|អារម្មណ៍\nnik nirk neuk|នឹក\nsby sabay|សប្បាយ\nklg klang khlang klanh|ខ្លាំង កន្លែង\nlaor la'o l'or lor|ល្អ\nahkrk akrok|អាក្រក់\nsart saat sartt|ស្អាត\nkmas khmas|ខ្មាស\nklach khlach|ខ្លាច\nsdab sdap|ស្តាប់\ncher chue chhue chheu|ឈឺ ឈើ\njab|ចាប់\ndoch dch|ដូច\nserj serch|សើច\njanh|ចាញ់\nkbot k'bot|ក្បត់\nsmos|ស្មោះ\ntrong|ត្រង់\nyy niyeay|និយាយ យាយ\nbrab prab|ប្រាប់\npeak|ពាក្យ\nyol yl|យល់\nkae|កែ\ntver tveu tve|ធ្វើ\nmix mech mich|ម៉េច មិច\ns'ey sey|ស្អី\ney ei|អី\navey avei|អ្វី\notey|អត់អី\nber bae|បើ\noy aoy ouy|ឱ្យ អោយ ឲ្យ\ntrov trauv|ត្រូវ\nsomkhan|សំខាន់\ntorn|ទាន់\nterb|ទើប\nteang teng|ទាំង\nkrob|គ្រប់\nkran kron kroin|គ្រាន់\nkr kor|ក៏\nkrn|គ្រាន់\nsos|សោះ\nmenh minh|មិញ\nngai thngai tngai|ថ្ងៃ\nchnam chhnam|ឆ្នាំ\nchlong ch'log|ឆ្លង\nyub|យប់\npel|ពេល\nmun|មុន\nrol|រាល់\nkat|កាត់\ndol|ដល់\ntang|តាំង\ntmey thmey|ថ្មី\njas chas|ចាស់ ចាស\nja jah|ចាស ចា\nbat|បាត់ បាទ\nbaat|បាទ\nvinh vh vnh|វិញ\nrhot rhut|រហូត\nyu|យូរ\nlerng laeung|ឡើង\nmdg m'dg mdong mdng|ម្តង\ntix tic tik|តិច\nterk teuk tirk|ទឹក\nluy|លុយ ឡូយ\nloy|ឡូយ\ntinh|ទិញ\nkado|កាដូ\njay|ចាយ\nnham|ញ៉ាំ\nbay bai|បាយ\nmer merl meul|មើល\nrk rok|រក\nyk yok|យក\njenh chenh jinh|ចេញ\njol|ចូល ចោល\njoal jorl|ចោល\njob|ចប់\nchob chhob chhop|ឈប់ ចប់\nlg leng|លេង លែង\nsov|សូវ\nos ors|អស់\npus prus|ព្រោះ\ndak|ដាក់\nmerng mg mgg|ម៉ង\nery euy|អើយ\nah|អា\nha|ហា\njren jrern chraen chern|ច្រើន\njok|ចុក\nkbea k'bea kbae|ក្បែរ\nklun khluon k'lun|ខ្លួន\nmuk|មុខ\ndai|ដៃ\nkan|កាន់\njivit chivit|ជីវិត\nrbos robos|របស់\nrg rhg rerng roeung|រឿង\nsangkhim songkhem|សង្ឃឹម\nsomnag|សំណាង\nlork lok|លោក\nlea|លា\nkomsot komsort|កម្សត់ កំសត់\nkoun kon|កូន\nplex plech|ភ្លេច\nkhernh khern|ឃើញ\njuk|ជក់\ntlob|ធ្លាប់\ntok tuk|ទុក ទឹក\nrom|រាំ\nsmun|ស្មាន\nkreng|ក្រែង\nlombak pbak|លំបាក\nkue|គឺ\nskol skorl|ស្គាល់\njom|ចំ ចុម\npdol|ផ្តល់\nteam|ទាម\nsach|សាច់\nderm|ដើម\nter|តើ ធ្វើ\njarik|ចរិត\npek|ពេក\ntrim|ត្រឹម\nsrae|ស្រែ\ndach daj|ដាច់\nkhat|ខាត\nka|ការ\nklas|ខ្លះ\ndek|ដេក ដែក\nyum yom|យំ\nhort|ហត់\nlerk|លើក\npka phka|ផ្កា\nkhmer khmae|ខ្មែរ\nsousdey sousdei suosdei suosdey susdey susdei sursdey|សួស្តី\norkun akun awkun arkun rkun orkunh|អរគុណ\nsomtos somtus|សុំទោស\ntos tus|តោះ ទោស\nsur|សួរ\nsoksabay|សុខសប្បាយ\nsok|សុខ\nkonh|កូន\ntverka|ធ្វើការ\nsala|សាលា\nrean|រៀន\nderl|ដើរ\nsin|សិន\nkvol k'vol|ខ្វល់\nkhur|ខួរ\nlop|ឡប់\nk'dav|ក្តៅ\nhus|ហួស\nsang|សង់\nnorm|នាំ\nm'jas mjas|ម្ចាស់\nkompong|កំពុង\nsong|សង\nkhom|ខំ\nkhang|ខាង\nkmeng|ក្មេង\nbor|បើ\npibak|ពិបាក\npas|ប៉ះ\npit|ពិត\nk'dey|ក្តី\npreah|ព្រះ\nphnom|ភ្នំ\npenh|ពេញ\nmles m'les|ម្ល៉េះ\namm em|អេម\nchab|ចាប់\nkhoh khos khous khus|ខុស\nprak|ប្រាក់\ntnak|ថ្នាក់\nthork|ថោក\nteab|ទាប\nmon|មុន\nbaj|បាច់\nkrt|គាត់\nkur|គួរ\njbas|ច្បាស់\njang|ចង់ ចឹង\nmii mi|មី\nsoniya|សន្យា\nphub|ភព\nbompot|បំផុត\nacj ach|អាច\npot|ផុត\njut|ជិត\nt'nam|ថ្នាំ\nromperng|រំពឹង\nkhok|ខក\npdas|ផ្តាស\npin|ប៉ុណ្ណ\nk'jas kjil|ខ្ជិល\nlov lv|ឥឡូវ\nman|ម៉ាន មាន\nmort|មាត់\nkhan|ខាន ខាន់\nrab|រាប់\njnern j'nern j'nen jnen|ច្រណែន\nl'mom|ល្មម\ndoy|ដោយ\nlors|លាស់\ns'mapheab|សមត្ថភាព\nkam|កម្ម\nbei|បី\nmjes|ម្ចាស់\nkal|កាល\nddel|ដដែល\nberk|បើក\npo|ពូ ពណ៌\nkag|ខាង\nlhot|រហូត\nposs|ផុស\nmos|មក តោះ\nbos|របស់ បោះ\njek|ចែក\nnaa|ណា\nahh|អា\nters|ទើស\nnha|ណា\nphsar|ផ្សារ\nsrok|ស្រុក\nphteah pteah|ផ្ទះ\nleang|លាង\nlech|លិច\nkrom|ក្រោម\nler|លើ\ntam|តាម\nyang|យ៉ាង\nkromom|ក្រមុំ\nreakreay|រីករាយ\ntngay thngay|ថ្ងៃ ងាយ\nthmei|ថ្មី\nprohel|ប្រហែល\npram|ប្រាំ\npii|ពីរ ពី\ntovna|ទៅណា\nkleang|ឃ្លាន\nchamreab chumreap|ជម្រាប\nsuo sua|សួរ\nmday|ម្តាយ\nmae|ម៉ែ\nthlai|ថ្លៃ\nmchass|ម្ចាស់\nmeen|មាន\nteav|ទាវ\nsros|ស្រស់\nphnek|ភ្នែក\nsomros|សម្រស់\nnea|នាក់ អ្នក\nsrolang|ស្រឡាញ់\nneang|នាង\nkamlang|កម្លាំង\nromvong|រាំវង់\npleng|ភ្លេង\nsomrab samrab|សម្រាប់\nleuk|លើក\nkhg|ខឹង\nsrolagn|ស្រឡាញ់\njoljet|ចូលចិត្ត\nsdey|ស្តី\ntrv|ត្រូវ\nbork|បោក\npnhek|ភ្នែក\njitt|ចិត្ត ជិត\nnikk|នឹក\njobb|ចប់\nngg|ហ្នឹង នឹង\nlenag|លែង លេង\ntors|ទោះ\norr|ឬ\nphum|ភូមិ\nsangkhum|សង្គម\nsoksabai|សុខសប្បាយ\nmosna|មកណា\nkmg|ក្មេង\nsngat s'ngat|ស្ងាត់\nsneah|ស្នេហ៍\nngay|ថ្ងៃ\nchamoy|ជាមួយ\nderm3|ដើម្បី\nla3|ល្បី\nngay2|ងាយៗ\navai²|អ្វីៗ\nsok2|សុខៗ\nmdg²|ម្ដងៗ\nklang²|ខ្លាំងៗ\nsee|ស៊ី\nyear|យារ\n\n# Everyday writing and additional spelling variants\nvai vaii|វ៉ៃ វាយ\nemm|អេម\nbot|បទ បត់\npirus pirous piros pirors|ពិរោះ ពីរោះ\nmor|មក\nmak|ម៉ាក់\njos joh choh|ចុះ\njeang|ជាង\ndue deu|ឌឺ\nkert koet|កើត\nngob ngub|ងាប់ ងប់\nkob kop|កប់\nma|ម៉ា\nmong maong|ម៉ោង\npu|ពូ\nbak|បាក់ បែក\nbach|បាច់\nhav|ហៅ\nther|ធ្វើ ថែ\nsava|សាវា\nsahav|សាហាវ\njak|ចាក់\nthunh tunh|ធុញ\nsot|សុទ្ធ\nkroy k'roy|ក្រោយ\nhean|ហ៊ាន\nkuy ngkuy ngguy|អង្គុយ\npa|ប៉ា\nthom|ធំ\nbit|បិទ\nlern|លឿន\nkbal kabal|ក្បាល\nkrr|ក៏\nmarn ponman p'man bonman|ប៉ុន្មាន\ntleak|ធ្លាក់\norn|អន់\nsteav|ស្ទាវ\nros|រស់\ndng|ដឹង ដង\nlue|ឮ\nti|ទី\nkrav|ក្រៅ\njorn|ជាន់\nlmom la'mm|ល្មម\npean|ពាន\nsml|សម្លាញ់\nknong knung|ក្នុង ខ្នង\njuy chuoy jouy|ជួយ\ntnam|ថ្នាំ\nkach|កាច កាច់\nkperm|ខ្ពើម\nkdav|ក្តៅ\nsrul sruol|ស្រួល\nngeay|ងាយ\nduch doj|ដូច\njet|ចិត្ត ជិត\njeat|ជាតិ\narch|អាច\njorb|ជាប់\nsak|សាក\npseng p'seng phseng ph'seng|ផ្សេង\nyi yii|យី\nsmer|ស្មើ\ntmd|ធម្មតា\nkeang|គាំង\nsman|ស្មាន\nnos|នោះ\nsday|ស្តាយ\njis jih chih|ជិះ\nluch|លួច\nreang|រាង រាំង\nsen|សិន សែន\nmit|មិត្ត\nchkut ch'kut|ឆ្កួត\nkg keng keg|គេង\nlers|លើស\njae|ចែ\ntnom|ថ្នម\njub jurb joup choub|ជួប\nbg|បង\nlek|លេខ\nkohok ko'hrk|កុហក\npng|ផង\neka ek'ka|ឯកា\nsn'ya sonya|សន្យា\nsm'rab somrap|សម្រាប់\ns'ob saob s'orb|ស្អប់\nsnae|ស្នេហ៍\nteanh|ទាញ\nchm chhmoh|ឈ្មោះ\nr'beab beab|របៀប\nlob|ឡប់\nkhor|ខោ\nm'sel|ម្សិល\nneaty neati|នាទី\nknom|ខ្ញុំ\nni'yy|និយាយ\nb'rtes brotes prates ptes|ប្រទេស\np'leam|ភ្លាម\nk'vas kvas|ខ្វះ\nsarpheap|សារភាព\nteveda|ទេវតា\np'nher phner|ផ្ញើ\nchor|ឈរ\nk'dal|កណ្តាល\nkea|គេ\nloar|ល្អ\np'ros prous|ព្រោះ\nyul|យល់\nbros|ប្រុស\nyob|យប់\nchher|ឈឺ\njerjeak|ជឿជាក់\nyert yeut|យឺត\nrorb|រាប់\npheap|ភាព\ntevr thver thveu|ធ្វើ\nchhery|ឈ្លើយ\npherk phik|ផឹក\nker|គឺ\nlery|ឡើយ\nral roal|រាល់\ntrem trerm|ត្រឹម\npon'na|ប៉ុណ្ណា\nbat'borng|បាត់បង់\njom'nus|ជំនួស\nkon'laeng kanleng|កន្លែង\nk'jil kjel|ខ្ជិល\nloung|លួង\nbn'tic bantech bontech|បន្តិច\nk'pus|ខ្ពស់\nbarom|បារម្ភ\ndael|ដែល\ns'than|ស្ថាន\nbeb|បែប\na'nit ahnit anit|អាណិត\nsom'daeng|សម្តែង\nrer|ឬ\ndory|ដោយ\ntrorng|ត្រង់\naveyavey|អ្វីៗ\nteang'os|ទាំងអស់\ntapea t'pea|តាប៉ែ\nbr'hel|ប្រហែល\njerern jreun chreun|ច្រើន\njerng|ជើង\nthlorb t'lorb|ធ្លាប់\nsorng'kherm|សង្ឃឹម\nkurt|គិត\npon'tae pontae|ប៉ុន្តែ\nokun|អរគុណ\nsom'rach|សម្រេច\nkhlun|ខ្លួន\njrers|ជ្រើស\nrers|រើស\noit|ឥត\nhoy houy|ហើយ\nnung|នឹង និង ហ្នឹង\nkar|ការ\ntich tij|តិច\nkhlah|ខ្លះ\nphlov|ផ្លូវ\nlan|ឡាន\nrong|រង់ រោង\nroup|រូប\nelov eylov|ឥឡូវ\nrork|រក\nrovol|រវល់\nkhet|ខេត្ត\nmien|មាន\nthlay tlay tlai|ថ្លៃ\nchol|ចូល\njoun jun choun|ជូន\nniam nyam|ញ៉ាំ\nriel|រៀល\nchnganh chhangh|ឆ្ងាញ់\nrien|រៀន\nsomrak|សម្រាក\nsabbay sabaay sbay|សប្បាយ\nmern|ម៉ឺន\npoun b'orun|ប្អូន\nknear|គ្នា\ntomner|ទំនេរ\ntotoul|ទទួល\nngear|ងារ\nrueong|រឿង\nrohot|រហូត\nartit|អាទិត្យ\nsdei|ស្តី\npdey|ប្តី\ntgnai|ថ្ងៃ\nphgneu|ផ្ញើ\nreab|រៀប\nkernh|ឃើញ\norb|អោប\nvil|វិល\nlung|លង់\ntherb|ថើប\nslooy sloy|ស្លុយ\ndos|ដោះ\nsray|ស្រាយ\ntrom|ទ្រាំ\nkouch|ខូច\njig jeg|ចឹង\nsnehah|ស្នេហ៍\nahn|អញ\nkmek|ក្មេក\nt'neay|ទំនាយ\nk'hay|ក្រហាយ\nkneat|គ្នា\npler ppler|ភ្លើ ភ្លឺ\nkoat|គាត់\nkomnert|កំណើត\nkru|គ្រូ\nyey|និយាយ យាយ\nkak|កាក កាក់\n\n# Conversational spellings and possible English overlaps\njpeak jpek jompeak|ជំពាក់\ntdel|ដដែល ដែល\nkun|គុណ គុន\nov|ឪ\nsmak|ស្ម័គ្រ\nprom|ព្រម ព្រំ\npkhoch|បង្ខូច\nchmus|ឈ្មោះ\ndgg|ដឹង\nmenn|មែន\nperl|ពេល\nsit|សិទ្ធិ\npyul|ពន្យល់\nvhin|វិញ\nchlus chhlos|ឈ្លោះ\nbab|បាប\ntear|ទារ\nkjey|ខ្ចី\nbanh|បាញ់\ntgaii|ថ្ងៃ\ntpea|តាប៉ែ\nles|លេស\ntbung tbong|ដំបូង ត្បូង\npleam|ភ្លាម\nbrb|ប្រាប់\nprer|ប្រើ\nkagea|ការងារ\nprek|ព្រឹក ព្រែក\nchambab|ចំបាប់\nkruosa|គ្រួសារ\nchran|ច្រើន ច្រាន\nnerk|នឹក\nmej|ម៉េច\njnus|ជំនួស\njrik jarek j'rerk|ចរិត\nkhoch|ខូច\nchkae chkea jkae jkea|ឆ្កែ\nthoak thouk thouck|ថោក\npnek|ភ្នែក\nsomdey|សម្តី\nt'tul|ទទួល\ntom'da|ធម្មតា\nk'dor kdor kdr|ក្ត\nmban|មិនបាន\nklean|ឃ្លាន\nlbeab|របៀប\nsneaha|ស្នេហា\nchkout|ឆ្កួត\nsdeang|ស្រដៀង\ntomne|ទំនេរ\njoch|ចុច\narn|អាន\ntrung|ទ្រូង ត្រង់\nkeu|គឺ\nruch ruj|រួច\nl'mob|ល្មោភ\nptos ptus p'tus|បន្ទោស ផ្ទុះ\nnhea|ញ៉ែ\nhyy|ហើយ\nkloun|ខ្លួន\nayuk|អាយុ\ntomada|ធម្មតា\npkhom|បង្ខំ\nsomnur|សំណួរ\nsongkherm|សង្ឃឹម\nsompeat|សម្ពាធ\ndoysa|ដោយសារ\njlom|ច្រឡំ\nromkhan|រំខាន\nsorb|សព្វ\nk'pleang kpleang|កំផ្លៀង\nplerng phlerng|ភ្លើង\nngit ngongit|ងងឹត\nniyey|និយាយ\nkapit|ការពិត\nnhm|ខ្ញុំ ញ៉ាំ\nkmert|ក្មើត\nl'ngung lngung lngong|ល្ងង់\ntamdan|តាមដាន\nsongsai|សង្ស័យ\nphey phei|ភ័យ\nchgol|ឆ្ងល់\nsmai|សម័យ\npkan|ប្រកាន់\ndenh|ដេញ\ns'ser|សរសើរ\nmkal|ម្កាល\ntenh|ទិញ\nplov|ផ្លូវ\nngeak|ងាក\nnguy|ងងុយ\nobsok|អផ្សុក\ntmenh|ធ្មេញ\njnam|ឆ្នាំ\nklorng|កន្លង\nkangea|ការងារ\ntlorb|ធ្លាប់\nkrop|គ្រប់\nchhkuot|ឆ្កួត\ns'ouy|ស្អុយ\ntongver tungver|ទង្វើ\njrek|ចរិត\np'korb|ផ្គាប់\nrouch|រួច\nlmorm|ល្មម\ndauch|ដូច\njoljit|ចូលចិត្ត\nklaj|ខ្លាច\nplaek|ប្លែក\nmukh|មុខ\nsomleng|សំឡេង\npdom|ផ្តុំ\nsom3|សូម្បី\np'kut|ប្រកួត\nch'loy|ឆ្លើយ\nsmarn|ស្មាន\nrompherb|រំភើប\nm'ngaii|មួយថ្ងៃ\npkae|ពូកែ\nttul|ទទួល\nkhlaj|ខ្លាច\ntoch|តូច\nnneak|នាក់\nchir|ឈឺ\nbomphot|បំផុត\nthlob|ធ្លាប់\npyat|ប្រយ័ត្ន\nkapea|ការពារ\nvenh|វិញ\nsverng|ស្រវឹង\nl'geach|ល្ងាច\nmoang|ម៉ោង\nkpeas|ក្រពះ\nkbt|ក្បត់\ndombog|ដំបូង\nahpov|អាពៅ\nahbong|អាបង\nsnpjit snbjit|សំណព្វចិត្ត\nsnpbesd snpbsd|សំណព្វបេះដូង\nkomhoch|កំហូច\nvelea|វេលា\nngerb|ងើប\ntongvel|ទង្វើ\nkomhos|កំហុស\nsorser|សរសើរ\nk'pong|កំពុង\ntortoul|ទទួល\njoub|ជួប\nsngeam|ស្ងៀម\nchngol|ឆ្ងល់\nmngai|មួយថ្ងៃ\nkomdor|កំដរ\nsokpeab|សុខភាព\njngue|ជំងឺ\nbropun|ប្រពន្ធ\nsnya|សន្យា\nj'rul|ជ្រុល\nkdeysalnh|ក្តីស្រឡាញ់\nm'dea mdea mdel|មិនដែល\nakrk|អាក្រក់\nch'ma|ឆ្មា\nsomvor|សុំអង្វរ\nkleng|កន្លែង\nkmeang|ក្មេង\nngorb|ងាប់\ndomlei|តម្លៃ\noukas|ឱកាស\nserng|សឹង\nl'hong|ល្ហុង\nm'hub|ម្ហូប\nthgai|ថ្ងៃ\nchganh|ឆ្ងាញ់\nchlat|ឆ្លាត\npukea|ពូកែ\nchhkut|ឆ្កួត\nson'ya|សន្យា\nsakpheab|សភាព\nsondan|សន្តាន\npeakdav|ពាក់កណ្តាល\nsdach|ស្តេច\nchlous chlos|ឈ្លោះ\nlhut|រហូត\nkner|គ្នា\ntvr tvrr|ធ្វើ\nchb|ឈប់ ចប់\ndle|ដែល ដែរ\ndhg|ដឹង\ndorysa|ដោយសារ\nsrat|ស្រាត ស្អាត\nav|អាវ\nous|អូស\npderm|ផ្តើម\nbboul|បបួល\nkombol|កំពូល\npkert p'kert|បង្កើត\nktub|ខ្ទប់\nsorm|សម\nkng|ក្នុង\ntol|ទាល់ ទល់\nveak|វគ្គ\nchub|ឈប់\n";
 const make=readings=>({...createReader(list,readings,{khmer:globalThis.location?.hash==="#khmer"}), savedReadings, render, selected, kinds, reviewMessages, retainChoices, translationURL});
 // The dictionaries come after the page has started: the same reader, made again with them.
 const withDictionaries=()=>{const readings=joinDictionaries(globalThis.KhmersingParts);return readings&&make(readings)};

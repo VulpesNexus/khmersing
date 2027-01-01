@@ -368,6 +368,8 @@ body {
 }
 
 /* Results List */
+/* Three sizes of corner: a card 17 px, a frame inside it 7 px, and what stands inside such a frame 5 px. */
+.results-box, .lemma-editor { --radius-btn: 5px; }
 .results-box {
   background: var(--bg-surface);
   border-radius: var(--radius-inner);
@@ -451,7 +453,7 @@ body {
 .lemma-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: var(--radius-inner);
   padding: 12px 14px;
   min-width: 112px;
   cursor: pointer;
@@ -506,7 +508,7 @@ body {
   margin-top: 16px;
   background: var(--bg-surface);
   border: 2px solid var(--ink-strong);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-inner);
   padding: 18px 20px;
   display: none;
 }
@@ -1036,6 +1038,7 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
 .lemma-card .lemma-reading-line { max-width: 100%; color: var(--ink-muted); overflow-wrap: anywhere; }
 /* What the page says of a word, where the spelling of the message would stand. */
 .lemma-reading-line.is-note { font-style: italic; }
+#options small [lang="km"], html[lang="km"] :is(#options small, .lemma-reading-line.is-note) { font-style: normal; }
 /* A reading chosen by hand. */
 .lemma-card.changed:not(.is-selected) { border-color: var(--accent-km); }
 #more { margin-top: 14px; }
@@ -1052,19 +1055,30 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
 #replacement { line-height: 1.7; padding-block: 10px 6px; }
 #surround { font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 #surround strong { color: var(--mark-lit); text-decoration: underline; text-underline-offset: var(--underline); }
-#clue { margin-top: 6px; }
+/* Why the page reads the word so stands across from the sentence, or under it on a small screen, which has no room beside it. */
+.sentence:has(> #clue:not([hidden])) { display: grid; grid-template-columns: minmax(0, max-content) minmax(45%, 1fr); align-items: baseline; gap: 0 18px; }
+#clue { text-align: right; text-wrap: balance; }
+@media (max-width: 720px) {
+  .sentence:has(> #clue:not([hidden])) { display: block; }
+  #clue { margin-top: 4px; text-align: left; text-wrap: wrap; }
+}
 /* Up to three in a line where there is room, and four as two and two. */
 #options { --most: 3; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 230px), (100% - (var(--most) - 1) * 8px) / var(--most) - 0.1px), 1fr)); gap: 8px; margin: 14px 0; }
 #options:has(> :nth-child(4):last-child) { --most: 2; }
 #options .btn { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 0; padding: 8px 12px; text-align: left; line-height: 1.45; }
 #options .btn[aria-pressed="true"] { background: var(--selected-bg); border-color: var(--ink-strong); }
-#options small { max-width: 100%; font-size: 14px; color: var(--ink-muted); overflow-wrap: anywhere; }
+/* Words stand on one line across, however long what they mean. */
+#options .btn:has(> .option-heading) { justify-content: flex-start; }
+/* In italics what the page says of a reading, as on the cards: what it means stands upright. Khmer has no italics. */
+#options small { font-style: italic; max-width: 100%; font-size: 14px; color: var(--ink-muted); overflow-wrap: anywhere; }
 .option-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; max-width: 100%; font-size: 19px; line-height: 1.6; overflow-wrap: anywhere; }
 /* A romanization or a full English form, set as in the cards of Khmeroman, beside the spelling it explains. */
 .option-detail { font-size: 15px; line-height: 1.4; color: var(--ink-muted); overflow-wrap: anywhere; }
+/* What a reading means, under it: two lines at most, in its full width. */
+.option-meaning { max-width: 100%; font-size: 15px; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; text-wrap: pretty; }
 /* A star or EN stands in the corner of its reading, which stops short of it. */
 .option-row { position: relative; display: grid; min-width: 0; }
-.option-row .btn { padding-right: 46px; }
+.option-row .option-heading { padding-right: 32px; }
 .option-row .icon-btn { position: absolute; top: 5px; right: 5px; margin: 0; font: 700 13px var(--font-sans); }
 .option-row .icon-btn[aria-pressed="true"] { color: var(--mark-lit); }
 /* A star brightens when pointed at, without the frame of the other buttons. */
@@ -1089,7 +1103,8 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
   .khmer-output { font-size: 21px; }
   .result-row { gap: 0 8px; }
   .legacy-select { height: 44px; font-size: 16px; }
-  .option-row .btn { min-height: 56px; padding-right: 56px; }
+  .option-row .btn { min-height: 56px; }
+  .option-row .option-heading { padding-right: 42px; }
   #savedList .correction-row { grid-template-columns: minmax(0, 1fr) 1.6fr auto; }
 }
 /* A phone: the menu shows its longest name, and the field of the editor has a line of its own over its buttons. */
@@ -1104,4 +1119,20 @@ details.folded-section summary { padding-block: calc(var(--gap) - 7px) calc(var(
 @media (max-width: 319px) {
   .legend-note, .list-foot { flex-wrap: wrap; }
   .legacy-select { max-width: 100%; }
+}
+/* The hint of the empty box is in Khmer and English. In Khmer, the first is enough. */
+html[lang="km"] .in-english { display: none; }
+/* With a second button in the header, the picture of the first one takes the place of its label on a phone, as on the sister
+   sites, and the narrowest phones get a smaller wordmark. */
+@media (max-width: 400px) {
+  #languageToggle:not([hidden]) + .theme-toggle { gap: 0; }
+  #languageToggle:not([hidden]) + .theme-toggle #themeLabel { font-size: 0; }
+}
+@media (max-width: 375px) {
+  .site-header:has(#languageToggle:not([hidden])) { gap: 8px; }
+  .site-header:has(#languageToggle:not([hidden])) .header-controls { gap: 6px; }
+  .site-header:has(#languageToggle:not([hidden])) .theme-toggle { padding: 0 9px; }
+}
+@media (max-width: 351px) {
+  .site-header:has(#languageToggle:not([hidden])) .wordmark svg { height: 28px; }
 }

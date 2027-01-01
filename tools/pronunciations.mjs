@@ -2,6 +2,7 @@
 // Sources, attribution and exceptions are in docs/READINGS.md.
 export const commonReadings=new Map([
   ['បុព្វ','boppĕəʼ–'],
+  ['ស្រាត','sraat'],['ផ្តើម','phdaəm'],['បបួល','bɑbuəl'],['កំពូល','kɑmpuul'],['អូស','ʼouh'],['ខ្ទប់','khtup'],['ទល់','tŭəl'],['យ៉ាប់','yap'],['បង្កើត','bɑngkaət'],
   ['បង','bɑɑng'],['អូន','ʼoun'],['អូ','ʼou'],['ប្អូន','pʼoun'],
   ['ខ្ញុំ','khñom'],['ញុំ','ñum'],['អញ','ʼañ'],['ហែង','haeng'],
   ['ឯង','ʼaeng'],['គេ','kei'],['គាត់','kŏət'],['កោត','kaot'],

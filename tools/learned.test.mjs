@@ -22,6 +22,16 @@ reads([['nh jm merl b','ចាំមើល'],['som juii nh','សុំជួយ�
 // Said in two ways. The choices stand in this order, after the reading of the sentence.
 for(const [text,list] of [['ah jm hg jg ngorb men?','ចុយម៉ាយ ចុយម្រាយ ចាំ'],['nh jm merl b','ចាំ ចុយម៉ាយ ចុយម្រាយ']])for(const api of [full,lite])
   assert.equal(look(text,api).parts.find(p=>p.raw==='jm').choices.map(c=>c.text).filter(t=>t!=='jm').slice(0,3).join(' '),list,text);
+// Long messages. Made up, with the words that such messages had and the page did not know.
+reads([['b bboul nh tv lg','បងបបួលខ្ញុំទៅលេង'],['nh ot skorl kort','ខ្ញុំអត់ស្គាល់គាត់'],['kort jinh hz','គាត់ចេញហើយ'],['nh mao vinh hz','ខ្ញុំមកវិញហើយ'],['mao pi na','មកពីណា'],
+  ['kort peak av thmey','គាត់ពាក់អាវថ្មី'],['ous tv ler','អូសទៅលើ'],['nh jab pderm rean','ខ្ញុំចាប់ផ្តើមរៀន'],['pel tbong nh ot dg','ពេលដំបូងខ្ញុំអត់ដឹង'],['tv teas vinh','ទៅផ្ទះវិញ'],
+  ['nh kor prom tam','ខ្ញុំក៏ព្រមតាម'],['nv kng ptas','នៅក្នុង'],['ptes yg sart','ប្រទេសយើងស្អាត'],['anit nh tic','អាណិតខ្ញុំតិច'],['ot mean ney ta ot laor te','អត់មានន័យ'],['chub lg hz','ឈប់លេងហើយ'],
+  ['veak kroy nh mer','វគ្គក្រោយខ្ញុំមើល'],['nh kjil nas','ខ្ញុំខ្ជិលណាស់'],['nek nis set tea bro','សុទ្ធតែ'],['ot dg cheat ey','ដឹងជាតិអី'],['nh jng tv tea mean rg','តែមានរឿង'],['ot tub ot jub','ទប់អត់ជាប់'],['tbong khmum','ត្បូងឃ្មុំ'],['nh mer rub b','មើលរូបបង']]);
+// The same letters in English.
+for(const text of ['Did you read about Mao in school?','I bought an av cable','He has a chub face','I know Chern well','ous people','nh nham ham','nh jol prom night','rub it in','a beam of light','ham and cheese','prom night was fun','set the tea down','they cheat a lot','the tub is full'])
+  assert.ok(!/[ហបឈអជ](?:ាម|ៀម|ប់|ាវ|្រើន)|ព្រម|រូប|មក/.test(look(text).text)&&(/^nh /.test(text)||look(text).text===text),text+': '+look(text).text);
+// Neither a season of a game, nor “walk”.
+reads([['nh mean ss tmey','សង្សារថ្មី'],['nh der min dg','ខ្ញុំដែរមិនដឹង']]);
 // English stays English, in a sentence or a phrase, whatever else its words could be.
 for(const text of ['KDMV Digital','sp price','I think Joy may win the game','He said Joy may leave','joy may fade','I love Phnom Penh and Kampot','Visit Siem Reap','Siem Reap Airport','kep going','Dara from Kampot'])
   assert.equal(look(text).text,text);
@@ -30,6 +40,11 @@ reads([['tv ponman nak','នាក់'],['bei nak','នាក់'],['neak dae nh
   ['app ach rk luy','អាចរកលុយ'],['doch ach tv ban','ដូចអាចទៅ'],['mean ss 2 neak','សង្សារ'],['mk bot nis','បទ'],['nh jes der','ដែរ'],['b jui nh ban ot','ជួយ'],['nh ot jm te','ចាំ'],['nham bay hv b','ហើយបង']]);
 reads([['nh tv pteas vin','ផ្ទះវិញ']],[full]);
 for(const [text,name] of [['Vin mk hz','Vin'],['bong Lanh tver ey','Lanh'],['nh jg jmuy Dal','Dal']])assert.ok(look(text).text.includes(name),text);
+// What blind readings corrected, and the other word in its place.
+reads([['ke deal anh','ដៀល'],['team vai doch bot','bot'],['som bot nis b','បទ'],['b NK lg klang','NK'],['b nea laor nas','nea'],['anh jer hx','ជឿ'],['nh jg der leng','ដើរ'],
+  ['ss nis klang nas','ss'],['nh nik ss nh','សង្សារ'],['ke pong reab','កំពុង'],['kan merl yu hx','ខាន'],['laor nah','ណាស់'],['jg jong tv','ចឹង'],['ot jg tv','ចង់'],['b NK pong toch','ពង']]);
+for(const [text,raw] of [['nh jol lg','jol'],['doch ach nas','ach'],['mix ban ke tver','mix'],['lg jern nas','jern'],['nh min tv','min'],['som tv pg','som']])assert.ok(!look(text).dotted(raw),text+' has no dots');
+for(const [text,raw] of [['ot jas lg','jas'],['yk kak tinh','kak'],['b der leng','der']])assert.ok(look(text).dotted(raw),text+' has dots');
 // A swear word after a comma without a space.
 for(const text of ['ot ban lg,kdmv','lg ot ban,jmr','ah kdm,tver ey nh'])assert.ok(look(text).text,text);
 // Places, in any case, and their initials after a word that leads to a place.

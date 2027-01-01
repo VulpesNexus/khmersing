@@ -2,6 +2,19 @@
 
 The page is released by every push to *main*. A version number moves when the page changes for its readers.
 
+## 0.7 — 2027-01-02
+
+- In an open word, each Khmer reading says what it means in English.
+- Why the page chose its reading stands across from the sentence, and under it on a small screen. What only repeated the meaning is gone.
+- Fewer words are dotted: 17.8% instead of 21.3% in real messages.
+- 26 more spellings are read, such as *ptes* (ប្រទេស), *anit* (អាណិត), *veak* (វគ្គ), *kng* (ក្នុង), and *mao* (មក), and a few words with the help of their neighbors, such as *peak av* (ពាក់អាវ).
+- Readings that often were wrong are corrected: *tbong* (ដំបូង, not ត្បូង), *deal* (ដៀល, “to mock”), and *jg* at the end of a phrase (ចឹង), among others.
+- The notes of the page on a reading, such as *Original spelling*, are in italics, as on the cards.
+- The corners of the word cards, of an open word, and of what is in it follow those of the frame around them.
+- *Line 1* is no longer named where there is only one line.
+- An English word that the page can put into Khmer is called *English*, and not *Likely English*.
+- A long reading no longer runs under its star.
+
 ## 0.6.4 — 2027-01-02
 
 - *jm* also offers ចុយម្រាយ, after ចុយម៉ាយ. The automatic reading stays the same.

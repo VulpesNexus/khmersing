@@ -41,7 +41,7 @@ const lookup=joinDictionaries(parts.KhmersingParts),figure=n=>n.toLocaleString('
 assert.equal(html.match(/id="lookup">([^<]+)</)[1],figure(lookup.words.length));
 for(const [name,count] of [['English Wiktionary',parts.KhmersingParts.wiktionary.words],['Google Khmer lexicon',parts.KhmersingParts.google.words],
   ['Chuon Nath v2 (Buddhist Institute, 2009)',parts.KhmersingParts['chuon-nath'].words],['Khmer Text Transliteration',Object.values(lookup.listed).filter(id=>id>=0).length]])
-  assert.ok(html.includes('>'+name+'</a><span class="source-note">'+figure(count)+' ')&&data.includes('| '+figure(count)+' |'),name+' '+count);
+  assert.ok(html.includes('>'+name+'</a><span class="source-note"><span data-slot="n">'+figure(count)+'</span> ')&&data.includes('| '+figure(count)+' |'),name+' '+count);
 const words=Object.values(lookup.english).filter(e=>!e.name),names=Object.values(lookup.english).filter(e=>e.name);
 for(const [count,after] of [[names.length,'names, which are words of neither language'],[words.length,'common English words'],[words.filter(e=>e.free).length,'are spelled like no Khmer word'],[words.filter(e=>e.khmer||e.of).length,'words have a Khmer translation']])
   assert.ok(data.includes(figure(count)+' '+after),after+' '+count);

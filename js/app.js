@@ -1,6 +1,11 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
+  if (!window.KhmerTexts) {
+    $('status').textContent = 'The reader could not load. Keep the "js" folder beside "index.html" and reload.';
+    return;
+  }
+  const {T} = window.KhmerTexts;
   let api = window.Khmersing;
   const source = $('source'), output = $('reading'), status = $('status');
   const privacy = status.textContent;
@@ -32,7 +37,7 @@
   addEventListener('pointerdown', () => { delete root.dataset.keys; }, true);
   function showTheme(t) {
     root.setAttribute('data-theme', t);
-    $('themeLabel').textContent = t === 'dark' ? 'Light' : 'Dark';
+    $('themeLabel').textContent = T(t === 'dark' ? 'Light' : 'Dark');
     $('themeIcon').innerHTML = t === 'dark' ? ICONS.sun : ICONS.moon;
   }
   const chosenTheme = () => { try { return localStorage.getItem('khmersing.theme'); } catch { return null; } };
@@ -44,7 +49,7 @@
   };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!chosenTheme()) showTheme(e.matches ? 'dark' : 'light'); });
   if (!api) {
-    status.textContent = 'The reader could not load. Keep the "js" folder beside "index.html" and reload.';
+    status.textContent = T('The reader could not load. Keep the "js" folder beside "index.html" and reload.');
     return;
   }
   const element = (tag, text, cls='') => {
@@ -117,7 +122,7 @@
     const others=saved.flatMap(r=>!r.preferred||r.word!==word?[r]:own(r)?[{word:r.word,text:r.text}]:[]);
     const next=isDefault?others:files.merge(others,[{word,text,preferred:true,...mark}]);
     removed=null;
-    const note=isDefault?'Default cleared.':'Default set for “'+word+'”.';
+    const note=isDefault?T('Default cleared.'):T('Default set for “{word}”.',{word});
     storeSaved(next);
     $('actionLive').textContent=note;
     return note;
@@ -139,14 +144,13 @@
         if(!defaults.has(t.raw)&&!t.changed&&shownText===star.text)Object.assign(t,{selected:i,changed:true});
       }
       afterChoice(draft,note);
-    } catch(error){$('saveError').textContent=error.message}
+    } catch(error){$('saveError').textContent=T(error.message)}
   }
   const files=api.savedReadings;
   let saved=[],temporary=false,removed=null,lastStored;
-  const plural=n=>n===1?'reading':'readings';
   function sessionOnly(){
     temporary=true;
-    $('storageNotice').textContent='Browser storage is unavailable or unreadable. Changes to saved readings only last in this tab. Export a copy before closing.';
+    $('storageNotice').textContent=T('Browser storage is unavailable or unreadable. Changes to saved readings only last in this tab. Export a copy before closing.');
   }
   function readSaved(){
     if(temporary)return;
@@ -156,12 +160,30 @@
       lastStored=data;
     } catch {lastStored=undefined;sessionOnly()}
   }
+  // A few English words for a Khmer one. Without the file, the lines stay as they were.
+  let meanings;
+  function meaningOf(text){
+    if(!meanings){
+      const lines=window.KhmersingParts?.meanings?.lines;
+      if(!lines)return '';
+      meanings=new Map(lines.split('\n').map(line=>line.split('\t')));
+    }
+    return meanings.get(text)||meanings.get(text.replace(/\s*ៗ$/,''))||'';
+  }
+  function appendMeaning(parent,text){
+    const meaning=meaningOf(text);
+    if(!meaning)return '';
+    const line=element('span',meaning,'option-meaning');
+    line.lang='en';
+    parent.append(line);
+    return meaning;
+  }
   function appendPronunciation(parent,text){
     const label=api.romanize(text);
     if(!label)return;
     const span=element('span',label,'option-detail');
     span.lang='km-Latn';
-    if(label.includes('≈'))span.title='Approximate pronunciation';
+    if(label.includes('≈'))span.title=T('Approximate pronunciation');
     parent.append(span);
   }
   function showSaved(){
@@ -188,35 +210,35 @@
       if(/[ក-៿]/u.test(text))spelling.lang='km';
       reading.append(spelling);
       appendPronunciation(reading,text);
-      if(preferred)reading.append(element('small','Default','editor-badge'));
+      if(preferred)reading.append(element('small',T('Default'),'editor-badge'));
       const star=element('button','','corr-remove default-toggle');
       star.append(ICONS.star(16));
       star.type='button';
       Object.assign(star.dataset,{word,text});
-      star.title=preferred?'Clear default':'Set as default';
-      star.setAttribute('aria-label',star.title+' '+text+' for '+word);
+      star.title=preferred?T('Clear default'):T('Set as default');
+      star.setAttribute('aria-label',star.title+' · '+word+' · '+text);
       star.setAttribute('aria-pressed',String(Boolean(preferred)));
       star.onclick=()=>{
         // A star that moves takes a reading out that was there for its star alone. It can be brought back.
         const lost=saved.find(r=>r.preferred&&r.word===word&&r.text!==text);
         try {setDefault(word,text)}
-        catch(error){tell(error.message);return}
+        catch(error){tell(T(error.message));return}
         if(lost&&!saved.some(r=>r.word===word&&r.text===lost.text)){
           removed={...lost};
-          tell(DELETED);
+          tell(T(DELETED));
           $('undoDelete').hidden=false;
         }
         // The list may have changed around it. A row that went can be brought back.
         const same=[...list.querySelectorAll('.default-toggle')].find(b=>b.dataset.word===word&&b.dataset.text===text);
         if(same)return same.focus();
         removed={...entry};
-        tell(DELETED);
+        tell(T(DELETED));
         $('undoDelete').hidden=false;
         $('undoDelete').focus();
       };
       const button=element('button','','corr-remove delete-reading');
       button.append(ICONS.trash());
-      button.title='Delete reading';
+      button.title=T('Delete reading');
       button.type='button';
       button.setAttribute('aria-label',button.title+' '+text+' for '+word);
       button.onclick=()=>{
@@ -224,7 +246,7 @@
         const next=saved.filter(r=>r.word!==word||r.text!==text);
         if(next.length!==saved.length){
           removed={...entry};
-          storeSaved(next,preferred?DELETED:'Saved reading deleted. Applied edits are unchanged.');
+          storeSaved(next,preferred?T(DELETED):T('Saved reading deleted. Applied edits are unchanged.'));
         }else showSaved();
         const buttons=list.querySelectorAll('.delete-reading');
         const fallback=$('undoDelete').hidden?$('importBtn'):$('undoDelete');
@@ -264,7 +286,7 @@
     } catch {sessionOnly()}
     saved=next;
     showSaved();
-    tell(temporary?'Changed in this tab only. The browser copy may return on reload.':message);
+    tell(temporary?T('Changed in this tab only. The browser copy may return on reload.'):message);
   }
   function addSaved(entries,quiet=false){
     readSaved();
@@ -275,13 +297,17 @@
     removed=null;
     storeSaved(next);
     const s=stars()-before;
-    if(!temporary&&!quiet)tell((n?n+' '+plural(n)+' added':'No new readings to add')+(s?', '+s+(s===1?' star':' stars')+' set.':'.'),true);
+    if(!temporary&&!quiet){
+      const added=n===1?'{n} reading added':'{n} readings added',starred=s===1?'{m} star set':'{m} stars set',of={n,m:s};
+      tell(n&&s?T.as('{n} readings added, {m} stars set.',added+', '+starred+'.',of):n?T.as('{n} readings added.',added+'.',of):
+        s?T.as('No new readings to add, {m} stars set.','No new readings to add, '+starred+'.',of):T('No new readings to add.'),true);
+    }
     return n;
   }
   $('undoDelete').onclick=()=>{
     if(!removed)return;
-    try {addSaved([removed],true);$('actionLive').textContent='Reading restored.';$('importBtn').focus()}
-    catch(error){tell(error.message)}
+    try {addSaved([removed],true);$('actionLive').textContent=T('Reading restored.');$('importBtn').focus()}
+    catch(error){tell(T(error.message))}
   };
   $('savedDetails').ontoggle=()=>{if($('savedDetails').open)showSaved();else forget()};
   $('exportBtn').onclick=()=>{
@@ -305,7 +331,7 @@
       if(file.size>files.maxBytes)throw Error('Choose a JSON file no larger than 2 MB.');
       const raw=await file.text().catch(()=>{throw Error('The file could not be read.')});
       addSaved(files.decode(raw));
-    } catch(error){tell(error.message)}
+    } catch(error){tell(T(error.message))}
     finally {
       $('importBtn').disabled=false;
       if(restoreFocus&&document.activeElement===document.body)$('importBtn').focus();
@@ -316,27 +342,30 @@
     readSaved();
     removed=null;
     showSaved();
-    tell('Saved readings updated in another tab.',true);
+    tell(T('Saved readings updated in another tab.'),true);
   });
   readSaved();
   showSaved();
   const messageFor = new Map(),visibleCards=new Map();
   const needsReview = t => messageFor.get(t).flags.has(t)&&!settled(t);
-  const identify = m => m.inferred?m.reference+' · Assumed '+m.speaker:
-    (m.speaker?'Speaker '+m.speaker+' · ':'')+m.reference;
+  const place = m => m.reference.replace(/^(Line|Turn|Message) (.+)$/,(all,kind,n)=>T(kind+' {n}',{n}));
+  // Which line a word stands in is said only where several have words.
+  let several=false;
+  const identify = m => [m.speaker&&!m.inferred&&T('Speaker {letter}',{letter:m.speaker}),several&&place(m),
+    m.inferred&&T('Assumed {letter}',{letter:m.speaker})].filter(Boolean).join(' · ');
   const summary = m => {
     const done=m.words.filter(t=>m.flags.has(t)&&settled(t));
     const unresolved=m.unresolved-done.filter(t=>m.flags.get(t)==='unresolved').length;
     const pending=m.flags.size-done.length-unresolved, labels=[];
-    if(unresolved)labels.push(unresolved+' unresolved');
-    if(pending)labels.push(pending+' to check');
-    return labels.join(' · ')||'No flags';
+    if(unresolved)labels.push(T('{n} unresolved',{n:unresolved}));
+    if(pending)labels.push(T('{n} to check',{n:pending}));
+    return labels.join(' · ')||T('No flags');
   };
   function showCopy(copied=false){
     clearTimeout(timer);
     $('copy').classList.toggle('copied',copied);
     $('copy').replaceChildren(copied?ICONS.done():ICONS.copy());
-    $('copy').title=copied?'Copied':'Copy';
+    $('copy').title=copied?T('Copied'):T('Copy');
     $('copyLive').textContent='';
     if(copied)timer=setTimeout(showCopy,1400);
   }
@@ -346,8 +375,8 @@
   function nothingRead(text){
     if(!text.trim()||editable.some(t=>t.changed||defaultOf(t)!==undefined||displayChoice(t).text!==t.raw))return '';
     if(loading&&editable.length)return '';   // the dictionaries may still read it
-    return hasKhmer(text)&&!/\p{L}/u.test(text.replace(/\p{Script=Khmer}+/gu,''))?'This text is already in Khmer.':
-      'No Sing Khmer could be identified in this text.';
+    return hasKhmer(text)&&!/\p{L}/u.test(text.replace(/\p{Script=Khmer}+/gu,''))?T('This text is already in Khmer.'):
+      T('No Sing Khmer could be identified in this text.');
   }
   // A word being typed is often unread until its last letter, so the message waits for a pause. While a phone's keyboard
   // still composes a word, there is none.
@@ -372,27 +401,36 @@
       if(wait<Infinity)resting = setTimeout(()=>hold(()=>showNone(none)),wait);
     } else showNone(none);
     $('translate').disabled = Boolean(none) || !hasKhmer(text) || text.length>5000;
-    status.textContent = text.length>5000&&!none ? 'Use a shorter passage for Google Translate. You can still copy the full reading.' :
-      loading&&text.trim()&&!none ? 'Loading the dictionaries… Some readings may still change.' :
-      (missing ? 'The dictionaries did not load. Reload the page to try again. ' : '')+privacy;
+    status.textContent = text.length>5000&&!none ? T('Use a shorter passage for Google Translate. You can still copy the full reading.') :
+      loading&&text.trim()&&!none ? T('Loading the dictionaries… Some readings may still change.') :
+      (missing ? T('The dictionaries did not load. Reload the page to try again.')+' ' : '')+T(privacy);
     showCopy();
   }
+  // Why the page reads a word so, in hundreds of sentences. One without a translation gives way to a general one.
+  const GENERAL={context:'From the words around it.',review:'Possible reading',exact:'Listed spelling'};
+  const said=(text,kind)=>{
+    const of=/^Khmer for “(.+)”$/.exec(text);
+    return of?T('Khmer for “{word}”',{word:of[1]}):T.said(text,GENERAL[kind]||'Possible reading');
+  };
   const isEnglish=choice=>choice.kind==='english'||Boolean(choice.common);
+  // A reason that only says what the reading means, or that it is possible, is not worth a line beside its meaning.
+  const PLAIN=/^(?:Listed (?:numeral )?spelling|Possible reading|Swear word|Vulgar [a-z ]+|A (?:place|name)|Possibly [^.]*|“[^”]*”|(?:[A-Z][a-z]+ ?)+)\.?$/;
+  const covers=(meaning,base)=>(' '+meaning.toLowerCase().replace(/[^a-z]+/g,' ')+' ').includes(' '+base.toLowerCase().replace(/[^a-z]+/g,' ')+' ');
   function labelCard(card,t,row){
     const choice=displayChoice(t);
     card.classList.toggle('is-guessed',needsReview(t));
     card.classList.toggle('changed',Boolean(t.changed));
-    card.title = row.hints.get(t)||choice.reason;
+    card.title = said(row.hints.get(t)||choice.reason,choice.kind);
     const label = element('span',t.raw,'lemma-reading-line');
     const reading = element('span',choice.text,'lemma-khmer');
     if (/[\u1780-\u17ff]/.test(choice.text)) reading.lang='km';
     card.replaceChildren(reading,label);
     // In italics what the page says of the word, which is no spelling of the message.
     if (choice.text===t.raw) {
-      label.textContent = choice.name?'Name':isEnglish(choice)?'English':(choice.kind==='unknown'?'Check':'As typed');
+      label.textContent = choice.name?T('Name'):isEnglish(choice)?T('English'):choice.kind==='unknown'?T('Check'):T('As typed');
       label.classList.add('is-note');
     }
-    card.setAttribute('aria-label',identify(row)+' · '+t.raw+' · '+choice.text+' · '+card.title);
+    card.setAttribute('aria-label',[identify(row),t.raw,choice.text,card.title].filter(Boolean).join(' · '));
   }
   // The tick is for picking the words to check out of several.
   const canFilter=()=>editable.length>1&&editable.some(needsReview);
@@ -414,6 +452,7 @@
     messages=api.reviewMessages(parts);
     const rows=messages.filter(m=>m.words.length);
     for(const row of rows)for(const word of row.words)messageFor.set(word,row);
+    several=rows.length>1;
     return rows;
   }
   // The word about to be opened is kept, whether it is still to check or not.
@@ -427,7 +466,7 @@
     // With nothing left to review, all words come back.
     if($('filter').checked&&!canFilter()){
       $('filter').checked=false;
-      if(!editable.some(needsReview))$('actionLive').textContent='Nothing left to review.';
+      if(!editable.some(needsReview))$('actionLive').textContent=T('Nothing left to review.');
     }
     showBar();
     const visible = $('filter').checked ? editable.filter(t=>t===kept||needsReview(t)) : editable;
@@ -588,7 +627,7 @@
   }
   function fetchDictionaries(){
     // They are asked for once the page is up, so that they do not hold it back.
-    const scripts=['order','spellings','wiktionary','chuon-nath','google','english'].map(name=>new Promise(resolve=>{
+    const scripts=['order','spellings','wiktionary','chuon-nath','google','english','meanings'].map(name=>new Promise(resolve=>{
       const script=document.createElement('script');
       // The version keeps a file of an older copy from being mixed with newer ones.
       script.src='data/lookup/'+name+'.js?v='+$('version').textContent;
@@ -646,6 +685,7 @@
     const i=row.parts.indexOf(t);
     const snippet=row.parts.slice(Math.max(0,i-8),i+9);
     $('messageInfo').textContent=identify(row);
+    $('messageInfo').hidden=!$('messageInfo').textContent;
     while(snippet[0]!==t&&!snippet[0].raw.trim())snippet.shift();
     const c=snippet.indexOf(t);
     $('surround').replaceChildren(...snippet.map((p,j)=>element(c===j?'strong':'span',p.raw)));
@@ -655,7 +695,11 @@
     // The Khmer of an English word. Where the word may be Khmer, its readings come first, and this waits behind the button.
     if(!expansions.length)for(const option of api.translations(row,t))
       if(!extras.some(c=>c.text===option.text))extras.push({...option,lookupOnly:!isEnglish(t.choices[0])});
-    offer={clue:row.hints.get(t)||'',suggestion:api.reviewSuggestion(row.parts,t),extras,
+    // Why the page reads the word so stands across from the sentence. Where no meaning is known, its button says it.
+    const first=api.selected({...t,selected:0}),hint=row.hints.get(t)||'';
+    const why=!hint&&meaningOf(first.text)&&!PLAIN.test(first.reason)?first.reason:'';
+    const about=why||row.explained?.has(t)&&!hasKhmer(hint)&&!hint.startsWith('The readings')?first.text:'';
+    offer={clue:hint||why,about:hasKhmer(about)?about:'',english:api.translations(row,t).length?t.choices.find(c=>c.kind==='english'&&c.reason==='Likely English'):null,suggestion:api.reviewSuggestion(row.parts,t),extras,
       advice:api.reviewAdvice(row,t),expansions,order:[],revealed:false};
     renderOptions(t);
     editor.classList.add('is-entering');
@@ -670,8 +714,9 @@
   function renderOptions(t){
     const {suggestion,extras,advice,expansions}=offer;
     const held=$('options').contains(document.activeElement)&&document.activeElement.dataset.use;
-    $('clue').textContent=[offer.clue,offer.revealed&&advice?.lookupNote].filter(Boolean).join(' ');
-    $('clue').hidden=!$('clue').textContent;
+    const notes=[offer.clue,offer.revealed&&advice?.lookupNote].filter(Boolean).map(s=>said(s,'context')).join(' ');
+    $('clue').replaceChildren(...(notes&&offer.about?[Object.assign(element('span',offer.about),{lang:'km'}),' · ']:[]),notes);
+    $('clue').hidden=!notes;
     $('resetWord').hidden=!t.changed;
     const items=[];
     const personal=saved.filter(r=>r.word===t.raw),kept=text=>personal.some(r=>r.text===text&&!r.suggested&&!r.written);
@@ -686,11 +731,14 @@
       const text=$('replacement').value.trim();
       const draft=$('draftPronunciation');
       draft.replaceChildren();
-      if(text!==current.text)appendPronunciation(draft,text);
+      if(text!==current.text){
+        appendPronunciation(draft,text);
+        appendMeaning(draft,text);
+      }
       const exists=known.has(text)||api.catalogued(t.raw,text);
       $('applyReading').disabled=!text||text===current.text;
       $('saveReading').disabled=!text||exists;
-      $('saveReading').title=exists?'Already among the readings':'Use it here and save it';
+      $('saveReading').title=exists?T('Already among the readings'):T('Use it here and save it');
       $('saveError').textContent='';
     }
     $('replacement').oninput=updateSave;
@@ -717,8 +765,25 @@
         line.lang='en';
         (expansion?btn:heading).append(line);
       }
-      if(!expansion||option.kind==='spelling')btn.append(element('small',option.text===t.raw&&expansions.length&&option.kind!=='review'
-        ?'Keep the original spelling':reason));
+      if(!expansion||option.kind==='spelling'){
+        const why=option.text===t.raw&&expansions.length&&option.kind!=='review'?T('Keep the original spelling'):
+          option===offer.english?T('English'):said(reason,option.kind);
+        // What a reading means says more than why it is possible, which a pointer still finds. What was asked for, or is the
+        // visitor's own, says so all the same.
+        const meaning=appendMeaning(btn,value),base=/^Khmer for “(.+?)”/.exec(reason)?.[1];
+        // A suggestion that is in use now is still the same suggestion, so that nothing grows when it is chosen.
+        const from=extras.find(o=>o.text===option.text)??option;
+        const asked=[repeat,advice?.choice,suggestion].some(o=>o?.text===option.text)||
+          ['custom','saved'].includes(from.kind)||extras.includes(from)&&from.kind!=='translation';
+        const told=meaning&&!asked&&(!base||covers(meaning,base));
+        if(told)btn.title=why;
+        else{
+          const note=element('small');
+          // Italics are for Latin letters only.
+          note.append(...why.split(/([\u1780-\u17ff]+)/).filter(Boolean).map(s=>hasKhmer(s)?Object.assign(element('span',s),{lang:'km'}):s));
+          btn.append(note);
+        }
+      }
       btn.onclick=()=>inPlace(()=>expansion||index===undefined?applyReading(value,expansion||option.kind==='saved'?undefined:reason):choose(index));
       let item=btn;
       if(expansion||canStar){
@@ -728,14 +793,14 @@
         action.dataset.use=(expansion?'EN ':'star ')+option.text;
         if(expansion){
           action.textContent='EN';
-          action.title='Use English “'+option.text+'”';
+          action.title=T('Use English “{word}”',{word:option.text});
           action.setAttribute('aria-label',action.title);
           action.setAttribute('aria-pressed',String(current.text===option.text));
           action.onclick=()=>inPlace(()=>applyReading(option.text));
         }else{
           const marked=defaults.get(t.raw)===option.text;
           action.append(ICONS.star());
-          action.title=marked?'Clear default · '+option.text:option.text===t.raw?'Always keep “'+t.raw+'” as typed':'Always use this for “'+t.raw+'” · '+option.text;
+          action.title=marked?T('Clear default')+' · '+option.text:option.text===t.raw?T('Always keep “{word}” as typed',{word:t.raw}):T('Always use this for “{word}”',{word:t.raw})+' · '+option.text;
           action.setAttribute('aria-label',action.title);
           action.classList.add('default-toggle');
           action.setAttribute('aria-pressed',String(marked));
@@ -771,7 +836,7 @@
     items.sort((a,b)=>rank(a)-rank(b));
     offer.order=items.map(item=>item.reading);
     if(!offer.revealed&&(deferred.length||advice?.lookupNote)){
-      const lookup=element('button','Show more readings','btn btn-ghost');
+      const lookup=element('button',T('Show more readings'),'btn btn-ghost');
       lookup.type='button';
       lookup.onclick=()=>inPlace(()=>{
         offer.revealed=true;
@@ -832,7 +897,7 @@
   function enter(e){
     const text=$('replacement').value.trim();
     if(!text){
-      $('saveError').textContent='Enter a reading.';
+      $('saveError').textContent=T('Enter a reading.');
       $('replacement').focus();
       return;
     }
@@ -840,15 +905,15 @@
     if(e.submitter===$('saveReading')){
       $('replacement').oninput();
       if($('saveReading').disabled){
-        $('saveError').textContent='This reading is already available.';
+        $('saveError').textContent=T('This reading is already available.');
         return;
       }
       try {
         const already=saved.some(r=>r.word===active.raw&&r.text===text&&!r.suggested&&!r.written);
         addSaved([files.validate(active.raw,text)],true);
-        note=!already?'Reading saved in this browser.':'This reading is already saved.';
+        note=!already?T('Reading saved in this browser.'):T('This reading is already saved.');
       } catch(error){
-        $('saveError').textContent=error.message;
+        $('saveError').textContent=T(error.message);
         $('replacement').focus();
         return;
       }
@@ -942,20 +1007,32 @@
       await navigator.clipboard.writeText(text);
       if(output.textContent!==text)return;
       showCopy(true);
-      $('copyLive').textContent='Reading copied.';
+      $('copyLive').textContent=T('Reading copied.');
     } catch {
       if(output.textContent!==text)return;
       const range=document.createRange();
       range.selectNodeContents(output);
       const selection=window.getSelection();
       selection.removeAllRanges(); selection.addRange(range);
-      status.textContent='Use the "Copy" command on your device to copy the selected reading.';
+      status.textContent=T('Use the "Copy" command on your device to copy the selected reading.');
     }
   };
   $('translate').onclick=()=>{
     const url=api.translationURL(output.textContent,$('language').value);
     if(url)window.open(url,'_blank','noopener,noreferrer');
   };
+  // Another language: what this script has drawn is drawn again. An open word stays open.
+  window.KhmerTexts.onChange(()=>{
+    showTheme(root.getAttribute('data-theme'));
+    const open=active?.start;
+    closeEditor(false);
+    showSaved();
+    showOutput();
+    showWords();
+    $('readingNone').textContent=nothingRead(output.textContent);
+    const card=open!==undefined&&[...visibleCards].find(([,t])=>t.start===open);
+    if(card)openWord(card[1],card[0]);
+  });
   update();
   if(document.readyState==='complete')fetchDictionaries();
   else addEventListener('load',fetchDictionaries,{once:true});
