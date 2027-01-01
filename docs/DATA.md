@@ -57,6 +57,8 @@ Short words are where the two languages meet. In 2,934 messages, a word spelled 
 
 For version 0.6, 19,095 public messages in Sing Khmer with 141,000 words were read: chat replays and comments of YouTube, reviews of apps, posts on X, and three open datasets. None of them is published. Only their text was kept, never the writer, the date, or the link, and a word that no list knows was hidden unless at least three messages from two sources had it, since it could be somebody's name. Lines that set sexual words beside a child were dropped.
 
+Of the words typed in Latin letters, 24% have no vowel letter, or 26% if *y* counts as a consonant. That is the “one word in four” of *About*.
+
 - **Rules were made on two thirds of the sources.** The last third was only measured. There, words with dots fell from 27.8% to 21.9%, and words that are not read from 11.7% to 10.4%. Most of the latter are names of players and teams.
 - **New readings were judged blind.** An AI read 1,837 marked words in their messages without seeing what the page makes of them, 828 of them twice, and agreed with itself in 98%. On the 991 words picked after the first corrections, the page agreed with it in 91.6%, before these were used for corrections, too. What did not hold was taken out again. No native speaker has checked this yet.
 - **Known versions were the guard.** In 494 messages with a Khmer version, 25 are closer to it than in version 0.5 and one is further from it, by a place that the version leaves in initials.

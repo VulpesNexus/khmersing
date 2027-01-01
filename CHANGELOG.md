@@ -2,6 +2,11 @@
 
 The page is released by every push to *main*. A version number moves when the page changes for its readers.
 
+## 0.6.2 — 2027-01-01
+
+- *About* opens with a longer account of Sing Khmer, across both columns: what it is, how it spread, and why it stayed once phones could write Khmer.
+- *How It Is Spelled* is new in *About*: words without vowels, a final *s*, a silent *r*, and a 2 for a repeated word.
+
 ## 0.6.1 — 2027-01-01
 
 - A text with nothing to read, such as one already in Khmer or in Russian, gets a message instead of its own copy, and *Google Translate* is grayed out.
