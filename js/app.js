@@ -364,7 +364,7 @@
     card.replaceChildren(reading,label);
     // In italics what the page says of the word, which is no spelling of the message.
     if (choice.text===t.raw) {
-      label.textContent = isEnglish(choice)?'English':(choice.kind==='unknown'?'Check':'As typed');
+      label.textContent = choice.name?'Name':isEnglish(choice)?'English':(choice.kind==='unknown'?'Check':'As typed');
       label.classList.add('is-note');
     }
     card.setAttribute('aria-label',identify(row)+' · '+t.raw+' · '+choice.text+' · '+card.title);

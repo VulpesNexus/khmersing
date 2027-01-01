@@ -33,12 +33,13 @@ const own=new Set(read(new URL('data/reader.txt',root)).split('\n').filter(line=
 const soundsKhmer=word=>Object.hasOwn(index.listed,word)||(index.keys[word]??[]).some(id=>id<4000);
 
 // By hand: + a word to add, - one that is Khmer more often than not, = its Khmer.
-const added=new Set(),removed=new Set(),chosen=new Map();
+const added=new Set(),removed=new Set(),named=new Set(),chosen=new Map();
 for(const line of read(new URL('data/english.txt',root)).split('\n')){
   if(!line||line.startsWith('#'))continue;
-  const [head,khmer]=line.split('=').map(s=>s.trim()),word=head.replace(/^[+-]/,'');
+  const [head,khmer]=line.split('=').map(s=>s.trim()),word=head.replace(/^[+@-]/,'');
   if(head.startsWith('+'))added.add(word);
   if(head.startsWith('-'))removed.add(word);
+  if(head.startsWith('@')){added.add(word);named.add(word)}
   if(khmer!==undefined)chosen.set(word,khmer?khmer.split('|').map(s=>s.trim()):[]);
 }
 for(const word of added)common.add(word);
@@ -90,7 +91,7 @@ const list=new Map();
 function put(word){
   if(list.has(word))return;
   const own=khmerOf(word),base=own?undefined:baseOf(word);
-  list.set(word,(free(word)?'+':removed.has(word)?'-':'')+word+(own?own.map(([text,sense])=>'\t'+text+(sense?'|'+sense:'')).join(''):base?'\t='+base:''));
+  list.set(word,(named.has(word)?'@':free(word)?'+':removed.has(word)?'-':'')+word+(own?own.map(([text,sense])=>'\t'+text+(sense?'|'+sense:'')).join(''):base?'\t='+base:''));
   if(base)put(base);
 }
 for(const word of common)put(word);

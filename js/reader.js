@@ -413,13 +413,14 @@ function joinDictionaries(parts){
 }
 
 // Common English words. A plus sign marks those that no Khmer word is spelled like, a minus sign those that are mostly
-// Khmer. An equals sign names the word that a form belongs to. The others have up to two Khmer translations, each with a
+// Khmer, and an at sign the names of apps, companies, and countries. An equals sign names the word that a form belongs to. The others have up to two Khmer translations, each with a
 // sense where there are two. Without this file, the page reads as before and offers no translation.
 function joinEnglish(part){
   const list=Object.create(null);
   for(const line of part.lines.split('\n')){
     const [word,...rest]=line.split('\t');
-    const free=word.startsWith('+'),khmerOften=word.startsWith('-'),entry=list[free||khmerOften?word.slice(1):word]={free,khmerOften};
+    const name=word.startsWith('@'),free=name||word.startsWith('+'),khmerOften=word.startsWith('-'),entry=list[free||khmerOften?word.slice(1):word]={free,khmerOften};
+    if(name)entry.name=true;
     if(rest[0]?.startsWith('='))entry.of=rest[0].slice(1);
     else if(rest.length)entry.khmer=rest.map(s=>s.split('|'));
   }
@@ -881,7 +882,64 @@ const commonReadings=new Map([
   ['អ្នករត់តុ','nĕək rŭət tok'],
   ['កក់ក្តៅ','kɑk kdaw'],
   ['អ្នកចម្បាំង','nĕək cɑmbang'],
-  ['មានប្រាជ្ញា','miən praacñaa']
+  ['មានប្រាជ្ញា','miən praacñaa'],
+  // Places, swear words, and other readings learned from real messages.
+  ['ម្រាយ','≈ mraay'],
+  ['កំពង់សោម','kɑmpŭəngsaom'],
+  ['បន្ទាយមានជ័យ','bɑntiəy miəncɨy'],
+  ['កំពង់ចាម','kɑmpŭəng caam'],
+  ['កំពត','kɑmpɔɔt'],
+  ['ឧត្តរមានជ័យ','ʼodɑɑ miəncɨy'],
+  ['ព្រះវិហារ','prĕəh vihiə'],
+  ['ស្វាយរៀង','svaayriəng'],
+  ['រតនគិរី','rŏətaʼnaʼkirii'],
+  ['មណ្ឌលគិរី','mɔɔndɔɔlkirii'],
+  ['ក្តួយម៉ែហែង','≈ kduəy mae haeng'],
+  ['ម៉ែហែង','mae haeng'],
+  ['ក្តួយម៉ែវាកូនមីចោកាចុយ','≈ kduəy mae viə koun mii cao kaa coy'],
+  ['ចុយម៉ាយ','coy maay'],
+  ['ម៉ាយ','maay'],
+  ['ចោ','≈ cao'],
+  ['លុប','lup'],
+  ['ពេជ្រ','pɨc'],
+  ['ខ្មោច','khmaoc'],
+  ['ថត','thɑɑt'],
+  ['គូ','kuu'],
+  ['ស្ទើរ','stəə'],
+  ['បៅ','baw'],
+  ['វគ្គ','vĕək'],
+  ['សារី','saarii'],
+  ['បុក','bok'],
+  ['គោ','koo'],
+  ['បង្អស់','bɑngʼɑh'],
+  ['ជុំ','cum'],
+  ['សត្វ','sat'],
+  ['ដំ','dɑm'],
+  ['ជុល','cul'],
+  ['កែប','kaep'],
+  ['កណ្ដាល','kɑndaal'],
+  ['តាកែវ','taakaew'],
+  ['ព្រៃវែង','prɨyvɛɛng'],
+  ['ពោធិ៍សាត់','poosat'],
+  ['ប៉ៃលិន','paylɨn'],
+  ['ក្រចេះ','krɑceh'],
+  ['ស្ទឹងត្រែង','stɨngtraeng'],
+  ['ត្បូងឃ្មុំ','tboung khmum'],
+  ['កោះកុង','kɑh kong'],
+  ['កោះពេជ្រ','kɑhpɨc'],
+  ['កោះរ៉ុង','kɑhrong'],
+  ['អង្គរវត្ត','ʼɑngkɔɔ vŏət'],
+  ['ប៉ោយប៉ែត','paoypaet'],
+  ['បាវិត','baavət'],
+  ['ទួលគោក','tuəlkook'],
+  ['គិរីរម្យ','kiriirum'],
+  ['បូកគោ','boukkoo'],
+  ['កំពង់ធំ','kɑmpŭəng thum'],
+  ['កំពង់ស្ពឺ','kɑmpŭəng spɨɨ'],
+  ['កំពង់ឆ្នាំង','kɑmpŭəng chnang'],
+  ['ថ្នម','thnɑɑm'],
+  // The Khmer of English words, put together from their parts.,
+  ['មា','miə']
 ]);
 
 // Reviewed spellings only. Never use these as stems for inferred repetitions.
@@ -1073,7 +1131,7 @@ const englishPhrases = ['chao ni ma','red flag','water festival','straight looki
 const weak=words('b o c k y gg m s k u r j l p');
 const hardEnglish=words('the a an that this these those what of is are i my our your their his and on on to with or drink watch some hello hey thanks');
 const topic=words('tv team tea mean men min bat ban man mix kit song');
-const broad=words('sok dong po ha na b o tea min ng ss ah eng lea mor pin ne bor sa kan kg pyul vhin pkhoch chmus tpea dgg menn ko tix sit je ta lov em');
+const broad=words('sok dong po ha na b o tea min ng ss ah eng lea mor pin ne bor sa kan kg pyul vhin pkhoch chmus tpea dgg menn ko tix sit je ta lov em tnom');
 const kinds = {literal:'Original spelling', english:'Likely English', context:'From context', exact:'Listed spelling',
   review:'Possible reading', split:'Possible word breaks', stretch:'Repeated letters', swap:'Swapped letters',
   apostrophe:'Apostrophe variant', repeat:'Possible repetition', unknown:'Unrecognized', custom:'Your choice'};
@@ -1081,7 +1139,7 @@ const kinds = {literal:'Original spelling', english:'Likely English', context:'F
 // Some forms act as either words or particles. A long vowel or final
 // consonant alone is not enough evidence to change an English word.
 const commonEnglish = words('blackmail speak paycheck staff ring ticket tickets tiktok compiler feel feels lost knew idol video lyrics vlog album channel bro boss remix stream music spotify replay club finally wow omg cute fan legend amazing thanks comment support respect official favorite beautiful awesome super drop pink sweet team no yes cuz');
-const sharedEnglish = words('banh bot due bit jet arch mit dos ma pa kg lung riel pu jo vai mor');
+const sharedEnglish = words('banh bot due bit jet arch mit dos ma pa kg lung riel pu jo');
 // These spellings can also be names, English words, or initials.
 const possibleNames=words('tvr tvrr chb kbt dhg dle snpjit snbjit snpbesd snpbsd mdea mdel snya velea moang kleng lhut kner joub kmeang venh dombog chlat komdor sdach toch chir somleng kapea krop kdet mukh rouch klorng nguy pdom tlorb tenh ngeak klaj jrek pkae barom tim zei zeii smai phei phey tlai denh chgol pkan knr lngong chhop thouck jkea ppler ngub songsai khus ahnit arn jarek trung kdor kapit klean jrik jnus hov mex sorb ngit');
 const crossLanguage = words('key pot torn bros ros rong peak em tuk chit bak mn b o ahh nah na ha');
@@ -1185,9 +1243,13 @@ function conversationCue(w,l,r,ll,rr,leftKhmer,priorText) {
 // the place reading. English prose and isolated initials retain their spelling.
 const placeNames=new Map([
   ['sr',['សៀមរាប','Siem Reap']],['pp',['ភ្នំពេញ','Phnom Penh']],['shv',['ក្រុងព្រះសីហនុ','Sihanoukville']],
-  ['ttp',['ទួលទំពូង','Tuol Tumpung']],['bkk',['បឹងកេងកង','Boeng Keng Kang']]
+  ['ttp',['ទួលទំពូង','Tuol Tumpung']],['bkk',['បឹងកេងកង','Boeng Keng Kang']],['kps',['កំពង់សោម','Kampong Som']],
+  ['bmc',['បន្ទាយមានជ័យ','Banteay Meanchey']],['kpc',['កំពង់ចាម','Kampong Cham']],['kpt',['កំពត','Kampot']],['omc',['ឧត្តរមានជ័យ','Oddar Meanchey']],
+  ['pvh',['ព្រះវិហារ','Preah Vihear']],['svr',['ស្វាយរៀង','Svay Rieng']],['rtk',['រតនគិរី','Ratanakiri']],['mdk',['មណ្ឌលគិរី','Mondulkiri']]
 ]);
-const placeMarkers=words("tv tov nv nov mk mok mor pi dol kbea kbae k'bea khet នៅ ទៅ មក ពី ដល់ ក្បែរ");
+// These mean something else, or nothing, unless a word before them leads to a place.
+const onlyAfterMarker=words('sr kps bmc kpc kpt omc pvh svr rtk mdk');
+const placeMarkers=words("tv tov nv nov mk mok mor pi dol kbea kbae k'bea khet srok krong kron នៅ ទៅ មក ពី ដល់ ក្បែរ");
 const flightWords=words('air airport flight flights flying fly arrive depart departing transit bangkok thai thailand boarding ticket tickets');
 const wifeHint='Wife or “wifey”. This can be affectionate and does not establish marital status.';
 // Validate saved spellings against the same joined units the editor can show.
@@ -1214,10 +1276,11 @@ function placeOptions(w,l,r,ll,rr,previous,prior,input,add){
   }
   const code=area?area[0]:w.key;
   if(code==='btb'){
-    // Even a nearby city can be a different destination or a question.
-    add(w.raw,'review','Could be Battambang, Boeung Trabek or initials. Check the location.');
-    add('បាត់ដំបង','review','Battambang.');
+    const near=placeMarkers.has(l)&&previous?.raw!=='TV'&&/[\u1780-\u17ff]/u.test(selected(previous).text)||/(?:ទៅ|នៅ|មក|ក្បែរ|ដល់)$/u.test(l);
+    if(!near)add(w.raw,'review','Could be Battambang, Boeung Trabek or initials. Check the location.');
+    add('បាត់ដំបង','review','Battambang. Could also be Boeung Trabek.');
     add('បឹងត្របែក','review','Boeung Trabek.');
+    add(w.raw,'literal');
     return;
   }
   const place=placeNames.get(code);
@@ -1228,7 +1291,7 @@ function placeOptions(w,l,r,ll,rr,previous,prior,input,add){
   const travel=[ll,l,r,rr].some(t=>flightWords.has(t));
   const local=(placeMarkers.has(l)&&previous?.raw!=='TV'&&previous?.raw!=='NOV')||
     /(?:ទៅ|នៅ|មក|ក្បែរ|ដល់)$/u.test(l);
-  if(code==='sr'&&(!local||w.raw!=='SR'||!/[\u1780-\u17ff]/u.test(selected(previous).text)))return;
+  if(onlyAfterMarker.has(code)&&(!local||!['khet','srok','krong','kron'].includes(l)&&!/[\u1780-\u17ff]/u.test(selected(previous).text)))return;
   const route=['and','or','to'].includes(l)&&district(ll)&&selected(prior).kind==='review';
   const english=(hardEnglish.has(l)&&!route)||['in','at','near','visit','from','into'].includes(l);
   const family=code==='pp'&&!local&&!travel&&!english&&(
@@ -1738,6 +1801,121 @@ function postChoice(w,l,r,ll,rr,atEnd,leftKhmer,priorText) {
     return review('មក','Possible direction before a verb of posting.');
 }
 
+// Swear words are read like any other word, and keep their dots. Written in capitals, the initials need Khmer beside them:
+// KDMV is also a company.
+const swearing=new Map([['jmr','ចុយម្រាយ'],['jkj','ចោកាចុយ'],['kdmv','ក្តួយម៉ែវា'],['kdm','ក្តួយម៉ែ'],['kdmh','ក្តួយម៉ែហែង'],['mh','ម៉ែហែង'],
+  ['kdmvkmjkj','ក្តួយម៉ែវាកូនមីចោកាចុយ'],['kduy','ក្តួយ'],['kdouy','ក្តួយ'],['mray','ម្រាយ']]);
+const copulate=/^ju+i+$/,daughter=words('mi mii mea me មី');
+const waiting=words('merl mer mel meul b bong o oun nh je ke tic tix tich bontic tmr jenh sdab song pel yu mes');
+const spaced=key=>key.replace(/ +/g,' ');
+function placeChoice(w,l,r,rr){
+  const key=w.key,place=k=>places.has(spaced(k))||placeNames.has(k)||k==='btb'||k==='phnom'||places.has(k+' '+rr);
+  if(key==='tv'&&w.raw!=='TV'&&!hardEnglish.has(l)&&r&&place(r))return {text:'ទៅ',kind:'context',reason:'“Go”, before a place.'};
+  if(key==='krong'&&r&&place(r))return {text:'ក្រុង',kind:'context',reason:'“City”, before a place.'};
+  if(key==='sihanoukville'&&['khet','ខេត្ត'].includes(l))return {text:'ព្រះសីហនុ',kind:'exact',reason:'A place.'};
+  // In small letters, “kep” is more often a slip for “keep”.
+  if(key==='kep'&&w.raw==='kep'&&!placeMarkers.has(l)&&!/(?:ខេត្ត|នៅ|ទៅ|ពី|មក)$/u.test(l))return;
+  if(places.has(key)&&!w.compound)return {text:places.get(key),kind:'exact',reason:'A place.'};
+}
+function swearChoice(w,l,r,ll,rr,leftKhmer,hasKhmer){
+  const key=w.key,near=leftKhmer||hasKhmer;
+  if(key==='e-gets')return {text:w.raw,kind:'english',reason:'A name.',name:true};
+  if(/^ti[kx]$/.test(key)&&r==='tok'||key==='tok'&&/^ti[kx]$/.test(l))return {text:w.raw,kind:'english',reason:'A name.',name:true};
+  const rude=(text,reason='Swear word.')=>({text,kind:'review',reason});
+  if(swearing.has(key)){
+    if(w.raw===w.raw.toUpperCase()&&!near&&r!=='ah'||key==='mh'&&!["ey","s'ey",'sey'].includes(r))return;
+    if(key==='kdm'&&['nham','hob','tinh','jien','sngor'].includes(l))return rude('ក្តាម','Possibly “crab”.');
+    return rude(swearing.get(key));
+  }
+  if(key==='jm'&&near)return l!=='ah'&&(waiting.has(r)||negated.has(l)||!['anh','vea'].includes(l)&&(speaker.has(l)||people.has(l)))?rude('ចាំ','Possibly “wait”.'):rude('ចុយម៉ាយ');
+  if(key==='juy'&&['may','mray','mae'].includes(r))return rude('ចុយ');
+  if(copulate.test(key)&&(near||r==='may'||r==='mray'))
+    return ['som','tos'].includes(l)||['nh','yg'].includes(r)?rude('ជួយ','Possibly “help”.'):rude('ចុយ','Vulgar verb or exclamation. Possibly also ជួយ (“help”).');
+  if(key==='may'&&(copulate.test(l)||near&&['joy','juy'].includes(l)))return rude('ម៉ាយ','The end of a swear word.');
+  if(key==='joy'&&near&&!/^[A-Z]/.test(w.raw)&&(['ka','may','mray'].includes(r)||['ka','ah','jg','jng','mi','mii'].includes(l)))return rude('ចុយ','Vulgar verb.');
+  if(key==='jor'&&r==='ka')return rude('ចោ','Part of a swear word.');
+  if(key==='me'&&l==='kon'&&(swearing.has(r)||['sp','jor','jm','jao'].includes(r)))return rude('មី','Part of an insult.');
+  if(key==='kom'&&['mi','mii'].includes(r))return rude('កូន','Possibly “child” in an insult.');
+  if(key==='mea'&&near)return rude('ម៉ែ','Somebody’s mother, often in an insult.');
+  if(key==='sp'&&daughter.has(l))return rude('សំផឹង','Possibly short for “prostitute”.');
+  if(key==='jao'&&daughter.has(l))return rude('ចោរ','Possibly “thief”.');
+  if(key==='kdit'&&(daughter.has(l)||['ah','អា','doch','doj','duch','jkj'].includes(l)))return rude('ក្ដិត','Possibly “buttocks”.');
+}
+// Spellings of Khmer words that also exist in English or as names. Found in messages of several places, always with this meaning
+// among Khmer words. Alone, or among English words, they stay as typed.
+const amongKhmer=new Map(Object.entries({leg:'លេង',chop:'ឈប់',va:'វា',vae:'វា',vin:'វិញ',lub:'លុប',bas:'ប៉ះ',jog:'ចង់',dl:'ដល់',dal:'ដល់',
+  kart:'កើត',kne:'គ្នា',nes:'នេះ',sv:'សូវ',srol:'ស្រួល',pich:'ពេជ្រ',mx:'ម៉េច',mex:'ម៉េច',rvol:'រវល់',kmoch:'ខ្មោច',thort:'ថត',morng:'ម៉ោង',ku:'គូ',moa:'មក',yor:'យក',ster:'ស្ទើរ',kab:'កាប់',bav:'បៅ',vek:'វគ្គ',
+  jer:'ជឿ',lerg:'ឡើង',hah:'ហា',haa:'ហា',hv:'ហើយ',sari:'សារី',dok:'ដក',bok:'បុក'}));
+const likeForms=words('doch doj dch duch dj do doc dok dock doh dach douch ដូច');
+const appNames=words('app server game mobile moonton monton capcut tiktok facebook telegram roblox mlbb pubg ff youtube');
+const negated=words('ot ort min mn អត់ មិន'),speaker=words("nh knh k'nh yg anh nhom knhom khnom khnhom vea");
+const player=words('puk pas team sit sot tea ta tah tae knea kn kne lerng lerg');
+const otherSense=key=>copulate.test(key)?[['ចុយ','Vulgar verb or exclamation.'],['ជួយ','Possibly “help”.']]:
+  key==='jm'?[['ចុយម៉ាយ','Swear word.'],['ចាំ','Possibly “wait” or “remember”.']]:key==='mea'?[['មា','Possibly “uncle”.']]:
+  key==='hv'?[['ហើយ','Possibly “already” or “and”.'],['ហៅ','Possibly “call”.']]:[];
+// English beside a word that exists in both languages. Words of games and phones stand in Khmer sentences all the time.
+const plainEnglish=key=>(english.has(key)||['day','press','here'].includes(key))&&!collision.has(key)&&!['game','acc','online','app','phone','live','video','song','rank','team'].includes(key);
+const verbs=words('ban merl mer meul jea chea yl dg yy tver ther tv tov jol mk mok tinh trov rk chat berk sdab yk jenh hean sl jes kit');
+const rest=words('nas jg jng hah has haa ah kdmv kdm jmr kduy kon men tt hz hx hy slow ko sot chkea ach mg te teh rhot anh game');
+const afterNumber=/^(?:\d+|[០-៩]+|muy|mouy|moy|pi|pir|bei|bey|bi|buon|pram|dop|ponman|marn|man|មួយ|ពីរ|បី|បួន|ប្រាំ|ដប់|ម៉ាន|ប៉ុន្មាន)$/;
+function learnedChoice(w,l,r,ll,rr,leftKhmer,hasKhmer){
+  const key=w.key,near=leftKhmer||hasKhmer,found=(text,reason='Found in other messages with this meaning.')=>({text,kind:'review',reason});
+  if(likeForms.has(key)&&r==='ach'&&!['doch','doj','dch','duch'].includes(key))return found('ដូច','“Like”, before a coarse word.');
+  if(key==='ach'&&!verbs.has(r)&&(likeForms.has(l)||appNames.has(l)&&(!r||rest.has(r))&&(l!=='game'||!leftKhmer)||['ko','sot','chkea'].includes(r)))
+    return found('អាចម៍','A coarse comparison or insult. Check against the verb អាច (“can”).');
+  if(key==='krom'&&r==='hun')return found('ក្រុម','The first part of ក្រុមហ៊ុន (“company”).');
+  if(key==='hun'&&l==='krom')return found('ហ៊ុន','The second part of ក្រុមហ៊ុន (“company”).');
+  if(key==='kromhun')return found('ក្រុមហ៊ុន','Possibly “company”.');
+  if(key==='ov'&&(['mea','mae','ម៉ែ'].includes(l)||near))return found('ឪ','Somebody’s father, often in an insult.');
+  if(key==='kg'&&near&&!/[0-9០-៩]$/.test(l)&&!afterNumber.test(l)&&!/^(?:konlas?|kanlas?|កន្លះ|lerng|sroh|bay|bai|sach|trey)$/.test(l)&&!afterNumber.test(r))return found('គេង','Possibly “sleep”. After a number, a kilogram.');
+  // In capitals, NK is mostly a team.
+  if(key==='nk'&&near&&w.raw!=='NK'&&(!afterNumber.test(l)||l==='man'&&['sdab','merl','mer','lg','jes'].includes(r)))return found('អ្នក','Someone. After a number, នាក់ counts people.');
+  if(key==='ko'&&l==='ach')return found('គោ','Possibly “cow”, in an insult.');
+  if(key==='bot'&&player.has(l))return found(w.raw,'In a game, an automatic or a weak player.');
+  if(key==='sit'&&near&&!plainEnglish(l)&&(r==='bot'||!plainEnglish(r))&&!hardEnglish.has(l)&&!hardEnglish.has(r))return l==='mean'||r==='trv'?found('សិទ្ធិ','Possibly “right” or “permission”.'):found('សុទ្ធ','Possibly “nothing but”.');
+  if(['jg','jng','jhg'].includes(key)&&l==='kert')return found('ចឹង','“Like that”, after “not able”.');
+  // At the end of a clause, or before whoever speaks next, it is “like that”. “Want” needs a verb after it.
+  if(['jg','jng','jhg'].includes(key)&&near&&!negated.has(l)&&(!r&&l&&!speaker.has(l)&&!people.has(l)||['hah','has','haa'].includes(r)||speaker.has(r)&&!speaker.has(l)&&!['b','o','oun','bong','ke'].includes(l)))
+    return found('ចឹង','“Like that”. Possibly also ចង់ (“want”).');
+  if(key==='bak'&&(['lg','leng','tic','tix','kat','lung','merl','mer','yl','rk','sdab','tver','ther','jol','mes'].includes(r)))return found('ពិបាក','“Hard”, from “pibak”.');
+  if(key==='bos'&&r==='ke'&&['amm','emm','laor','lor','loy','ngob','sby','sbay','klang','klg','sweet','cute','hot','pirus','toch','jas','pler'].includes(l))return found('បង្អស់','“Most of all”.');
+  if(key==='jom'&&near)return ['knea','kn','kne'].includes(r)?found('ជុំ','“Together”.'):['reab','riab','rieb'].includes(l)?found('ចំ','The end of រៀបចំ (“prepare”).'):['ot','lg','leng','merl','mer','ke','jng','jg'].includes(r)?found('ចាំ','Possibly “wait”.'):undefined;
+  if(key==='der'&&near&&(['leng','lg'].includes(r)&&['tv','tov','mk','mok','jg','jong','jol','nham'].includes(l)||['lerng','lerg','yub','joy','baok','tinh','phsar','toy','rk','ters','muk','kroy'].includes(r)))return found('ដើរ','Possibly “walk” or “go out”.');
+  if(key==='kort'&&negated.has(l)&&(!r||['pg','jg','sos','te','teh','tt','hx','hz'].includes(r)))return found('កើត','“Be able to”, after “not”.');
+  if(key==='tah'&&r==='mea')return found('តា','“Grandfather”, in an insult.');
+  if(key==='puk'&&(r==='hg'||l==='ah'&&r==='jmr'))return found('ពុក','“Father”, in an insult.');
+  if(key==='pong'&&near&&l&&!people.has(l)&&!['tver','tv','tov'].includes(r)&&!/^(?:toch|thom|bek|tro|trov|kdor|nk|ah|muy|pi|mon|moan|tea|tear|trey|sot|jien|chien|rik|bay|bai|nham|hob|[0-9]+)$/.test(l)&&!/^(?:toch|thom|bek|mon|moan|tea|tear|trey|sot|jien|chien|kdor)$/.test(r))return found('ផង','A particle at the end: “too”, or a polite request. It can also be ពង (“egg”).');
+  if(key==='ss'&&!['mean','kmean','rk','ban'].includes(l)&&!people.has(l)&&!speaker.has(l)&&(w.raw==='SS'&&(l||r)||/[0-9]$/.test(l)||/^[0-9]/.test(r)||!l&&r==='tmey'))return found(w.raw,'In a game, a season.');
+  if(key==='jit'&&!l&&['hx','hz','hy'].includes(r)||key==='jit'&&!['jol','jorl','jul','chol','ខូច','khoch','sby','pibak'].includes(l)&&(/^[0-9]/.test(r)||['dl','dol','dal','ដល់'].includes(r)))return found('ជិត','Possibly “almost”.');
+  if(key==='jas'&&l==='ot'&&r==='lg')return found('ចេះ','Possibly “know how to”.');
+  if(['dae','dea'].includes(key)&&['mnus','neak','nak','nek','nk','srey','pros','pel','song','rg','reang'].includes(l)&&(l==='mnus'||people.has(r)||speaker.has(r)))return found('ដែល','Possibly “who”, “that”, or “when”, before whoever does it.');
+  if(['lg','leng'].includes(key)&&(['kit','trov','srolanh','srlanh','sralanh','nik','nirk','skol','khernh','khvol','klach'].includes(r)||r==='dg'&&speaker.has(l)||r==='jg'&&rr==='dg'))return found('លែង','Possibly “no longer”, before a verb.');
+  if(key==='kort'&&(['chnam','chhnam','jnam','khae'].includes(r)||['tngai','thngai','ngai'].includes(l)||negated.has(l)&&['tver','ther','jol','lg','yk','jenh','tv','berk'].includes(ll)))return found('កើត','“Be born”, or “be able to” after “not”.');
+  if(key==='chob'&&['hz','hx','hy'].includes(r)&&['rean','merl','mer','sdab','an','ean','nham','tver','ther'].includes(l))return found('ចប់','Possibly “finished”.');
+  if(key==='klg'&&['tv','tov','nv','nov','mk','mok','pi'].includes(l)&&['na','nis','nih','ng','ey','nus'].includes(r))return found('កន្លែង','“Place”, after a word of going or staying.');
+  if(key==='nek'&&(speaker.has(l)||['b','o','oun','bong'].includes(l))&&(people.has(r)||['eg','eng'].includes(r)))return found('នឹក','Possibly “miss” someone.');
+  if(key==='lov'&&speaker.has(l)&&['b','o','oun','bong','u','you','ke'].includes(r)&&(!rr||['nas','pek','klang','klg','tt','jg'].includes(rr)))return found(w.raw,'Possibly English “love”.');
+  if(key==='ngob'&&['srey','pros'].includes(r))return found('ងប់','Possibly “be mad about”.');
+  if(['ta','tah'].includes(key)&&['arom','dg','yl','yy','brab'].includes(l))return found('ថា','Possibly “that”, after a verb of saying or feeling.');
+  if(['tan','ton'].includes(key)&&(negated.has(l)||key==='ton'&&['kom','kit','kut'].includes(l)||['hx','hz','hy'].includes(r)&&near))return found('ទាន់','“In time” or “yet”.');
+  if(key==='ta'&&r==='hg')return found('តា','“Grandfather”, in an insult.');
+  if(key==='je'&&['pg','phg'].includes(l)&&!r)return found('ចែ','Possibly “older sister”.');
+  if(key==='jer'&&near&&['anh','hg'].includes(l))return found('ជេរ','Possibly “curse” or “scold”.');
+  if(key==='hv'&&near&&['nh','b','ke','o','oun','anh','me','vea'].includes(r)&&['lg','tv','tov','mk','mok','nham','yk','mer','merl','tver','jenh','jol'].includes(rr))return found('ហៅ','Possibly “call”.');
+  if(key==='ku'&&near&&['na','oy'].includes(r))return found('គួរ','Possibly “should”, as in គួរណាស់.');
+  if(key==='nes'&&!r&&['srul','srol','laor','loy','sby','klang','klg','pirus'].includes(l))return found('ណាស់','Possibly “very”.');
+  if(key==='kak'&&/[0-9០-៩]$/.test(l))return found('កាក់','Possibly a coin or small change.');
+  if(key==='sat'&&(['ah','អា','puk'].includes(l)||likeForms.has(l)))return found('សត្វ','“Animal”, in an insult.');
+  if(key==='dom'&&/^le?r?n?g$/.test(r))return found('ដំ','The first part of ដំឡើង (“install” or “raise”).');
+  if(key==='keat'&&near)return negated.has(l)||l==='men'?found('កើត'):found('គាត់','Possibly “he” or “she”.');
+  if(key==='jul'&&near)return /^j(?:ua?s|ou?s|uus|uoh)$/.test(l)?found('ជុល','The end of ជួសជុល (“repair”).'):found('ចូល');
+  if(key==='c'&&['luy','louy'].includes(r)&&!hardEnglish.has(l))return found('ស៊ី','“Eat” money: make it dishonestly.');
+  if(key==='bok'&&near&&['luy','louy','os','ke','anh','nh'].includes(r))return found('បោក','Possibly “cheat”. It can also be បុក (“hit”).');
+  // With a capital inside a sentence, or anywhere for those that are names, too, it is somebody.
+  if(/^[A-Z][a-z]/.test(w.raw)&&(amongKhmer.has(key)||key==='lanh')&&(l||['vin','dal','yor','jer','pich','lanh','moa','sari','ku','kab','kne'].includes(key)))return;
+  if(key==='lanh'&&(people.has(l)||['knh',"k'nh",'anh'].includes(l))&&r&&!['merl','mer','te','neng','nung'].includes(r))return found('ស្រឡាញ់');
+  if(amongKhmer.has(key)&&near&&!hasObject.has(r)&&!hardEnglish.has(l)&&!hardEnglish.has(r)&&!plainEnglish(r))return found(amongKhmer.get(key));
+}
 const hasObject=words('a an the to no not been always never already it he she my his her your this that some any one more');
 const eating=words('nham nhm nhum nhom hob houb hop c see si pisa');
 // Asked last, when no phrase has settled the word.
@@ -1745,7 +1923,7 @@ function disguisedChoice(w,l,r,leftKhmer,hasKhmer) {
   const key=w.key;
   const uncertain=(text,reason)=>({text,kind:'review',reason});
   // Four spellings of Khmer words that look like English. Among Khmer words they hardly ever are.
-  if(/^has+$/.test(key)&&leftKhmer&&!hasObject.has(r))
+  if(/^has+$/.test(key)&&(leftKhmer||hasKhmer&&l&&!english.has(l)&&!hardEnglish.has(l)&&!/s$/.test(l))&&!hasObject.has(r))
     return uncertain('ហាស','Possible emphasis after a statement. Check for English “has”.');
   if(key==='by'&&eating.has(l)&&(!['c','see'].includes(l)||hasKhmer)&&!hasObject.has(r)&&!english.has(r))
     return uncertain('បាយ','Possibly “rice” or “a meal” after a verb for eating.');
@@ -1805,6 +1983,11 @@ function socialChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer) {
     return uncertain('ជឿ','May ask whether someone believes something.');
   if(key==='muy'&&['nv','nov','នៅ'].includes(l)&&['mnus','mnos','pd','bdey','មនុស្ស','ប្តី'].includes(r))
     return uncertain('ជាមួយ','After a verb for staying, this can introduce a companion.');
+  // “Je” is mostly ជេរ. After “with”, and before a word for pampering, it is an older sister.
+  if(['muy','moy','muoy','mouy'].includes(key)&&['nv','nov','នៅ'].includes(l)&&r==='je')
+    return uncertain('ជាមួយ','After a verb for staying, this can introduce a companion.');
+  if(key==='je'&&(['jmuy','jmouy','jamuy','ជាមួយ'].includes(l)||['muy','moy','muoy','mouy'].includes(l)&&['nv','nov','នៅ'].includes(ll)||r==='tnom'))
+    return uncertain('ចែ','Possibly “older sister”.');
   if(key==='neng'&&['pel','sorb','ពេល','សព្វ'].includes(l))
     return uncertain('ហ្នឹង','Possibly pointing back to a time or topic.');
   if(key==='teas'&&["k'pleang",'kpleang','កំផ្លៀង'].includes(r))
@@ -2053,7 +2236,7 @@ function contextualChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer,priorText,next) {
     return uncertain('សុទ្ធ','Possible first half of សុទ្ធតែ.');
   if(['jit','jet','jitt'].includes(key)&&['lop','ngob','ដល់','dol'].includes(r)&&l!=='jol')
     return uncertain('ជិត','Before a limit, this can mean “almost”.');
-  if(['lg','leng'].includes(key)&&['jom','mean','sl','slanh','dg','ban','jes'].includes(r))
+  if(['lg','leng'].includes(key)&&['jom','mean','sl','slanh','jes'].includes(r))
     return uncertain('លែង','May mean “no longer” before a verb.');
   if(key==='bak'&&(together.has(r)||['sloy','slooy'].includes(r)))return clear('បែក','Part of an expression for separation or breaking.');
   if(key==='ka'&&/^(19|20)\d\d$/.test(r)&&['miss','nik','nirk','kal'].includes(l))
@@ -2088,6 +2271,16 @@ function contextualChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer,priorText,next) {
 
 for(const key of [...commonEnglish,...sharedEnglish,...literalFirst])english.add(key);
 
+// Provinces, towns, and well-known places, as they are usually written. Spaces may be missing.
+const places=new Map(Object.entries({'preah sihanouk':'ព្រះសីហនុ','otdar meanchey':'ឧត្តរមានជ័យ','ratanak kiri':'រតនគិរី','mondul kiri':'មណ្ឌលគិរី','siem reap':'សៀមរាប','siem reab':'សៀមរាប',battambang:'បាត់ដំបង',battambong:'បាត់ដំបង',
+  sihanoukville:'ក្រុងព្រះសីហនុ',kampot:'កំពត',kep:'កែប',kandal:'កណ្ដាល',takeo:'តាកែវ','ta keo':'តាកែវ','prey veng':'ព្រៃវែង','svay rieng':'ស្វាយរៀង',
+  pursat:'ពោធិ៍សាត់',pailin:'ប៉ៃលិន',kratie:'ក្រចេះ','stung treng':'ស្ទឹងត្រែង','steung treng':'ស្ទឹងត្រែង',ratanakiri:'រតនគិរី',rattanakiri:'រតនគិរី',
+  mondulkiri:'មណ្ឌលគិរី',mondolkiri:'មណ្ឌលគិរី','preah vihear':'ព្រះវិហារ','oddar meanchey':'ឧត្តរមានជ័យ','banteay meanchey':'បន្ទាយមានជ័យ',
+  'tboung khmum':'ត្បូងឃ្មុំ','tbong khmum':'ត្បូងឃ្មុំ','koh kong':'កោះកុង','koh pich':'កោះពេជ្រ','koh rong':'កោះរ៉ុង','angkor wat':'អង្គរវត្ត',poipet:'ប៉ោយប៉ែត',bavet:'បាវិត',
+  'toul kork':'ទួលគោក','tuol kork':'ទួលគោក',kirirom:'គិរីរម្យ',bokor:'បូកគោ'}));
+for(const first of ['kampong','kompong'])for(const [second,khmer] of Object.entries({cham:'កំពង់ចាម',thom:'កំពង់ធំ',speu:'កំពង់ស្ពឺ',spue:'កំពង់ស្ពឺ',chhnang:'កំពង់ឆ្នាំង',chnang:'កំពង់ឆ្នាំង',som:'កំពង់សោម'}))
+  places.set(first+' '+second,khmer);
+for(const [name,khmer] of [...places])if(name.includes(' '))places.set(name.replace(' ',''),khmer);
 const compounds=new Map([
   ['pon marn','ប៉ុន្មាន'],['tong ver','ទង្វើ'],['kom hos','កំហុស'],['teak tong','ទាក់ទង'],['tham leb','ថ្នាំលេប'],
   ['het pol','ហេតុផល'],['dach srach','ដាច់ស្រេច'],
@@ -2103,6 +2296,7 @@ const compounds=new Map([
   ['r kun','អរគុណ'],['ah rom','អារម្មណ៍'],['nea tii','នាទី'],['heto pol','ហេតុផល'],
   ['bes dung','បេះដូង'],['chy vit','ជីវិត'],['sous dey','សួស្តី'],['nhe nhai','ញ៉ែញ៉ៃ'],
   ['som rab','សម្រាប់'],['song kherm','សង្ឃឹម']]);
+for(const [name,khmer] of places)if(name.includes(' '))compounds.set(name,khmer);
 // These clues classify text already left in Latin script. Short forms need
 // a grammatical cue, since an initial on its own can have several readings.
 const socialEnglish=words("dream dreams online lucky kidding movie yesterday worry focus random fine manual anything confused used mention ball win challenge forgot rest shopping better school back site starts moves many options spain goodnight chill actually well confident yourself enough explanation compare i'll kiss group confessed fake hate chocolate priority married teeth tooth shower forget important past hunting until part second badness paste bye wait yep yeah morning situation heart ready enjoy that's someone can't force few days without feelings stopped loving oh god believe guys storylines storyline hashtag sending hug wlw ending hurt diamond confess confession act cheap save control stalk police ex join matcha single find suggestion suggested maybe reality straight facebook skincare never care block change backpack use princess one request took almost week space cheat treat ignore pls put up telling reason out uncomfortable clear relationship she's every things lunch then between confusing ask anyway other fun there's nothing wrong stop mature waste uncertain thing both white text girl bruh screenshot manly gay series wake guy gayed aren't supposed festival bestie flag ego end here's short bio age height weight lean skinny live around questions interested languages refund gym unblock style smart question brain treated little sister something doesn't");
@@ -2370,7 +2564,7 @@ function createReader(source,readings=null,defaults={}) {
     const listed=key.length===4&&readings&&Object.hasOwn(readings.keys,key)?readings.keys[key].filter(id=>id<readings.common):[];
     return !listed.length||listed.some(id=>found.some(r=>r.khmer===readings.words[id]));
   }
-  const known=k=>lex.has(k)&&!english.has(k)&&!collision.has(k)&&!weak.has(k);
+  const known=k=>['mea','pteas','phteah','phteas'].includes(k)||swearing.has(k)&&k!=='mh'||lex.has(k)&&!english.has(k)&&!collision.has(k)&&!weak.has(k);
   // An editor may surface a choice, never change its index or select it.
   // Ignore words whose evidence depended on punctuation inference or a correction.
   const inferred=new WeakSet();
@@ -2414,17 +2608,10 @@ function createReader(source,readings=null,defaults={}) {
         // Choosing the Latin spelling is also a decision against reuse.
         if(!/^[ក-ឳ][ក-៓]{0,31}$/u.test(value)||(text&&value!==text))return;
         text=value;
-        // A company reading from this ending cannot teach a new reading
-        // for an unrelated name, even after another cue has been edited.
-        if(value===company.get(w.key)&&other.words.at(-2)===w&&
-           other.words.at(-1).key==='jmr'&&other.words[0].key==='kdmv')continue;
         if(other!==row&&eligible(w))contexts.add(other.words.map(p=>p.key).join(' '));
       }
     }
-    // A typed expansion is a custom choice. NFC keeps the two subscripts
-    // distinct, and a user may also type the dictionary spelling with ណ.
-    if((word.key==='kdm'||word.key==='kdmv')&&/^កណ?្[ដត]ួយម៉ែ(?:វា)?$/u.test(text??''))return;
-    if(contexts.size>=2&&text!==slang.get(word.key)?.[0])return text;
+    if(contexts.size>=2)return text;
   }
   const cleanCue=w=>suggestionWord(w)&&!reviewLatin.has(w.key)&&!w.changed&&
     !inferred.has(w)&&w.selected===0&&/^[ក-៓]+$/u.test(w.choices[0].text);
@@ -2602,145 +2789,6 @@ function createReader(source,readings=null,defaults={}) {
        !cue(degree,'nas','ណាស់')||!cue(neg,'ot','អត់')||!literal(often,'sav')||
        !literal(have,'mean','english')||!literal(pic,'pic')||!literal(and,'and','english')||!literal(video,'video','english'))return;
     return {text:'រយៈ',kind:'contextChoice',reason:'The phrase may mean “lately.”'};
-  }
-  // These are possible insults, including ambiguous initials. Keep them out
-  // of automatic readings and do not learn their expansions across turns.
-  const slang=new Map([
-    ['kdm',['ក្តួយម៉ែ','Possibly “kadouy mae”, a vulgar exclamation. Look up ក្តួយ under កណ្ដួយ.']],
-    ['kdmv',['ក្តួយម៉ែវា','Possible vulgar exclamation (“kadouy mae vea”). Look up ក្តួយ under កណ្ដួយ.']],
-    ['kdmvkmjkj',['ក្តួយម៉ែវា កូនមីចោកាចុយ','Possible vulgar insult. The last part also appears as “jo ke joy” in Latin script.']],
-    ['jmr',['ចុយម្រាយ','Possible vulgar insult (“joy mray”). Check the context.']],
-    ['jkj',['ចោកាចុយ','Possible vulgar ending after កូនមី. Also written “jor ka jui” or “jo ke joy”.']],
-    ['jao',['ចោរ','Possibly “thief” in an insult.']],
-    ['kdit',['ក្ដិត','Possibly “buttocks” in a vulgar insult.']],
-    ['sp',['សំផឹង','Possibly short for “prostitute” in an insult.']]
-  ]);
-  // An exclamation can introduce a complaint. Require the first-person
-  // opening, a negated verb, and two further KDM cues in the same turn.
-  function complaintMatch(row,word,body,batch){
-    const {words}=row;
-    if(!batch||row.marked||row.speaker||
-       words.length>40||!/^[Kk]dmv +[Kk]on +mii? +jkj +anh +[a-z]/.test(body))return false;
-    const tokens=row.parts.filter(p=>p.choices);
-    if(tokens.length!==words.length||words.some((w,i)=>tokens[i]!==w||!wholeWords.has(w)||
-       w.kind!=='latin'||batches.get(w)!==batch||inferred.has(w)||w.phrase||w.compound||w.phraseOnly||
-       w.key!==w.raw.toLowerCase()))return false;
-    const raw=body.replace(/[.!?។…]+$/u,'').trimEnd().replace(/ +/g,' ');
-    // One short points amount is the only nonword allowed inside the turn.
-    if(raw.replace(/ [0-9]{1,2} (?=point )/,' ')!==words.map(w=>w.raw).join(' '))return false;
-    const [head,kon,mi,tail,subject]=words;
-    const initials=w=>w.choices[0].kind==='unknown'&&w.choices[0].text===w.raw;
-    if(!initials(head)||!initials(tail)||!exact(kon,'កូន')||!exact(mi,'មី')||
-       !exact(subject,'អញ'))return false;
-    const first=words.findIndex(w=>w.key==='kdm');
-    const last=words.findLastIndex(w=>w.key==='kdm');
-    const neg=words.findIndex((w,i)=>w.key==='ot'&&words[i+1]?.key==='chob');
-    if(first<7||neg<first+2||last<neg+3||words.at(-1).raw!=='jmr'||
-       words[first-1].raw!=='hx'||!exact(words[first-1],'ហើយ')||
-       words[first+1].raw!=='vea'||!exact(words[first+1],'វា')||
-       !exact(words[neg],'អត់')||words[neg+1].choices[0].text!=='ឈប់'||
-       words[neg+2].raw!=='te'||words[neg+2].choices[0].text!=='ទេ'||
-       words[last+1].raw!=='ah'||words[last+1].choices[0].text!=='អា')return false;
-    // Only the split spelling supports the existing extended insult frame.
-    // A joined company name supplies no new evidence for the initials.
-    const group=words[last+2],share=words[last+3];
-    const split=last===words.length-5&&group.raw==='krom'&&/^[Hh]un$/.test(share.raw);
-    const joined=last===words.length-4&&/^[Kk]romhun$/.test(group.raw);
-    const targets=split?[head,tail,words[first],words[last],words.at(-1)]:[head,tail];
-    const pair=split?[group,share]:joined?[group]:[];
-    if(!targets.includes(word)&&!pair.includes(word))return false;
-    return words.every((w,i)=>{
-      if(w.changed||w.selected!==0){
-        const expected=targets.includes(w)?slang.get(w.key)?.[0]:pair.includes(w)?company.get(w.key):null;
-        if(!w.changed||!w.selected||!expected||selected(w).text!==expected)return false;
-      }
-      if(split&&w===group)return exact(w,'ក្រោម')&&w.choices[1]?.text===w.raw;
-      if(split&&w===share)return initials(w);
-      if(joined&&w===group&&word===group)return initials(w)||
-        (w.choices[0].kind==='review'&&w.choices[0].text===company.get(w.key));
-      if(i===0||i===3)return true;
-      if(i===first||i===last)return w.raw==='kdm'&&initials(w);
-      if(i===words.length-1)return initials(w);
-      // These words supply no evidence. The larger dictionary can also
-      // transliterate spin, so allow that reading without using it as a cue.
-      const reading=w.choices[0];
-      if(/^[Hh]un$/.test(w.raw))return words[i-1].raw==='krom'&&initials(w);
-      if(i!==1&&w.raw!==w.key)return false;
-      if(w.raw==='spin')return initials(w)||(reading.kind==='review'&&reading.text==='ស្ពីន');
-      if(w.raw==='point')return initials(w);
-      if(w.raw==='try')return initials(w)&&words[i+1].raw==='again';
-      if(w.raw==='again')return words[i-1].raw==='try'&&reading.kind==='english'&&reading.text==='again';
-      return cleanCue(w);
-    });
-  }
-  const company=new Map([['krom','ក្រុម'],['hun','ហ៊ុន'],['kromhun','ក្រុមហ៊ុន']]);
-  function companyOption(row,word,batch){
-    const text=company.get(word.key);
-    if(!text||word.changed||word.selected!==0||!suggestionWord(word))return;
-    if(!complaintMatch(row,word,row.parts.map(p=>p.raw).join('').trim(),batch))return;
-    const reason=word.key==='kromhun'?'Possibly ក្រុមហ៊ុន (“company”).':
-      word.key==='krom'?'For ក្រុមហ៊ុន (“company”), choose ក្រុម here and ហ៊ុន on the next word.':
-      'For ក្រុមហ៊ុន (“company”), choose ហ៊ុន here and ក្រុម on the previous word.';
-    const choice=word.choices.find(c=>c.kind==='review'&&c.text===text);
-    if(choice)return {choice,reason};
-    if(word.choices.length!==(word.key==='krom'?2:1))return;
-    return {text,kind:'contextChoice',reason};
-  }
-  function slangOption(row,word,batch){
-    const entry=slang.get(word.key);
-    if(!entry||word.changed||word.selected!==0||!suggestionWord(word))return;
-    const [first,second]=word.choices;
-    const literal=word.choices.length===1&&first.text===word.raw&&
-      (first.kind==='unknown'||first.kind==='review');
-    const listed=word.key==='kdit'&&first.kind==='review'&&first.text==='ខ្ទីត'&&
-      word.choices.length===2&&second.text===word.raw;
-    if(!literal&&!listed)return;
-    const words=row.words;
-    const body=row.parts.map(p=>p.raw).join('').trim();
-    const form=body.replace(/[.!?។…]+$/u,'').trimEnd().replace(/ +/g,' ').toLowerCase();
-    if(['kdmv','jkj','kdm','jmr'].includes(word.key)&&complaintMatch(row,word,body,batch)){
-      // Vea already supplies វា. Each KDM covers only the short expression.
-      const reason=word.key==='jmr'
-        ?'Possible vulgar insult (“choy mray”). Here “krom hun” may mean ក្រុមហ៊ុន (company).'
-        :entry[1];
-      return {text:entry[0],kind:'contextChoice',reason};
-    }
-    // Other initials in the same expression may already be confirmed.
-    if(words.some(w=>batches.get(w)!==batch||inferred.has(w)||w.phrase||w.compound||w.phraseOnly||
-       w.key!==w.raw.toLowerCase()||((w.changed||w.selected!==0)&&selected(w).text!==slang.get(w.key)?.[0])))return;
-    // These initials also occur as an intensifier and as unrelated names.
-    // Require the entire insult frame. Never learn it from repeat choices.
-    if(word.key==='jmr'){
-      const tokens=row.parts.filter(p=>p.choices);
-      if(word.raw!=='jmr'||!literal||first.kind!=='unknown'||row.marked||row.speaker||
-         !plainTurn(row)||words.at(-1)!==word||words.some(w=>w.changed||w.selected!==0)||
-         tokens.length!==words.length||words.some((w,i)=>w!==tokens[i]||w.kind!=='latin'))return;
-      const address=words[0].key==='ah'&&words[0].choices[0].text==='អា';
-      if(!(form==='ah jmr'&&address)&&
-         !(/^(?:ah )?kon mii? jmr$/.test(form)&&exact(words.at(-3),'កូន')&&exact(words.at(-2),'មី')&&
-           (words.length===3||address)))return;
-      return {text:entry[0],kind:'contextChoice',reason:entry[1]};
-    }
-    // A dialogue split must not turn a fragment into a complete insult.
-    if((form.endsWith(' jkj')||word.key==='kdmvkmjkj')&&
-       (row.marked||row.speaker||words.some(w=>!wholeWords.has(w))))return;
-    const phrase=/^(?:(?:ah|kdmv) )?kon mii? (?:jao|kdit|sp|jkj)$/.test(form)&&
-      exact(words.at(-3),'កូន')&&exact(words.at(-2),'មី')&&
-      (!form.startsWith('ah ')||words[0].choices[0].text==='អា');
-    if(word.key==='kdm'||word.key==='kdmv'){
-      const pair=form==='kdm/kdmv'||form==='kdmv/kdm';
-      const cue=words[0]===word&&/^kdmv? (?:ah|nv|nov)(?: |$)/.test(form)&&
-        plainTurn(row)&&words.slice(1).every(cleanCue);
-      // The demonstrative must close the whole turn. KDMV also names
-      // a business. Do not extend this cue to KDM or arbitrary suffixes.
-      const demonstrative=word.raw==='kdmv'&&literal&&first.kind==='unknown'&&
-        !row.marked&&!row.speaker&&plainTurn(row)&&/^(?:mi )?kdmv (?:nis|nih)$/.test(form)&&
-        words.at(-2)===word&&exact(words.at(-1),'នេះ')&&cleanCue(words.at(-1))&&
-        (words.length===2||(words.length===3&&exact(words[0],'មី')&&cleanCue(words[0])));
-      if(form!==word.key&&!pair&&!phrase&&!cue&&!demonstrative)return;
-    }else if(word.key==='kdmvkmjkj'?form!==word.key:!phrase)return;
-    const [text,reason]=entry;
-    return {text,kind:'contextChoice',reason};
   }
   // Phrase evidence belongs to the editor. Never turn a possible reading
   // into an anchor, an automatic replacement, or a new dictionary entry.
@@ -3159,11 +3207,6 @@ function createReader(source,readings=null,defaults={}) {
 
   // Explain an existing button without duplicating it or changing its index.
   function reviewAdvice(row,word){
-    if(company.has(word.key)){
-      const note=companyOption(row,word,batches.get(word));
-      if(note?.choice)return note;
-      return;
-    }
     if(['jg','jeng','mg','nhm','nhom'].includes(word.key))return spokenAdvice(row,word);
     if(!['sab','aii','hev','kg','min','sma','chlery','pleang','dal'].includes(word.key)&&!['Tnong','Sgat','Nhean'].includes(word.raw))return;
     const note=phraseReview(row,word,batches.get(word));
@@ -3186,10 +3229,6 @@ function createReader(source,readings=null,defaults={}) {
       const note=phraseReview(row,word,batch);
       if(note&&!note.lookupNote&&!repeatedReading(rows,row,word,batch))return [note];
     }
-    const business=companyOption(row,word,batch);
-    if(business)return business.choice?[]:[business];
-    const expansion=slangOption(row,word,batch);
-    if(expansion)return [expansion];
     const unresolved=eligible(word);
     if(!unresolved&&word.raw!=='jut'&&word.raw!=='heal'&&word.raw!=='royak'&&word.raw!=='1royak')return [];
     if(!unresolved){
@@ -3265,7 +3304,7 @@ function createReader(source,readings=null,defaults={}) {
         endOfWord.lastIndex=word.end;
         if((!word.start||/\s/u.test(input[word.start-1]))&&endOfWord.test(input))wholeWords.add(word);
       }
-      if(!options.khmer)recognizeEnglish(parts);
+      if(!options.khmer){recognizeEnglish(parts);keepPlaces(parts)}
       markAmongEnglish(parts);
     }
     return parts;
@@ -3285,9 +3324,16 @@ function createReader(source,readings=null,defaults={}) {
     const open=p=>p?.choices&&p.kind==='latin'&&!p.selected&&!p.phrase&&!p.compound&&
       p.choices[0].kind==='unknown'&&!p.choices[0].common&&p.choices[0].text===p.raw&&p.key!=='teas'&&p.key!=='do'?entryOf(p):undefined;
     const settle=p=>{
-      p.choices[0]={text:p.raw,kind:'unknown',reason:'A common English word.',common:true};
+      const name=entryOf(p)?.name;
+      p.choices[0]={text:p.raw,kind:'unknown',reason:name?'A name.':'A common English word.',common:true,...(name?{name}:{})};
     };
-    for(const p of parts)if(open(p)?.free)settle(p);
+    for(const p of parts){
+      if(open(p)?.free)settle(p);
+      // Known as English already, or read as the Khmer name of the same country.
+      const first=p.choices?.[0],entry=first&&p.kind==='latin'?list[p.raw.toLowerCase()]:undefined;
+      if(entry?.name&&first.kind==='english')Object.assign(first,{name:true,reason:'A name.'});
+      else if(entry?.name&&first.dictionary&&entry.khmer?.some(([text])=>text===first.text))Object.assign(first,{kind:'exact',reason:'A name.'});
+    }
     // A guess by sound, by a split, or by a swapped letter gives way to the English word, unless it is what the word means.
     for(const p of parts){
       const first=p.choices?.[0],entry=first&&p.kind==='latin'&&!p.selected&&!p.phrase&&!p.compound?entryOf(p):undefined;
@@ -3311,6 +3357,20 @@ function createReader(source,readings=null,defaults={}) {
       clause=[];
     };
     for(const [i,p] of parts.entries())if(p.choices)clause.push(i);else if(p.kind!=='space'||/[\r\n]/.test(p.raw))close();
+    close();
+  }
+  // In an English sentence or phrase, a place stays as typed: an English word in the clause, and no Khmer but places.
+  function keepPlaces(parts){
+    let clause=[];
+    const close=()=>{
+      const named=p=>['phnom','penh'].includes(p.key)||places.has(spaced(p.key))&&p.choices[0].reason==='A place.';
+      const at=clause.filter(p=>named(p)&&!p.selected),rest=clause.filter(p=>!at.includes(p));
+      if(at.length&&!rest.some(p=>/[ក-ឳ]/u.test(p.choices[0].text))&&
+         rest.some(p=>inEnglish(p.choices[0])||hardEnglish.has(p.key)||readings?.english?.[p.key]?.free))
+        for(const p of at)p.choices=[{text:p.raw,kind:'english',reason:'A name.',name:true},...p.choices.filter(c=>c.text!==p.raw).map(c=>({...c,kind:'review'}))];
+      clause=[];
+    };
+    for(const p of parts)if(p.choices)clause.push(p);else if(p.kind!=='space'&&!/^[,;:'"()-]+$/.test(p.raw)||/[\r\n]/.test(p.raw))close();
     close();
   }
   // A word with nothing but English within two words of it, two of them at least, or in a clause of three words or more
@@ -3358,7 +3418,7 @@ function createReader(source,readings=null,defaults={}) {
       // The initial read already includes fallback suggestions. Only count
       // original lexicon hits, never guesses from the dictionary index.
       const cues=span.filter(p=>known(p.key)&&!p.phraseOnly&&p.raw.length>1&&
-        lex.get(p.key).includes(p.choices[0].text)&&
+        lex.get(p.key)?.includes(p.choices[0].text)&&
         /[ក-ឳ]/u.test(p.choices[0].text));
       if(cues.length<2||!cues.some(p=>['exact','context'].includes(p.choices[0].kind)))continue;
       const text=input.slice(span[0].start,gap.start)+' '+input.slice(gap.end,span.at(-1).end);
@@ -3399,11 +3459,11 @@ function createReader(source,readings=null,defaults={}) {
       // A hyphen needs its own entry. Other punctuation still ends a phrase.
       const sep=gap&&(/^ +$/.test(gap.raw)?' ':gap.raw==='-'?'-':'');
       // Keep a numbered neighborhood editable as one unit, including its space.
-      if(a.kind==='latin'&&/^(?:chip|bkk|ttp)$/i.test(a.raw)){
+      if(a.kind==='latin'&&/^(?:chip|bkk|ttp|e)$/i.test(a.raw)){
         const end=sep?b:gap;
         const label=end&&fold(a.raw+sep+end.raw);
         const quantity=end&&quantityAfter(input,end.end);
-        if(label==='chip-mong'||(label&&district(label)&&!quantity)){
+        if(label==='chip-mong'||label==='e-gets'||(label&&district(label)&&!quantity)){
           parts.push({start:a.start,end:end.end,raw:input.slice(a.start,end.end),kind:'latin'});
           i+=sep?2:1;
           continue;
@@ -3495,7 +3555,7 @@ function createReader(source,readings=null,defaults={}) {
         const followingQuantity=key==='tang'&&(
           (['2','២'].includes(r)&&(quantityAfter(input,next.end)||/^(?:am|pm|hrs?|mins?|mg|h|kg|ម៉ោង)$/.test(rr)))||
           (r==='pi'&&rr==='mg'&&/^[0-9០-៩]/.test(ws[i+3]?.raw||'')));
-        const cue=conversationCue(w,l,r,ll,rr,leftKhmer,priorText)||
+        const cue=placeChoice(w,l,r,rr)||swearChoice(w,l,r,ll,rr,leftKhmer,hasKhmer)||conversationCue(w,l,r,ll,rr,leftKhmer,priorText)||
           replyChoice(w,l,r,ll,rr,atEnd,leftKhmer,priorText,next)||
           !(key==='akk'&&next?.raw==='OT')&&everydayChoice(w,l,r,ll,rr,atEnd,leftKhmer,priorText,
             key==='keo'&&!!l&&/\d[.,:]$/.test(input.slice(Math.max(0,ws[i-1].start-2),ws[i-1].start)))||
@@ -3503,7 +3563,7 @@ function createReader(source,readings=null,defaults={}) {
           postChoice(w,l,r,ll,rr,atEnd,leftKhmer,priorText)||
           socialChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer)||
           contextualChoice(w,l,r,ll,rr,atEnd,leftKhmer,hasKhmer,priorText,next)||
-          disguisedChoice(w,l,r,leftKhmer,hasKhmer);
+          disguisedChoice(w,l,r,leftKhmer,hasKhmer)||learnedChoice(w,l,r,ll,rr,leftKhmer,hasKhmer);
         const jit=['jit','jet','chet','chit','jitt'].includes(key);
         const want=['jg','jng','jhg','jong'].includes(key);
         const frame=englishFrame(ws,i,key,l,r,!leftKhmer&&!hasTabs);
@@ -3517,7 +3577,8 @@ function createReader(source,readings=null,defaults={}) {
         }else if(w.compound){
           if(['ប៉ុន្មាន','ទង្វើ','កំហុស','ទាក់ទង','ថ្នាំលេប','ចុងក្រោយ','បំផុត','ព្រៃផ្សៃ','ប្រមូល','ហេតុផល','ដាច់ស្រេច','មើលថែ','គ្រួសារ','ដោយសារ'].includes(w.compound)&&hasEnglish&&!hasKhmer&&/^[A-Z][a-z]+ +[A-Z]/.test(w.raw))
             add(w.raw,'literal','Possible name in English.');
-          add(w.compound,'review','A possible compound spelling.');
+          if(places.has(spaced(key)))add(w.compound,'exact','A place.');
+          else add(w.compound,'review','A possible compound spelling.');
           if(w.compound==='សម្រក')add('សុំរក','review','Possible request to find something.');
         }else if(key==='pov'||key==='povmeas'||(key==='meas'&&l==='pov'))
           addressOptions(w,l,r,ll,ws[i-1],atEnd,add);
@@ -3546,6 +3607,11 @@ function createReader(source,readings=null,defaults={}) {
           add(w.raw,'literal','An English word, initial, or name may fit here.');
         else if(cue){
           add(cue.text,cue.kind,cue.reason);
+          if(cue.name)choices[0].name=true;
+          // The other sense, where the word alone cannot tell.
+          for(const [text,reason] of otherSense(key))add(text,'review',reason);
+          // Read the same in any sentence, so that a visitor's own default may stand for it.
+          if(cue.text===swearing.get(key)||cue.text===places.get(key))directChoices.add(choices[0]);
           if(cue.phraseOnly)w.phraseOnly=true;
         }
         else if(literalFirst.has(key))add(w.raw,'literal','Possible English or ambiguous short form.');
@@ -3578,7 +3644,7 @@ function createReader(source,readings=null,defaults={}) {
         else if(key==='ng'&&['b','o','oun','bong','nh','knh','ke','srey','pros'].includes(l)&&['b','o','oun','bong','nh','ke','srey','pros'].includes(r))
           prefer('និង','May connect two people.');
         else if(key==='ng'&&['ah','year','ngai','day','tis','nis','pin','នោះ'].includes(l))prefer('ហ្នឹង','A reference to the preceding word.');
-        else if(['nak','nek','neak','nk'].includes(key)&&(/^\d+$/.test(l)||['muy','pi','moy','pir'].includes(l)))prefer('នាក់','Counts people after a number.');
+        else if(['nak','nek','neak','nk'].includes(key)&&afterNumber.test(l)&&!(l==='man'&&['sdab','merl','mer','lg','jes'].includes(r)))prefer('នាក់','Counts people after a number.');
         else if(key==='pi'&&['nak','nek','neak','nk'].includes(r))prefer('ពីរ','A number before the word for counting people.');
         else if(key==='som'&&r==='khan')prefer('សំ','Part of សំខាន់ (important).');
         else if(key==='khan'&&l==='som')prefer('ខាន់','Part of សំខាន់ (important).');
@@ -3727,6 +3793,7 @@ function createReader(source,readings=null,defaults={}) {
           const reason=chatCue(key,l,r,ll);
           if(reason)add(w.raw,'english',reason);
           else add(w.raw,'unknown','No reliable match. Original text kept.');
+          if(swearing.has(key)&&key!=='mh')add(swearing.get(key),'review','Swear word.');
         }
         if(key==='srol'&&cue){
           add('ស្រួល','review','Possibly at ease.');
@@ -3818,10 +3885,29 @@ const checks=new Set(['review','unknown','repeat','split','stretch','swap','apos
 const proven=new Map([['b','បង'],['ng','ហ្នឹង'],['klang','ខ្លាំង'],['khlang','ខ្លាំង'],['na','ណា'],['sl','ស្រឡាញ់'],['ah','អា'],['te','ទេ'],
   ['o','អូន'],['pi','ពី'],['jong','ចង់'],['eng','ឯង'],['yy','និយាយ'],['luy','លុយ'],['tos','តោះ'],['ter','តើ'],['khnhom','ខ្ញុំ'],
   ['nung','នឹង'],['knong','ក្នុង'],['pteas','ផ្ទះ']]);
+// Judged blind in 21 to 36 messages each, picked at random from many sources: this reading in all of them or all but one,
+// whatever stood beside the word. See docs/DATA.md.
+const settled=new Map([['nh','ខ្ញុំ'],['oy','ឱ្យ'],['klg','ខ្លាំង'],['pler','ភ្លើ'],['neak','អ្នក'],['nek','អ្នក'],['nak','អ្នក'],['ngob','ងាប់'],['oun','អូន'],
+  ['chob','ឈប់'],['ha','ហា'],['tix','តិច'],['dek','ដេក'],['kort','គាត់'],['mor','មក'],['lg','លេង'],['leng','លេង'],['lov','ឥឡូវ'],['tae','តែ'],['dae','ដែរ'],
+  ['kdmv','ក្តួយម៉ែវា'],['kdm','ក្តួយម៉ែ'],['kduy','ក្តួយ'],['jmr','ចុយម្រាយ'],['mea','ម៉ែ']]);
 const units=words('chhnam chnam chnăm khae khe kae sapada sabda atit athit ngai tngai thngai maong mong mg nati vinati nak neak bal kon krub dorng dong dg years year months month weeks week days day hours hour mins min');
 // Three of them have another common sense in one place: ចុង (“end”) before a period of time, ពីរ (“two”) before what is
 // counted or at the end, and ទោស in an apology. There they keep their mark.
+// Where a settled spelling could still be another word, it keeps its dots.
+const insulting=words('hg vea ov ah eg anh ey'),abusive=words('kduy kdouy ah je kdmv');
+function elsewhere(word,row) {
+  const i=row.words.indexOf(word),l=row.words[i-1]?.key??'',r=row.words[i+1]?.key??'',key=word.key;
+  if(key==='mea')return !insulting.has(r)&&!abusive.has(l);
+  if(['lg','leng'].includes(key))return ['knea','kn','kne','jg','dg','srolanh'].includes(r);
+  if(key==='kort')return ['ot','ort','min'].includes(l);
+  if(key==='chob')return ['hz','hx','hy'].includes(r)&&Boolean(l);
+  if(['neak','nek','nak'].includes(key))return ['nh','knh','b','o','oun','bong'].includes(l);
+  if(key==='dae')return Boolean(r)&&!['te','teh','ot','hz','hx','ng','pg','tt','b','bong'].includes(r);
+  if(key==='lov')return ['nh','knh','b','o','oun','bong'].includes(l)&&Boolean(r);
+  return key==='ngob'?['srey','pros','lg'].includes(r):key==='klg'?['tv','tov','nv','nov','pi'].includes(l):false;
+}
 function provesRight(word,choice,row) {
+  if(choice.kind==='review'&&settled.get(word.key)===choice.text)return !elsewhere(word,row);
   if(choice.kind!=='review'||proven.get(word.key)!==choice.text||choice.reason!==kinds.review&&!choice.dictionary)return false;
   const i=row.words.indexOf(word),next=row.words[i+1]?.key;
   if(word.key==='jong')return !units.has(next);
@@ -4342,7 +4428,7 @@ function translationURL(text,target='en') {
   return url.href;
 }
 
-const list="# Informal Latin forms and possible readings, preferred first. Keep alternatives.\nb bong bng|បង\no oun oon|អូន អូ\np'on p'oun p'o pon|ប្អូន\nnh nhom knhom knh knhomh khnhom khnom knyom k'nh knhum knyum khnh khnhum nhum|ខ្ញុំ ញុំ\nanh arnh anhh|អញ\nhg haeng|ហែង\neng eg|ឯង\nke key|គេ\nkort kot|គាត់ កោត\nyg yerng yeung|យើង\npuok puk|ពួក ពុក\nvea via|វា\nneak nak nek|អ្នក នាក់ នឹក\nnk|នាក់ អ្នក នឹក\nmnek mnk mnak m'nak m'nek mneak m'neak|ម្នាក់\nmin mn|មិន\not ort|អត់\nte teh tee tehh|ទេ តែ\nmen|មែន មិន\nmean|មាន មែន\nkmen kmean k'mean|គ្មាន\nsom|សុំ សូម\nsoom|សូម សុំ\nkom|កុំ\nng|ហ្នឹង នឹង និង\nneng|នឹង ហ្នឹង និង\nnis nih|នេះ\nnus nuh|នោះ\nna|ណា ណា៎\nnah nahh|ណា ណាស់\nnas nassh|ណាស់\nmes|ម៉េះ\njam cham|ចាំ\nnv nov|នៅ\ntv tov|ទៅ\nmk mok|មក\ndel|ដែល\nder|ដែរ ដើរ\ndea dae|ដែរ ដែល\nta tah tahh tea tae|តែ តា ទា ទារ\ntha|ថា\njea chea|ជា\npi|ពី ពីរ\nmuy mouy muoy moy|មួយ\npir|ពីរ\nphg pg phong|ផង\nhx hz hy hery heuy haey heii hzey|ហើយ\ntt teat tiet|ទៀត\nttv|ទទួល\nje|ជេរ ចេះ\ndg deng|ដឹង\njes|ចេះ\nkit ket|គិត\njng jg jong chong jhg|ចង់ ចឹង\njeng jgng njeng|ចឹង\nban bn|បាន\nbek baek|បែក\nknea knr kn knia k'nea|គ្នា\njmuy jmouy j'muy cheamuoy|ជាមួយ\nsl srl slanh srolanh sralanh srlanh s'lanh s'rlanh|ស្រឡាញ់ ស្រលាញ់\nss songsa songsar|សង្សារ សង្សា\nsneh sne|ស្នេហ៍\nsneha|ស្នេហា\npd bdey|ប្តី\nprapon propon|ប្រពន្ធ\nsrey srei zei zeii|ស្រី\npros pozz pooz|ប្រុស\nmnus manus mnous m'nos m'nus|មនុស្ស\nkdey kdei|ក្តី\njit chet|ចិត្ត ជិត\njeet chit|ជិត ចិត្ត\nbsd besdong|បេះដូង\narom ahrom|អារម្មណ៍\nnik nirk neuk|នឹក\nsby sabay|សប្បាយ\nklg klang khlang klanh|ខ្លាំង កន្លែង\nlaor la'o l'or lor|ល្អ\nahkrk akrok|អាក្រក់\nsart saat sartt|ស្អាត\nkmas khmas|ខ្មាស\nklach khlach|ខ្លាច\nsdab sdap|ស្តាប់\ncher chue chhue chheu|ឈឺ ឈើ\njab|ចាប់\ndoch dch|ដូច\nserj serch|សើច\njanh|ចាញ់\nkbot k'bot|ក្បត់\nsmos|ស្មោះ\ntrong|ត្រង់\nyy niyeay|និយាយ យាយ\nbrab prab|ប្រាប់\npeak|ពាក្យ\nyol yl|យល់\nkae|កែ\ntver tveu tve|ធ្វើ\nmix mech mich|ម៉េច មិច\ns'ey sey|ស្អី\ney ei|អី\navey avei|អ្វី\notey|អត់អី\nber bae|បើ\noy aoy ouy|ឱ្យ អោយ ឲ្យ\ntrov trauv|ត្រូវ\nsomkhan|សំខាន់\ntorn|ទាន់\nterb|ទើប\nteang teng|ទាំង\nkrob|គ្រប់\nkran kron kroin|គ្រាន់\nkr kor|ក៏\nkrn|គ្រាន់\nsos|សោះ\nmenh minh|មិញ\nngai thngai tngai|ថ្ងៃ\nchnam chhnam|ឆ្នាំ\nchlong ch'log|ឆ្លង\nyub|យប់\npel|ពេល\nmun|មុន\nrol|រាល់\nkat|កាត់\ndol|ដល់\ntang|តាំង\ntmey thmey|ថ្មី\njas chas|ចាស់ ចាស\nja jah|ចាស ចា\nbat|បាត់ បាទ\nbaat|បាទ\nvinh vh vnh|វិញ\nrhot rhut|រហូត\nyu|យូរ\nlerng laeung|ឡើង\nmdg m'dg mdong mdng|ម្តង\ntix tic tik|តិច\nterk teuk tirk|ទឹក\nluy|លុយ ឡូយ\nloy|ឡូយ\ntinh|ទិញ\nkado|កាដូ\njay|ចាយ\nnham|ញ៉ាំ\nbay bai|បាយ\nmer merl meul|មើល\nrk rok|រក\nyk yok|យក\njenh chenh|ចេញ\njol|ចូល ចោល\njoal jorl|ចោល\njob|ចប់\nchob chhob chhop|ឈប់ ចប់\nlg leng|លេង លែង\nsov|សូវ\nos ors|អស់\npus prus|ព្រោះ\ndak|ដាក់\nmerng mg mgg|ម៉ង\nery euy|អើយ\nah|អា\nha|ហា\njren jrern chraen|ច្រើន\njok|ចុក\nkbea k'bea kbae|ក្បែរ\nklun khluon k'lun|ខ្លួន\nmuk|មុខ\ndai|ដៃ\nkan|កាន់\njivit chivit|ជីវិត\nrbos robos|របស់\nrg rhg rerng roeung|រឿង\nsangkhim songkhem|សង្ឃឹម\nsomnag|សំណាង\nlork lok|លោក\nlea|លា\nkomsot komsort|កម្សត់ កំសត់\nkoun kon|កូន\nplex plech|ភ្លេច\nkhernh khern|ឃើញ\njuk|ជក់\ntlob|ធ្លាប់\ntok tuk|ទុក ទឹក\nrom|រាំ\nsmun|ស្មាន\nkreng|ក្រែង\nlombak pbak|លំបាក\nkue|គឺ\nskol|ស្គាល់\njom|ចំ ចុម\npdol|ផ្តល់\nteam|ទាម\nsach|សាច់\nderm|ដើម\nter|តើ ធ្វើ\njarik|ចរិត\npek|ពេក\ntrim|ត្រឹម\nsrae|ស្រែ\ndach|ដាច់\nkhat|ខាត\nka|ការ\nklas|ខ្លះ\ndek|ដេក ដែក\nyum yom|យំ\nhort|ហត់\nlerk|លើក\npka phka|ផ្កា\nkhmer khmae|ខ្មែរ\nsousdey sousdei suosdei suosdey susdey susdei sursdey|សួស្តី\norkun akun awkun arkun rkun orkunh|អរគុណ\nsomtos somtus|សុំទោស\ntos tus|តោះ ទោស\nsur|សួរ\nsoksabay|សុខសប្បាយ\nsok|សុខ\nkonh|កូន\ntverka|ធ្វើការ\nsala|សាលា\nrean|រៀន\nderl|ដើរ\nsin|សិន\nkvol k'vol|ខ្វល់\nkhur|ខួរ\nlop|ឡប់\nk'dav|ក្តៅ\nhus|ហួស\nsang|សង់\nnorm|នាំ\nm'jas mjas|ម្ចាស់\nkompong|កំពុង\nsong|សង\nkhom|ខំ\nkhang|ខាង\nkmeng|ក្មេង\nbor|បើ\npibak|ពិបាក\npas|ប៉ះ\npit|ពិត\nk'dey|ក្តី\npreah|ព្រះ\nphnom|ភ្នំ\npenh|ពេញ\nmles m'les|ម្ល៉េះ\namm em|អេម\nchab|ចាប់\nkhoh khos khous khus|ខុស\nprak|ប្រាក់\ntnak|ថ្នាក់\nthork|ថោក\nteab|ទាប\nmon|មុន\nbaj|បាច់\nkrt|គាត់\nkur|គួរ\njbas|ច្បាស់\njang|ចង់ ចឹង\nmii mi|មី\nsoniya|សន្យា\nphub|ភព\nbompot|បំផុត\nacj ach|អាច\npot|ផុត\njut|ជិត\nt'nam|ថ្នាំ\nromperng|រំពឹង\nkhok|ខក\npdas|ផ្តាស\npin|ប៉ុណ្ណ\nk'jas|ខ្ជិល\nlov lv|ឥឡូវ\nman|ម៉ាន មាន\nmort|មាត់\nkhan|ខាន ខាន់\nrab|រាប់\njnern j'nern j'nen jnen|ច្រណែន\nl'mom|ល្មម\ndoy|ដោយ\nlors|លាស់\ns'mapheab|សមត្ថភាព\nkam|កម្ម\nbei|បី\nmjes|ម្ចាស់\nkal|កាល\nddel|ដដែល\nberk|បើក\npo|ពូ ពណ៌\nkag|ខាង\nlhot|រហូត\nposs|ផុស\nmos|មក តោះ\nbos|របស់ បោះ\njek|ចែក\nnaa|ណា\nahh|អា\nters|ទើស\nnha|ណា\nphsar|ផ្សារ\nsrok|ស្រុក\nphteah pteah|ផ្ទះ\nleang|លាង\nlech|លិច\nkrom|ក្រោម\nler|លើ\ntam|តាម\nyang|យ៉ាង\nkromom|ក្រមុំ\nreakreay|រីករាយ\ntngay thngay|ថ្ងៃ ងាយ\nthmei|ថ្មី\nprohel|ប្រហែល\npram|ប្រាំ\npii|ពីរ ពី\ntovna|ទៅណា\nkleang|ឃ្លាន\nchamreab chumreap|ជម្រាប\nsuo sua|សួរ\nmday|ម្តាយ\nmae|ម៉ែ\nthlai|ថ្លៃ\nmchass|ម្ចាស់\nmeen|មាន\nteav|ទាវ\nsros|ស្រស់\nphnek|ភ្នែក\nsomros|សម្រស់\nnea|នាក់ អ្នក\nsrolang|ស្រឡាញ់\nneang|នាង\nkamlang|កម្លាំង\nromvong|រាំវង់\npleng|ភ្លេង\nsomrab samrab|សម្រាប់\nleuk|លើក\nkhg|ខឹង\nsrolagn|ស្រឡាញ់\njoljet|ចូលចិត្ត\nsdey|ស្តី\ntrv|ត្រូវ\nbork|បោក\npnhek|ភ្នែក\njitt|ចិត្ត ជិត\nnikk|នឹក\njobb|ចប់\nngg|ហ្នឹង នឹង\nlenag|លែង លេង\ntors|ទោះ\norr|ឬ\nphum|ភូមិ\nsangkhum|សង្គម\nsoksabai|សុខសប្បាយ\nmosna|មកណា\nkmg|ក្មេង\nsngat s'ngat|ស្ងាត់\nsneah|ស្នេហ៍\nngay|ថ្ងៃ\nchamoy|ជាមួយ\nderm3|ដើម្បី\nla3|ល្បី\nngay2|ងាយៗ\navai²|អ្វីៗ\nsok2|សុខៗ\nmdg²|ម្ដងៗ\nklang²|ខ្លាំងៗ\nsee|ស៊ី\nyear|យារ\n\n# Everyday writing and additional spelling variants\nvai vaii|វ៉ៃ វាយ\nemm|អេម\nbot|បទ បត់\npirus pirous piros pirors|ពិរោះ ពីរោះ\nmor|មក\nmak|ម៉ាក់\njos joh choh|ចុះ\njeang|ជាង\ndue|ឌឺ\nkert koet|កើត\nngob ngub|ងាប់ ងប់\nkob kop|កប់\nma|ម៉ា\nmong maong|ម៉ោង\npu|ពូ\nbak|បាក់ បែក\nbach|បាច់\nhav|ហៅ\nther|ធ្វើ ថែ\nsava|សាវា\nsahav|សាហាវ\njak|ចាក់\nthunh tunh|ធុញ\nsot|សុទ្ធ\nkroy k'roy|ក្រោយ\nhean|ហ៊ាន\nkuy ngkuy ngguy|អង្គុយ\npa|ប៉ា\nthom|ធំ\nbit|បិទ\nlern|លឿន\nkbal kabal|ក្បាល\nkrr|ក៏\nmarn ponman p'man bonman|ប៉ុន្មាន\ntleak|ធ្លាក់\norn|អន់\nsteav|ស្ទាវ\nros|រស់\ndng|ដឹង ដង\nlue|ឮ\nti|ទី\nkrav|ក្រៅ\njorn|ជាន់\nlmom la'mm|ល្មម\npean|ពាន\nsml|សម្លាញ់\nknong knung|ក្នុង ខ្នង\njuy chuoy jouy|ជួយ\ntnam|ថ្នាំ\nkach|កាច កាច់\nkperm|ខ្ពើម\nkdav|ក្តៅ\nsrul sruol|ស្រួល\nngeay|ងាយ\nduch doj|ដូច\njet|ចិត្ត ជិត\njeat|ជាតិ\narch|អាច\njorb|ជាប់\nsak|សាក\npseng p'seng phseng ph'seng|ផ្សេង\nyi yii|យី\nsmer|ស្មើ\ntmd|ធម្មតា\nkeang|គាំង\nsman|ស្មាន\nnos|នោះ\nsday|ស្តាយ\njis jih chih|ជិះ\nluch|លួច\nreang|រាង រាំង\nsen|សិន សែន\nmit|មិត្ត\nchkut ch'kut|ឆ្កួត\nkg keng keg|គេង\nlers|លើស\njae|ចែ\njub jurb joup choub|ជួប\nbg|បង\nlek|លេខ\nkohok ko'hrk|កុហក\npng|ផង\neka ek'ka|ឯកា\nsn'ya sonya|សន្យា\nsm'rab somrap|សម្រាប់\ns'ob saob s'orb|ស្អប់\nsnae|ស្នេហ៍\nteanh|ទាញ\nchm chhmoh|ឈ្មោះ\nr'beab beab|របៀប\nlob|ឡប់\nkhor|ខោ\nm'sel|ម្សិល\nneaty neati|នាទី\nknom|ខ្ញុំ\nni'yy|និយាយ\nb'rtes brotes prates|ប្រទេស\np'leam|ភ្លាម\nk'vas kvas|ខ្វះ\nsarpheap|សារភាព\nteveda|ទេវតា\np'nher phner|ផ្ញើ\nchor|ឈរ\nk'dal|កណ្តាល\nkea|គេ\nloar|ល្អ\np'ros prous|ព្រោះ\nyul|យល់\nbros|ប្រុស\nyob|យប់\nchher|ឈឺ\njerjeak|ជឿជាក់\nyert yeut|យឺត\nrorb|រាប់\npheap|ភាព\ntevr thver thveu|ធ្វើ\nchhery|ឈ្លើយ\npherk phik|ផឹក\nker|គឺ\nlery|ឡើយ\nral roal|រាល់\ntrem trerm|ត្រឹម\npon'na|ប៉ុណ្ណា\nbat'borng|បាត់បង់\njom'nus|ជំនួស\nkon'laeng kanleng|កន្លែង\nk'jil kjel|ខ្ជិល\nloung|លួង\nbn'tic bantech bontech|បន្តិច\nk'pus|ខ្ពស់\nbarom|បារម្ភ\ndael|ដែល\ns'than|ស្ថាន\nbeb|បែប\na'nit ahnit|អាណិត\nsom'daeng|សម្តែង\nrer|ឬ\ndory|ដោយ\ntrorng|ត្រង់\naveyavey|អ្វីៗ\nteang'os|ទាំងអស់\ntapea t'pea|តាប៉ែ\nbr'hel|ប្រហែល\njerern jreun chreun|ច្រើន\njerng|ជើង\nthlorb t'lorb|ធ្លាប់\nsorng'kherm|សង្ឃឹម\nkurt|គិត\npon'tae pontae|ប៉ុន្តែ\nokun|អរគុណ\nsom'rach|សម្រេច\nkhlun|ខ្លួន\njrers|ជ្រើស\nrers|រើស\noit|ឥត\nhoy houy|ហើយ\nnung|នឹង និង ហ្នឹង\nkar|ការ\ntich tij|តិច\nkhlah|ខ្លះ\nphlov|ផ្លូវ\nlan|ឡាន\nrong|រង់ រោង\nroup|រូប\nelov eylov|ឥឡូវ\nrork|រក\nrovol|រវល់\nkhet|ខេត្ត\nmien|មាន\nthlay tlay tlai|ថ្លៃ\nchol|ចូល\njoun jun choun|ជូន\nniam nyam|ញ៉ាំ\nriel|រៀល\nchnganh chhangh|ឆ្ងាញ់\nrien|រៀន\nsomrak|សម្រាក\nsabbay sabaay sbay|សប្បាយ\nmern|ម៉ឺន\npoun b'orun|ប្អូន\nknear|គ្នា\ntomner|ទំនេរ\ntotoul|ទទួល\nngear|ងារ\nrueong|រឿង\nrohot|រហូត\nartit|អាទិត្យ\nsdei|ស្តី\npdey|ប្តី\ntgnai|ថ្ងៃ\nphgneu|ផ្ញើ\nreab|រៀប\nkernh|ឃើញ\norb|អោប\nvil|វិល\nlung|លង់\ntherb|ថើប\nslooy sloy|ស្លុយ\ndos|ដោះ\nsray|ស្រាយ\ntrom|ទ្រាំ\nkouch|ខូច\njig jeg|ចឹង\nsnehah|ស្នេហ៍\nahn|អញ\nkmek|ក្មេក\nt'neay|ទំនាយ\nk'hay|ក្រហាយ\nkneat|គ្នា\npler ppler|ភ្លើ ភ្លឺ\nkoat|គាត់\nkomnert|កំណើត\nkru|គ្រូ\nyey|និយាយ យាយ\nkak|កាក កាក់\n\n# Conversational spellings and possible English overlaps\njpeak jpek jompeak|ជំពាក់\ntdel|ដដែល ដែល\nkun|គុណ គុន\nov|ឪ\nsmak|ស្ម័គ្រ\nprom|ព្រម ព្រំ\npkhoch|បង្ខូច\nchmus|ឈ្មោះ\ndgg|ដឹង\nmenn|មែន\nperl|ពេល\nsit|សិទ្ធិ\npyul|ពន្យល់\nvhin|វិញ\nchlus chhlos|ឈ្លោះ\nbab|បាប\ntear|ទារ\nkjey|ខ្ចី\nbanh|បាញ់\ntgaii|ថ្ងៃ\ntpea|តាប៉ែ\nles|លេស\ntbung|ដំបូង ត្បូង\npleam|ភ្លាម\nbrb|ប្រាប់\nprer|ប្រើ\nkagea|ការងារ\nprek|ព្រឹក ព្រែក\nchambab|ចំបាប់\nkruosa|គ្រួសារ\nchran|ច្រើន ច្រាន\nnerk|នឹក\nmej|ម៉េច\njnus|ជំនួស\njrik jarek j'rerk|ចរិត\nkhoch|ខូច\nchkae chkea jkae jkea|ឆ្កែ\nthoak thouk thouck|ថោក\npnek|ភ្នែក\nsomdey|សម្តី\nt'tul|ទទួល\ntom'da|ធម្មតា\nk'dor kdor|ក្ត\nmban|មិនបាន\nklean|ឃ្លាន\nlbeab|របៀប\nsneaha|ស្នេហា\nchkout|ឆ្កួត\nsdeang|ស្រដៀង\ntomne|ទំនេរ\njoch|ចុច\narn|អាន\ntrung|ទ្រូង ត្រង់\nkeu|គឺ\nruch ruj|រួច\nl'mob|ល្មោភ\nptos ptus p'tus|បន្ទោស ផ្ទុះ\nnhea|ញ៉ែ\nhyy|ហើយ\nkloun|ខ្លួន\nayuk|អាយុ\ntomada|ធម្មតា\npkhom|បង្ខំ\nsomnur|សំណួរ\nsongkherm|សង្ឃឹម\nsompeat|សម្ពាធ\ndoysa|ដោយសារ\njlom|ច្រឡំ\nromkhan|រំខាន\nsorb|សព្វ\nk'pleang kpleang|កំផ្លៀង\nplerng phlerng|ភ្លើង\nngit ngongit|ងងឹត\nniyey|និយាយ\nkapit|ការពិត\nnhm|ខ្ញុំ ញ៉ាំ\nkmert|ក្មើត\nl'ngung lngung lngong|ល្ងង់\ntamdan|តាមដាន\nsongsai|សង្ស័យ\nphey phei|ភ័យ\nchgol|ឆ្ងល់\nsmai|សម័យ\npkan|ប្រកាន់\ndenh|ដេញ\ns'ser|សរសើរ\nmkal|ម្កាល\ntenh|ទិញ\nplov|ផ្លូវ\nngeak|ងាក\nnguy|ងងុយ\nobsok|អផ្សុក\ntmenh|ធ្មេញ\njnam|ឆ្នាំ\nklorng|កន្លង\nkangea|ការងារ\ntlorb|ធ្លាប់\nkrop|គ្រប់\nchhkuot|ឆ្កួត\ns'ouy|ស្អុយ\ntongver tungver|ទង្វើ\njrek|ចរិត\np'korb|ផ្គាប់\nrouch|រួច\nlmorm|ល្មម\ndauch|ដូច\njoljit|ចូលចិត្ត\nklaj|ខ្លាច\nplaek|ប្លែក\nmukh|មុខ\nsomleng|សំឡេង\npdom|ផ្តុំ\nsom3|សូម្បី\np'kut|ប្រកួត\nch'loy|ឆ្លើយ\nsmarn|ស្មាន\nrompherb|រំភើប\nm'ngaii|មួយថ្ងៃ\npkae|ពូកែ\nttul|ទទួល\nkhlaj|ខ្លាច\ntoch|តូច\nnneak|នាក់\nchir|ឈឺ\nbomphot|បំផុត\nthlob|ធ្លាប់\npyat|ប្រយ័ត្ន\nkapea|ការពារ\nvenh|វិញ\nsverng|ស្រវឹង\nl'geach|ល្ងាច\nmoang|ម៉ោង\nkpeas|ក្រពះ\nkbt|ក្បត់\ndombog|ដំបូង\nahpov|អាពៅ\nahbong|អាបង\nsnpjit snbjit|សំណព្វចិត្ត\nsnpbesd snpbsd|សំណព្វបេះដូង\nkomhoch|កំហូច\nvelea|វេលា\nngerb|ងើប\ntongvel|ទង្វើ\nkomhos|កំហុស\nsorser|សរសើរ\nk'pong|កំពុង\ntortoul|ទទួល\njoub|ជួប\nsngeam|ស្ងៀម\nchngol|ឆ្ងល់\nmngai|មួយថ្ងៃ\nkomdor|កំដរ\nsokpeab|សុខភាព\njngue|ជំងឺ\nbropun|ប្រពន្ធ\nsnya|សន្យា\nj'rul|ជ្រុល\nkdeysalnh|ក្តីស្រឡាញ់\nm'dea mdea mdel|មិនដែល\nakrk|អាក្រក់\nch'ma|ឆ្មា\nsomvor|សុំអង្វរ\nkleng|កន្លែង\nkmeang|ក្មេង\nngorb|ងាប់\ndomlei|តម្លៃ\noukas|ឱកាស\nserng|សឹង\nl'hong|ល្ហុង\nm'hub|ម្ហូប\nthgai|ថ្ងៃ\nchganh|ឆ្ងាញ់\nchlat|ឆ្លាត\npukea|ពូកែ\nchhkut|ឆ្កួត\nson'ya|សន្យា\nsakpheab|សភាព\nsondan|សន្តាន\npeakdav|ពាក់កណ្តាល\nsdach|ស្តេច\nchlous chlos|ឈ្លោះ\nlhut|រហូត\nkner|គ្នា\ntvr tvrr|ធ្វើ\nchb|ឈប់ ចប់\ndle|ដែល ដែរ\ndhg|ដឹង\ndorysa|ដោយសារ\n";
+const list="# Informal Latin forms and possible readings, preferred first. Keep alternatives.\nb bong bng|បង\no oun oon|អូន អូ\np'on p'oun p'o pon|ប្អូន\nnh nhom knhom knh knhomh khnhom khnom knyom k'nh knhum knyum khnh khnhum nhum|ខ្ញុំ ញុំ\nanh arnh anhh|អញ\nhg haeng|ហែង\neng eg|ឯង\nke key|គេ\nkort kot|គាត់ កោត\nyg yerng yeung|យើង\npuok puk|ពួក ពុក\nvea via|វា\nneak nak nek|អ្នក នាក់ នឹក\nnk|នាក់ អ្នក នឹក\nmnek mnk mnak m'nak m'nek mneak m'neak|ម្នាក់\nmin mn|មិន\not ort|អត់\nte teh tee tehh|ទេ តែ\nmen|មែន មិន\nmean|មាន មែន\nkmen kmean k'mean|គ្មាន\nsom|សុំ សូម\nsoom|សូម សុំ\nkom|កុំ\nng|ហ្នឹង នឹង និង\nneng|នឹង ហ្នឹង និង\nnis nih|នេះ\nnus nuh|នោះ\nna|ណា ណា៎\nnah nahh|ណា ណាស់\nnas nassh|ណាស់\nmes|ម៉េះ\njam cham|ចាំ\nnv nov|នៅ\ntv tov|ទៅ\nmk mok|មក\ndel|ដែល\nder|ដែរ ដើរ\ndea dae|ដែរ ដែល\nta tah tahh tea tae|តែ តា ទា ទារ\ntha|ថា\njea chea|ជា\npi|ពី ពីរ\nmuy mouy muoy moy|មួយ\npir|ពីរ\nphg pg phong|ផង\nhx hz hy hery heuy haey heii hzey|ហើយ\ntt teat tiet|ទៀត\nttv|ទទួល\nje|ជេរ ចេះ\ndg deng|ដឹង\njes|ចេះ\nkit ket|គិត\njng jg jong chong jhg|ចង់ ចឹង\njeng jgng njeng|ចឹង\nban bn|បាន\nbek baek|បែក\nknea knr kn knia k'nea|គ្នា\njmuy jmouy j'muy cheamuoy|ជាមួយ\nsl srl slanh srolanh sralanh srlanh s'lanh s'rlanh|ស្រឡាញ់ ស្រលាញ់\nss songsa songsar|សង្សារ សង្សា\nsneh sne|ស្នេហ៍\nsneha|ស្នេហា\npd bdey|ប្តី\nprapon propon|ប្រពន្ធ\nsrey srei zei zeii|ស្រី\npros pozz pooz|ប្រុស\nmnus manus mnous m'nos m'nus|មនុស្ស\nkdey kdei|ក្តី\njit chet|ចិត្ត ជិត\njeet chit|ជិត ចិត្ត\nbsd besdong|បេះដូង\narom ahrom|អារម្មណ៍\nnik nirk neuk|នឹក\nsby sabay|សប្បាយ\nklg klang khlang klanh|ខ្លាំង កន្លែង\nlaor la'o l'or lor|ល្អ\nahkrk akrok|អាក្រក់\nsart saat sartt|ស្អាត\nkmas khmas|ខ្មាស\nklach khlach|ខ្លាច\nsdab sdap|ស្តាប់\ncher chue chhue chheu|ឈឺ ឈើ\njab|ចាប់\ndoch dch|ដូច\nserj serch|សើច\njanh|ចាញ់\nkbot k'bot|ក្បត់\nsmos|ស្មោះ\ntrong|ត្រង់\nyy niyeay|និយាយ យាយ\nbrab prab|ប្រាប់\npeak|ពាក្យ\nyol yl|យល់\nkae|កែ\ntver tveu tve|ធ្វើ\nmix mech mich|ម៉េច មិច\ns'ey sey|ស្អី\ney ei|អី\navey avei|អ្វី\notey|អត់អី\nber bae|បើ\noy aoy ouy|ឱ្យ អោយ ឲ្យ\ntrov trauv|ត្រូវ\nsomkhan|សំខាន់\ntorn|ទាន់\nterb|ទើប\nteang teng|ទាំង\nkrob|គ្រប់\nkran kron kroin|គ្រាន់\nkr kor|ក៏\nkrn|គ្រាន់\nsos|សោះ\nmenh minh|មិញ\nngai thngai tngai|ថ្ងៃ\nchnam chhnam|ឆ្នាំ\nchlong ch'log|ឆ្លង\nyub|យប់\npel|ពេល\nmun|មុន\nrol|រាល់\nkat|កាត់\ndol|ដល់\ntang|តាំង\ntmey thmey|ថ្មី\njas chas|ចាស់ ចាស\nja jah|ចាស ចា\nbat|បាត់ បាទ\nbaat|បាទ\nvinh vh vnh|វិញ\nrhot rhut|រហូត\nyu|យូរ\nlerng laeung|ឡើង\nmdg m'dg mdong mdng|ម្តង\ntix tic tik|តិច\nterk teuk tirk|ទឹក\nluy|លុយ ឡូយ\nloy|ឡូយ\ntinh|ទិញ\nkado|កាដូ\njay|ចាយ\nnham|ញ៉ាំ\nbay bai|បាយ\nmer merl meul|មើល\nrk rok|រក\nyk yok|យក\njenh chenh|ចេញ\njol|ចូល ចោល\njoal jorl|ចោល\njob|ចប់\nchob chhob chhop|ឈប់ ចប់\nlg leng|លេង លែង\nsov|សូវ\nos ors|អស់\npus prus|ព្រោះ\ndak|ដាក់\nmerng mg mgg|ម៉ង\nery euy|អើយ\nah|អា\nha|ហា\njren jrern chraen|ច្រើន\njok|ចុក\nkbea k'bea kbae|ក្បែរ\nklun khluon k'lun|ខ្លួន\nmuk|មុខ\ndai|ដៃ\nkan|កាន់\njivit chivit|ជីវិត\nrbos robos|របស់\nrg rhg rerng roeung|រឿង\nsangkhim songkhem|សង្ឃឹម\nsomnag|សំណាង\nlork lok|លោក\nlea|លា\nkomsot komsort|កម្សត់ កំសត់\nkoun kon|កូន\nplex plech|ភ្លេច\nkhernh khern|ឃើញ\njuk|ជក់\ntlob|ធ្លាប់\ntok tuk|ទុក ទឹក\nrom|រាំ\nsmun|ស្មាន\nkreng|ក្រែង\nlombak pbak|លំបាក\nkue|គឺ\nskol|ស្គាល់\njom|ចំ ចុម\npdol|ផ្តល់\nteam|ទាម\nsach|សាច់\nderm|ដើម\nter|តើ ធ្វើ\njarik|ចរិត\npek|ពេក\ntrim|ត្រឹម\nsrae|ស្រែ\ndach|ដាច់\nkhat|ខាត\nka|ការ\nklas|ខ្លះ\ndek|ដេក ដែក\nyum yom|យំ\nhort|ហត់\nlerk|លើក\npka phka|ផ្កា\nkhmer khmae|ខ្មែរ\nsousdey sousdei suosdei suosdey susdey susdei sursdey|សួស្តី\norkun akun awkun arkun rkun orkunh|អរគុណ\nsomtos somtus|សុំទោស\ntos tus|តោះ ទោស\nsur|សួរ\nsoksabay|សុខសប្បាយ\nsok|សុខ\nkonh|កូន\ntverka|ធ្វើការ\nsala|សាលា\nrean|រៀន\nderl|ដើរ\nsin|សិន\nkvol k'vol|ខ្វល់\nkhur|ខួរ\nlop|ឡប់\nk'dav|ក្តៅ\nhus|ហួស\nsang|សង់\nnorm|នាំ\nm'jas mjas|ម្ចាស់\nkompong|កំពុង\nsong|សង\nkhom|ខំ\nkhang|ខាង\nkmeng|ក្មេង\nbor|បើ\npibak|ពិបាក\npas|ប៉ះ\npit|ពិត\nk'dey|ក្តី\npreah|ព្រះ\nphnom|ភ្នំ\npenh|ពេញ\nmles m'les|ម្ល៉េះ\namm em|អេម\nchab|ចាប់\nkhoh khos khous khus|ខុស\nprak|ប្រាក់\ntnak|ថ្នាក់\nthork|ថោក\nteab|ទាប\nmon|មុន\nbaj|បាច់\nkrt|គាត់\nkur|គួរ\njbas|ច្បាស់\njang|ចង់ ចឹង\nmii mi|មី\nsoniya|សន្យា\nphub|ភព\nbompot|បំផុត\nacj ach|អាច\npot|ផុត\njut|ជិត\nt'nam|ថ្នាំ\nromperng|រំពឹង\nkhok|ខក\npdas|ផ្តាស\npin|ប៉ុណ្ណ\nk'jas|ខ្ជិល\nlov lv|ឥឡូវ\nman|ម៉ាន មាន\nmort|មាត់\nkhan|ខាន ខាន់\nrab|រាប់\njnern j'nern j'nen jnen|ច្រណែន\nl'mom|ល្មម\ndoy|ដោយ\nlors|លាស់\ns'mapheab|សមត្ថភាព\nkam|កម្ម\nbei|បី\nmjes|ម្ចាស់\nkal|កាល\nddel|ដដែល\nberk|បើក\npo|ពូ ពណ៌\nkag|ខាង\nlhot|រហូត\nposs|ផុស\nmos|មក តោះ\nbos|របស់ បោះ\njek|ចែក\nnaa|ណា\nahh|អា\nters|ទើស\nnha|ណា\nphsar|ផ្សារ\nsrok|ស្រុក\nphteah pteah|ផ្ទះ\nleang|លាង\nlech|លិច\nkrom|ក្រោម\nler|លើ\ntam|តាម\nyang|យ៉ាង\nkromom|ក្រមុំ\nreakreay|រីករាយ\ntngay thngay|ថ្ងៃ ងាយ\nthmei|ថ្មី\nprohel|ប្រហែល\npram|ប្រាំ\npii|ពីរ ពី\ntovna|ទៅណា\nkleang|ឃ្លាន\nchamreab chumreap|ជម្រាប\nsuo sua|សួរ\nmday|ម្តាយ\nmae|ម៉ែ\nthlai|ថ្លៃ\nmchass|ម្ចាស់\nmeen|មាន\nteav|ទាវ\nsros|ស្រស់\nphnek|ភ្នែក\nsomros|សម្រស់\nnea|នាក់ អ្នក\nsrolang|ស្រឡាញ់\nneang|នាង\nkamlang|កម្លាំង\nromvong|រាំវង់\npleng|ភ្លេង\nsomrab samrab|សម្រាប់\nleuk|លើក\nkhg|ខឹង\nsrolagn|ស្រឡាញ់\njoljet|ចូលចិត្ត\nsdey|ស្តី\ntrv|ត្រូវ\nbork|បោក\npnhek|ភ្នែក\njitt|ចិត្ត ជិត\nnikk|នឹក\njobb|ចប់\nngg|ហ្នឹង នឹង\nlenag|លែង លេង\ntors|ទោះ\norr|ឬ\nphum|ភូមិ\nsangkhum|សង្គម\nsoksabai|សុខសប្បាយ\nmosna|មកណា\nkmg|ក្មេង\nsngat s'ngat|ស្ងាត់\nsneah|ស្នេហ៍\nngay|ថ្ងៃ\nchamoy|ជាមួយ\nderm3|ដើម្បី\nla3|ល្បី\nngay2|ងាយៗ\navai²|អ្វីៗ\nsok2|សុខៗ\nmdg²|ម្ដងៗ\nklang²|ខ្លាំងៗ\nsee|ស៊ី\nyear|យារ\n\n# Everyday writing and additional spelling variants\nvai vaii|វ៉ៃ វាយ\nemm|អេម\nbot|បទ បត់\npirus pirous piros pirors|ពិរោះ ពីរោះ\nmor|មក\nmak|ម៉ាក់\njos joh choh|ចុះ\njeang|ជាង\ndue|ឌឺ\nkert koet|កើត\nngob ngub|ងាប់ ងប់\nkob kop|កប់\nma|ម៉ា\nmong maong|ម៉ោង\npu|ពូ\nbak|បាក់ បែក\nbach|បាច់\nhav|ហៅ\nther|ធ្វើ ថែ\nsava|សាវា\nsahav|សាហាវ\njak|ចាក់\nthunh tunh|ធុញ\nsot|សុទ្ធ\nkroy k'roy|ក្រោយ\nhean|ហ៊ាន\nkuy ngkuy ngguy|អង្គុយ\npa|ប៉ា\nthom|ធំ\nbit|បិទ\nlern|លឿន\nkbal kabal|ក្បាល\nkrr|ក៏\nmarn ponman p'man bonman|ប៉ុន្មាន\ntleak|ធ្លាក់\norn|អន់\nsteav|ស្ទាវ\nros|រស់\ndng|ដឹង ដង\nlue|ឮ\nti|ទី\nkrav|ក្រៅ\njorn|ជាន់\nlmom la'mm|ល្មម\npean|ពាន\nsml|សម្លាញ់\nknong knung|ក្នុង ខ្នង\njuy chuoy jouy|ជួយ\ntnam|ថ្នាំ\nkach|កាច កាច់\nkperm|ខ្ពើម\nkdav|ក្តៅ\nsrul sruol|ស្រួល\nngeay|ងាយ\nduch doj|ដូច\njet|ចិត្ត ជិត\njeat|ជាតិ\narch|អាច\njorb|ជាប់\nsak|សាក\npseng p'seng phseng ph'seng|ផ្សេង\nyi yii|យី\nsmer|ស្មើ\ntmd|ធម្មតា\nkeang|គាំង\nsman|ស្មាន\nnos|នោះ\nsday|ស្តាយ\njis jih chih|ជិះ\nluch|លួច\nreang|រាង រាំង\nsen|សិន សែន\nmit|មិត្ត\nchkut ch'kut|ឆ្កួត\nkg keng keg|គេង\nlers|លើស\njae|ចែ\ntnom|ថ្នម\njub jurb joup choub|ជួប\nbg|បង\nlek|លេខ\nkohok ko'hrk|កុហក\npng|ផង\neka ek'ka|ឯកា\nsn'ya sonya|សន្យា\nsm'rab somrap|សម្រាប់\ns'ob saob s'orb|ស្អប់\nsnae|ស្នេហ៍\nteanh|ទាញ\nchm chhmoh|ឈ្មោះ\nr'beab beab|របៀប\nlob|ឡប់\nkhor|ខោ\nm'sel|ម្សិល\nneaty neati|នាទី\nknom|ខ្ញុំ\nni'yy|និយាយ\nb'rtes brotes prates|ប្រទេស\np'leam|ភ្លាម\nk'vas kvas|ខ្វះ\nsarpheap|សារភាព\nteveda|ទេវតា\np'nher phner|ផ្ញើ\nchor|ឈរ\nk'dal|កណ្តាល\nkea|គេ\nloar|ល្អ\np'ros prous|ព្រោះ\nyul|យល់\nbros|ប្រុស\nyob|យប់\nchher|ឈឺ\njerjeak|ជឿជាក់\nyert yeut|យឺត\nrorb|រាប់\npheap|ភាព\ntevr thver thveu|ធ្វើ\nchhery|ឈ្លើយ\npherk phik|ផឹក\nker|គឺ\nlery|ឡើយ\nral roal|រាល់\ntrem trerm|ត្រឹម\npon'na|ប៉ុណ្ណា\nbat'borng|បាត់បង់\njom'nus|ជំនួស\nkon'laeng kanleng|កន្លែង\nk'jil kjel|ខ្ជិល\nloung|លួង\nbn'tic bantech bontech|បន្តិច\nk'pus|ខ្ពស់\nbarom|បារម្ភ\ndael|ដែល\ns'than|ស្ថាន\nbeb|បែប\na'nit ahnit|អាណិត\nsom'daeng|សម្តែង\nrer|ឬ\ndory|ដោយ\ntrorng|ត្រង់\naveyavey|អ្វីៗ\nteang'os|ទាំងអស់\ntapea t'pea|តាប៉ែ\nbr'hel|ប្រហែល\njerern jreun chreun|ច្រើន\njerng|ជើង\nthlorb t'lorb|ធ្លាប់\nsorng'kherm|សង្ឃឹម\nkurt|គិត\npon'tae pontae|ប៉ុន្តែ\nokun|អរគុណ\nsom'rach|សម្រេច\nkhlun|ខ្លួន\njrers|ជ្រើស\nrers|រើស\noit|ឥត\nhoy houy|ហើយ\nnung|នឹង និង ហ្នឹង\nkar|ការ\ntich tij|តិច\nkhlah|ខ្លះ\nphlov|ផ្លូវ\nlan|ឡាន\nrong|រង់ រោង\nroup|រូប\nelov eylov|ឥឡូវ\nrork|រក\nrovol|រវល់\nkhet|ខេត្ត\nmien|មាន\nthlay tlay tlai|ថ្លៃ\nchol|ចូល\njoun jun choun|ជូន\nniam nyam|ញ៉ាំ\nriel|រៀល\nchnganh chhangh|ឆ្ងាញ់\nrien|រៀន\nsomrak|សម្រាក\nsabbay sabaay sbay|សប្បាយ\nmern|ម៉ឺន\npoun b'orun|ប្អូន\nknear|គ្នា\ntomner|ទំនេរ\ntotoul|ទទួល\nngear|ងារ\nrueong|រឿង\nrohot|រហូត\nartit|អាទិត្យ\nsdei|ស្តី\npdey|ប្តី\ntgnai|ថ្ងៃ\nphgneu|ផ្ញើ\nreab|រៀប\nkernh|ឃើញ\norb|អោប\nvil|វិល\nlung|លង់\ntherb|ថើប\nslooy sloy|ស្លុយ\ndos|ដោះ\nsray|ស្រាយ\ntrom|ទ្រាំ\nkouch|ខូច\njig jeg|ចឹង\nsnehah|ស្នេហ៍\nahn|អញ\nkmek|ក្មេក\nt'neay|ទំនាយ\nk'hay|ក្រហាយ\nkneat|គ្នា\npler ppler|ភ្លើ ភ្លឺ\nkoat|គាត់\nkomnert|កំណើត\nkru|គ្រូ\nyey|និយាយ យាយ\nkak|កាក កាក់\n\n# Conversational spellings and possible English overlaps\njpeak jpek jompeak|ជំពាក់\ntdel|ដដែល ដែល\nkun|គុណ គុន\nov|ឪ\nsmak|ស្ម័គ្រ\nprom|ព្រម ព្រំ\npkhoch|បង្ខូច\nchmus|ឈ្មោះ\ndgg|ដឹង\nmenn|មែន\nperl|ពេល\nsit|សិទ្ធិ\npyul|ពន្យល់\nvhin|វិញ\nchlus chhlos|ឈ្លោះ\nbab|បាប\ntear|ទារ\nkjey|ខ្ចី\nbanh|បាញ់\ntgaii|ថ្ងៃ\ntpea|តាប៉ែ\nles|លេស\ntbung|ដំបូង ត្បូង\npleam|ភ្លាម\nbrb|ប្រាប់\nprer|ប្រើ\nkagea|ការងារ\nprek|ព្រឹក ព្រែក\nchambab|ចំបាប់\nkruosa|គ្រួសារ\nchran|ច្រើន ច្រាន\nnerk|នឹក\nmej|ម៉េច\njnus|ជំនួស\njrik jarek j'rerk|ចរិត\nkhoch|ខូច\nchkae chkea jkae jkea|ឆ្កែ\nthoak thouk thouck|ថោក\npnek|ភ្នែក\nsomdey|សម្តី\nt'tul|ទទួល\ntom'da|ធម្មតា\nk'dor kdor|ក្ត\nmban|មិនបាន\nklean|ឃ្លាន\nlbeab|របៀប\nsneaha|ស្នេហា\nchkout|ឆ្កួត\nsdeang|ស្រដៀង\ntomne|ទំនេរ\njoch|ចុច\narn|អាន\ntrung|ទ្រូង ត្រង់\nkeu|គឺ\nruch ruj|រួច\nl'mob|ល្មោភ\nptos ptus p'tus|បន្ទោស ផ្ទុះ\nnhea|ញ៉ែ\nhyy|ហើយ\nkloun|ខ្លួន\nayuk|អាយុ\ntomada|ធម្មតា\npkhom|បង្ខំ\nsomnur|សំណួរ\nsongkherm|សង្ឃឹម\nsompeat|សម្ពាធ\ndoysa|ដោយសារ\njlom|ច្រឡំ\nromkhan|រំខាន\nsorb|សព្វ\nk'pleang kpleang|កំផ្លៀង\nplerng phlerng|ភ្លើង\nngit ngongit|ងងឹត\nniyey|និយាយ\nkapit|ការពិត\nnhm|ខ្ញុំ ញ៉ាំ\nkmert|ក្មើត\nl'ngung lngung lngong|ល្ងង់\ntamdan|តាមដាន\nsongsai|សង្ស័យ\nphey phei|ភ័យ\nchgol|ឆ្ងល់\nsmai|សម័យ\npkan|ប្រកាន់\ndenh|ដេញ\ns'ser|សរសើរ\nmkal|ម្កាល\ntenh|ទិញ\nplov|ផ្លូវ\nngeak|ងាក\nnguy|ងងុយ\nobsok|អផ្សុក\ntmenh|ធ្មេញ\njnam|ឆ្នាំ\nklorng|កន្លង\nkangea|ការងារ\ntlorb|ធ្លាប់\nkrop|គ្រប់\nchhkuot|ឆ្កួត\ns'ouy|ស្អុយ\ntongver tungver|ទង្វើ\njrek|ចរិត\np'korb|ផ្គាប់\nrouch|រួច\nlmorm|ល្មម\ndauch|ដូច\njoljit|ចូលចិត្ត\nklaj|ខ្លាច\nplaek|ប្លែក\nmukh|មុខ\nsomleng|សំឡេង\npdom|ផ្តុំ\nsom3|សូម្បី\np'kut|ប្រកួត\nch'loy|ឆ្លើយ\nsmarn|ស្មាន\nrompherb|រំភើប\nm'ngaii|មួយថ្ងៃ\npkae|ពូកែ\nttul|ទទួល\nkhlaj|ខ្លាច\ntoch|តូច\nnneak|នាក់\nchir|ឈឺ\nbomphot|បំផុត\nthlob|ធ្លាប់\npyat|ប្រយ័ត្ន\nkapea|ការពារ\nvenh|វិញ\nsverng|ស្រវឹង\nl'geach|ល្ងាច\nmoang|ម៉ោង\nkpeas|ក្រពះ\nkbt|ក្បត់\ndombog|ដំបូង\nahpov|អាពៅ\nahbong|អាបង\nsnpjit snbjit|សំណព្វចិត្ត\nsnpbesd snpbsd|សំណព្វបេះដូង\nkomhoch|កំហូច\nvelea|វេលា\nngerb|ងើប\ntongvel|ទង្វើ\nkomhos|កំហុស\nsorser|សរសើរ\nk'pong|កំពុង\ntortoul|ទទួល\njoub|ជួប\nsngeam|ស្ងៀម\nchngol|ឆ្ងល់\nmngai|មួយថ្ងៃ\nkomdor|កំដរ\nsokpeab|សុខភាព\njngue|ជំងឺ\nbropun|ប្រពន្ធ\nsnya|សន្យា\nj'rul|ជ្រុល\nkdeysalnh|ក្តីស្រឡាញ់\nm'dea mdea mdel|មិនដែល\nakrk|អាក្រក់\nch'ma|ឆ្មា\nsomvor|សុំអង្វរ\nkleng|កន្លែង\nkmeang|ក្មេង\nngorb|ងាប់\ndomlei|តម្លៃ\noukas|ឱកាស\nserng|សឹង\nl'hong|ល្ហុង\nm'hub|ម្ហូប\nthgai|ថ្ងៃ\nchganh|ឆ្ងាញ់\nchlat|ឆ្លាត\npukea|ពូកែ\nchhkut|ឆ្កួត\nson'ya|សន្យា\nsakpheab|សភាព\nsondan|សន្តាន\npeakdav|ពាក់កណ្តាល\nsdach|ស្តេច\nchlous chlos|ឈ្លោះ\nlhut|រហូត\nkner|គ្នា\ntvr tvrr|ធ្វើ\nchb|ឈប់ ចប់\ndle|ដែល ដែរ\ndhg|ដឹង\ndorysa|ដោយសារ\n";
 const make=readings=>({...createReader(list,readings,{khmer:globalThis.location?.hash==="#khmer"}), savedReadings, render, selected, kinds, reviewMessages, retainChoices, translationURL});
 // The dictionaries come after the page has started: the same reader, made again with them.
 const withDictionaries=()=>{const readings=joinDictionaries(globalThis.KhmersingParts);return readings&&make(readings)};

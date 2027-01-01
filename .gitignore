@@ -24,6 +24,7 @@
 !/tools/guide.mjs
 !/tools/guide.test.mjs
 !/tools/learn-spellings.mjs
+!/tools/learned.test.mjs
 !/tools/lookup.mjs
 !/tools/mixed.mjs
 !/tools/mixed.test.mjs

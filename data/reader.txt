@@ -442,6 +442,7 @@ chkut ch'kut|ឆ្កួត
 kg keng keg|គេង
 lers|លើស
 jae|ចែ
+tnom|ថ្នម
 jub jurb joup choub|ជួប
 bg|បង
 lek|លេខ

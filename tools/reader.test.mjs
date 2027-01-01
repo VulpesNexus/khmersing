@@ -12,7 +12,7 @@ assert.throws(()=>createReader('abc|ក\nabc|ខ'),/abc/);
 // Synthetic contrasts. Change a neighbor, hold the ambiguity constant.
 const cases=[
   ['ngut tuk and rest','ងូតទឹក and rest'],['ngut tuk tuk','ngut tuk tuk'],
-  ['dol morng ៧','ដល់ម៉ោង ៧'],['dol morng ២៥','ដល់ morng ២៥'],
+  ['dol morng ៧','ដល់ម៉ោង ៧'],['dol morng ២៥','ដល់ម៉ោង ២៥'],
   ['hob leas','ហូបលាស'],['ngut\nterk','ngut\nទឹក'],
   ['morng marn','ម៉ោងប៉ុន្មាន'],['heuy morng man','ហើយម៉ោងម៉ាន'],
   ['dol morng 7','ដល់ម៉ោង 7'],['job morng man','ចប់ម៉ោងម៉ាន'],
@@ -24,7 +24,7 @@ const cases=[
   ['nheak, sach','nheak, សាច់'],['ngut. terk','ngut. ទឹក'],
   ...['morng','ngut','leas','lbeng','nheak','I saw Leas','morng man'].map(s=>[s,s]),
   ['B kg louk','បងគេងលក់'],['O kg hv','អូនគេងហើយ'],
-  ['b somtos dea tvr','បងសុំទោសដែលធ្វើ'],['muy kg hv','មួយ kg hv'],
+  ['b somtos dea tvr','បងសុំទោសដែលធ្វើ'],['muy kg hv','មួយ kg ហើយ'],
   ['បី kg louk','បី kg louk'],['I know Bart Je','I know Bart Je'],
   ['a snp JIT compiler','a snp JIT compiler'],['Bart je! nh jam','បាទចែ! ខ្ញុំចាំ'],
   // Repeated spellings, apologies, and affectionate forms.
@@ -63,8 +63,8 @@ const cases=[
   ['Dek luk','ដេកលក់'],['ke som kg hz','គេសុំគេងហើយ'],
   ['tv shower','ទៅ shower'],['I watch TV','I watch TV'],['TV SR','TV SR'],
   ['tv SR','ទៅសៀមរាប'],['mor SR','មកសៀមរាប'],['nh nv SR','ខ្ញុំនៅសៀមរាប'],
-  ['my tv SR','my tv SR'],['tv sr','tv sr'],['tv SRé','tv SRé'],['tv BTBé','tv BTBé'],
-  ['tv BTB','ទៅ BTB'],['from btb','from btb'],['my TV BTB','my TV BTB'],
+  ['my tv SR','my tv SR'],['tv sr','ទៅសៀមរាប'],['tv SRé','tv SRé'],['tv BTBé','tv BTBé'],
+  ['tv BTB','ទៅបាត់ដំបង'],['from btb','from btb'],['my TV BTB','my TV BTB'],
   ['from BTB to បាត់ដំបង','from BTB to បាត់ដំបង'],
   ['b nv 3khae','បងនៅ 3 ខែ'],['nh nv 4jnam','ខ្ញុំនៅ 4 ឆ្នាំ'],
   ['b sos mg man 5jnam','បងសោះម៉ង man 5 ឆ្នាំ'],['b dol mg 8','បងដល់ម៉ោង 8'],
@@ -445,7 +445,7 @@ for(const api of [model,app]){
   }
 }
 for(const api of [model,app]){
-  for(const s of ['BTB','from btb','mor BTB ទៅ បាត់ដំបង','to BTB not បឹងត្របែក']){
+  for(const s of ['BTB','from btb','to BTB not បឹងត្របែក']){
     const code=api.read(s).find(w=>w.key==='btb');
     assert.equal(selected(code).kind,'review');
     assert.deepEqual(code.choices.map(c=>c.text),[code.raw,'បាត់ដំបង','បឹងត្របែក']);

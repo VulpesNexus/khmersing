@@ -2,6 +2,17 @@
 
 The page is released by every push to *main*. A version number moves when the page changes for its readers.
 
+## 0.6 — 2027-01-01
+
+Learned from 19,000 public messages, read without their writers, dates, or links.
+
+- Swear words are read like any other word, with dots where they could be something else. Until now, they waited in the editor for ten fixed phrases.
+- Places are read in any case: *Siem Reap*, *Kampot*, and the other provinces, and initials such as *SR*, *PP*, and *BMC* after a word that leads to a place. Among English words alone, they stay as typed.
+- Apps, banks, and companies of every day in Cambodia, such as *ABA* and *PassApp*, and the countries mentioned most stay as typed without dots, marked *Name*.
+- Some 40 spellings are new among Khmer words, such as *kart* (កើត), *leg* (លេង), *dl* (ដល់), *rvol* (រវល់), and *kne* (គ្នា).
+- Wrong readings corrected: *doch ach* says “like crap”, not “like can”, *jg* at the end of a clause is ចឹង, *bak lg* is ពិបាកលេង, *lg ban* is no longer លែង, *laor bos ke* is ល្អបង្អស់គេ, and *bot* in a game is not a song.
+- Fewer dots: 25 more spellings, such as *nh*, *lg*, and *klg*, no longer have them where no other word is likely. In messages set aside for the test, dots fall from 28% of the words to 22%.
+
 ## 0.5 — 2027-01-01
 
 - About 5,000 common English words are known. They stay as typed, without dots, unless a Khmer word is spelled alike.

@@ -13,6 +13,8 @@ const last=s=>read(s).at(-1);
 for(const [i,key] of spellings.entries()){
   const s='phum srok '+key;
   const parts=read(s),prior=read(s,{suggestions:false}),word=parts.at(-1);
+  // Read by itself since 0.6, with or without the suggestions.
+  if(key==='dok'){assert.equal(selected(word).text,words[i]);continue}
   assert.equal(render(parts),render(prior));
   assert.deepEqual(selected(word),selected(prior.at(-1)));
   assert.equal(selected(word).kind,'unknown');

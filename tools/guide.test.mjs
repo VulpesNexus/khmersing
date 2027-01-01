@@ -87,7 +87,7 @@ for(const api of [lite,full]){
     assert.equal(api.romanize(word),label,word);
     assert.equal(api.romanize(word+'ៗ'),'',word);
   }
-  for(const word of ['ក្រុមហ៊ុនៗ','ក្រុមហ៊ុន2','ម្រាយ','ចុយម្រាយៗ','ចុយម្រាយ2','ចោ','ចោកា','ចោគេចុយ','ចោកាចុយ2','កូនមីចោកាចុយ១','សុគតិៗ','ម៉ងៗ','តាប៉ែៗ','មុ័ច','សោវណ្ណ2','សុគតិ បង2','សុគតិបង',
+  for(const word of ['ក្រុមហ៊ុនៗ','ក្រុមហ៊ុន2','ចុយម្រាយៗ','ចុយម្រាយ2','ចោកា','ចោគេចុយ','ចោកាចុយ2','កូនមីចោកាចុយ១','សុគតិៗ','ម៉ងៗ','តាប៉ែៗ','មុ័ច','សោវណ្ណ2','សុគតិ បង2','សុគតិបង',
       'ឧបច្ឆេទ១','សពេ៌ជ្ញ abc','សពេ៌ជ្ញឧបច្ឆេទ','ក្ដួយវា','ក្ដួយម៉ែវា2','ក្ដួយម៉ែម៉ែ','ក្តួយវា','ក្តួយម៉ែ2','ឧបសម្បន្នា១','ឧបច្ឆេទ\u202e'])
     assert.equal(api.romanize(word),'',word);
   assert.equal(api.romanize('សុគតិ សោវណ្ណ'),'sokĕəʼteʼ saovan');
@@ -190,7 +190,7 @@ for(const punctuationAware of [false,true]){
   const open=(s,opts={},api=full)=>inspect(api,s,{punctuationAware,...opts});
   const choices=s=>s.menus().flatMap(m=>m.extra.filter(c=>c.kind==='contextChoice'));
   for(const [line,reading] of [['yub nis tne ot','ទំនេរ'],['Yub nih tne te?','ទំនេរ'],
-      ['yub ng tne','ទំនេរ'],['dl jeat kroy','ដល់'],['song nis pirus dl jeat kroy','ដល់']]){
+      ['yub ng tne','ទំនេរ']]){
     const original=open(line);
     assert.deepEqual(choices(original).map(c=>[c.text,c.lookupOnly]),[[reading,true]],line);
     for(const api of [lite,createReader(source,{words:[],keys:{},common:0})])

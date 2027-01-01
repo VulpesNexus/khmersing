@@ -1,8 +1,22 @@
 # English in chats, by hand. For tools/build-english.mjs.
-# + adds a word that the frequency lists miss or that only sounds like Khmer. - takes out one that is mostly Khmer here.
+# + adds a word that the frequency lists miss or that only sounds like Khmer. @ adds a name. - takes out one that is mostly Khmer here.
 # = gives the Khmer, up to two translations with a bar between them, instead of Wiktionary's. What each means stands
 # in parentheses where they differ.
 +idol = តារា
++acc = គណនី
++zoom
++threads
++tmr = ស្អែក
++vdo = វីដេអូ
++pic = រូប
++pics = រូប
++playoff
++noob
++lag
++spam
++caster
++epic
++mythic
 +cute = គួរឱ្យស្រឡាញ់
 +fake = ក្លែងក្លាយ
 +wow = អស្ចារ្យ
@@ -394,7 +408,6 @@ chicken = សាច់មាន់
 child = ក្មេង (young person) | កូន (son or daughter)
 childhood = កុមារភាព
 children = ក្មេងៗ (young people) | កូនៗ (sons and daughters)
-china = ចិន
 chocolate = សូកូឡា
 choose = ជ្រើសរើស
 church = ព្រះវិហារ
@@ -1101,7 +1114,7 @@ patch =
 path = ផ្លូវ
 patience = ការអត់ធ្មត់
 patient = អ្នកជំងឺ (in a hospital) | អត់ធ្មត់ (able to wait)
-pay = បង់ប្រាក់
++pay = បង់ប្រាក់
 peace = សន្តិភាព
 pen = ប៊ិច
 people = មនុស្ស (persons) | ប្រជាជន (of a country)
@@ -1649,3 +1662,89 @@ your = របស់អ្នក
 yours = របស់អ្នក
 yourself = ខ្លួនអ្នក
 zone = តំបន់
+
+# Names, which are no words of either language: apps, banks, and companies of every day in Cambodia, then countries.
+@aba
+@passapp
+@foodpanda
+@egets
+@acleda
+@truemoney
+@pipay
+@bakong
+@khqr
+@wownow
+@tada
+@cellcard
+@metfone
+@smartnas
+@canadia
+@sathapana
+@bookmebus
+@larryta
+@shopee
+@lazada
+@canva
+@whatsapp
+@snapchat
+@google
+@gmail
+@chatgpt
+@paypal
+@netflix
+@twitter
+@joox
+@discord
+@viber
+@youtube
+@tiktok
+@facebook
+@telegram
+@messenger
+@instagram
+@capcut
+@roblox
+@pubg
+@mlbb
+@moonton
+@garena
+@iphone
+@mpl
+@cambodia = កម្ពុជា
+@cambodian = ខ្មែរ
+@myanmar = មីយ៉ាន់ម៉ា
+@malaysia = ម៉ាឡេស៊ី
+@malay = ម៉ាឡេ
+@thailand = ថៃ
+@thai = ថៃ
+@vietnam = វៀតណាម
+@vietnamese = វៀតណាម
+@laos = ឡាវ
+@indonesia = ឥណ្ឌូនេស៊ី
+@indonesian = ឥណ្ឌូនេស៊ី
+@indo = ឥណ្ឌូនេស៊ី
+@philippines = ហ្វីលីពីន
+@singapore = សិង្ហបុរី
+@korea = កូរ៉េ
+@korean = កូរ៉េ
+@japanese = ជប៉ុន
+@chinese = ចិន
+@america = អាមេរិក
+@american = អាមេរិក
+@france = បារាំង
+@australia = អូស្ត្រាលី
+@canada = កាណាដា
+@england = អង់គ្លេស
+@india = ឥណ្ឌា
+@russia = រុស្ស៊ី
+@usa = អាមេរិក
+@uk = អង់គ្លេស
+@germany = អាល្លឺម៉ង់
+@italy = អ៊ីតាលី
+@spain = អេស្ប៉ាញ
+@taiwan = តៃវ៉ាន់
+@brunei = ប្រ៊ុយណេ
+@japan = ជប៉ុន
+@china = ចិន
+@europe = អឺរ៉ុប
+@asia = អាស៊ី
